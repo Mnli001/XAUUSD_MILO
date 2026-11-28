@@ -3,9 +3,6 @@ import type { T } from "@/lib/i18n";
 import type { DemoView } from "@/lib/demo/view";
 
 export const px = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const usd = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const cash = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const tone = (n: number) => (n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-zinc-300");
 export const num = (s: string) => { const v = Number(s.replace(",", ".").trim()); return s.trim() === "" || !Number.isFinite(v) ? null : v; };
 
 export type ActionResult = { view?: DemoView; error?: string; profit?: number; closed?: number; account?: { id: string }; deleted?: boolean };

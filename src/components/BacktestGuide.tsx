@@ -85,7 +85,7 @@ function backtestGuideEn(w: Windows): ReturnType<typeof backtestGuideMn> {
 /** How to replay the robot over past ticks in MetaTrader's own Strategy Tester. The test periods are the two years before `now`. */
 export function BacktestGuide({ v = MN_VIEWER, now = new Date() }: { v?: Viewer; now?: Date }) {
   const w = testWindows(now);
-  const c = v.locale === "en" ? backtestGuideEn(w) : backtestGuideMn(w);
+  const c = v.locale === "mn" ? backtestGuideMn(w) : backtestGuideEn(w);
   return (
     <details className="card">
       <Summary>{c.summary}</Summary>

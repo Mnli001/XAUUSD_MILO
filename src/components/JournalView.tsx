@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Bucket, JournalStats, JRow } from "@/lib/journalStats";
 import { weekdayName } from "@/lib/time";
 import type { Viewer } from "@/lib/viewer";
+import { signedUsd, toneOf } from "@/lib/format";
 import { DeleteTradeButton, JournalEntryForm, type EntryValues } from "./JournalEntryForm";
 
 export type JournalFilter = { src: "all" | "manual" | "robot"; days: "30" | "90" | "all"; login: string };
 
-const money = (n: number | null) => (n === null ? "—" : `${n > 0 ? "+" : n < 0 ? "−" : ""}$${Math.abs(n).toFixed(2)}`);
-const tone = (n: number) => (n > 0 ? "text-emerald-300" : n < 0 ? "text-rose-300" : "text-zinc-300");
+const money = (n: number | null) => (n === null ? "—" : signedUsd(n));
 
 function href(f: JournalFilter, change: Partial<JournalFilter>): string {
   const n = { ...f, ...change };
@@ -86,7 +86,7 @@ function Breakdown({ title, rows, name, v }: { title: string; rows: Bucket[]; na
               </td>
               <td className="py-1.5 pr-2 text-right text-zinc-400 tabular-nums">{r.trades}</td>
               <td className="py-1.5 pr-2 text-right text-zinc-400 tabular-nums">{r.winPct}%</td>
-              <td className={`py-1.5 text-right tabular-nums ${tone(r.net)}`}>{money(r.net)}</td>
+              <td className={`py-1.5 text-right tabular-nums ${toneOf(r.net)}`}>{money(r.net)}</td>
             </tr>
           ))}
         </tbody>
@@ -95,10 +95,22 @@ function Breakdown({ title, rows, name, v }: { title: string; rows: Bucket[]; na
   );
 }
 
+/** By session, weekday and opening hour: the journal's breakdowns, also shown on the performance page. */
+export function TimeBreakdowns({ s, v }: { s: Pick<JournalStats, "bySession" | "byWeekday" | "byHour">; v: Viewer }) {
+  const { t } = v;
+  const sess = (k: string) => ({ ASIA: t("Ази", "Asia"), LONDON: t("Лондон", "London"), NY: t("Нью-Йорк", "New York"), OFF: t("Завсар", "Off-hours") })[k] ?? k;
+  return (
+    <>
+      <Breakdown title={t("Session-ээр", "By session")} rows={s.bySession} name={sess} v={v} />
+      <Breakdown title={t("Гарагаар", "By weekday")} rows={s.byWeekday} name={(k) => weekdayName(Number(k), t)} v={v} />
+      <Breakdown title={t(`Нээсэн цагаар (${v.zone})`, `By opening hour (${v.zone})`)} rows={s.byHour} name={(k) => `${k}:00`} v={v} />
+    </>
+  );
+}
+
 /** The analysis of a set of closed trades: totals, lessons, the running total and the breakdowns. Also used by Demo trade. */
 export function JournalSummary({ rows, s, v }: { rows: JRow[]; s: JournalStats; v: Viewer }) {
   const { t } = v;
-  const sess = (k: string) => ({ ASIA: t("Ази", "Asia"), LONDON: t("Лондон", "London"), NY: t("Нью-Йорк", "New York"), OFF: t("Завсар", "Off-hours") })[k] ?? k;
   const tot = s.totals;
   const b = s.behaviour;
   return (
@@ -108,9 +120,9 @@ export function JournalSummary({ rows, s, v }: { rows: JRow[]; s: JournalStats; 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Stat label={t("Trade", "Trades")} value={String(tot.trades)} />
           <Stat label="Win rate" value={`${tot.winPct}%`} />
-          <Stat label={t("Цэвэр дүн", "Net")} value={money(tot.net)} cls={tone(tot.net)} />
+          <Stat label={t("Цэвэр дүн", "Net")} value={money(tot.net)} cls={toneOf(tot.net)} />
           <Stat label="Profit factor" value={tot.profitFactor === null ? "—" : tot.profitFactor.toFixed(2)} />
-          <Stat label={t("Нэг trade-ийн дундаж", "Per trade")} value={money(tot.expectancy)} cls={tone(tot.expectancy)} />
+          <Stat label={t("Нэг trade-ийн дундаж", "Per trade")} value={money(tot.expectancy)} cls={toneOf(tot.expectancy)} />
           <Stat label={t("Дараалсан loss", "Loss streak")} value={String(tot.maxLossStreak)} />
         </div>
         <p className="mt-3 text-xs text-zinc-500 tabular-nums">
@@ -135,9 +147,7 @@ export function JournalSummary({ rows, s, v }: { rows: JRow[]; s: JournalStats; 
       <Curve rows={rows} v={v} />
 
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-        <Breakdown title={t("Session-ээр", "By session")} rows={s.bySession} name={sess} v={v} />
-        <Breakdown title={t("Гарагаар", "By weekday")} rows={s.byWeekday} name={(k) => weekdayName(Number(k), t)} v={v} />
-        <Breakdown title={t(`Нээсэн цагаар (${v.zone})`, `By opening hour (${v.zone})`)} rows={s.byHour} name={(k) => `${k}:00`} v={v} />
+        <TimeBreakdowns s={s} v={v} />
         <div className="space-y-4 sm:space-y-5">
           <Breakdown title={t("Чиглэлээр", "By side")} rows={s.bySide} name={(k) => k} v={v} />
           <Breakdown title={t("Хэрэгслээр", "By instrument")} rows={s.bySymbol} name={(k) => k} v={v} />
@@ -148,9 +158,9 @@ export function JournalSummary({ rows, s, v }: { rows: JRow[]; s: JournalStats; 
         <h2 className="card-title">{t("Зан төлөв", "Habits")}</h2>
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="glass-inset px-4 py-3"><dt className="text-xs text-zinc-500">{t("Loss-ын дараа 30 минутад нээсэн", "Opened within 30 min of a loss")}</dt>
-            <dd className="mt-1 text-zinc-200 tabular-nums">{b.afterLoss.trades} trade · {b.afterLoss.trades ? `${b.afterLoss.winPct}% · ` : ""}<span className={tone(b.afterLoss.net)}>{money(b.afterLoss.net)}</span></dd></div>
+            <dd className="mt-1 text-zinc-200 tabular-nums">{b.afterLoss.trades} trade · {b.afterLoss.trades ? `${b.afterLoss.winPct}% · ` : ""}<span className={toneOf(b.afterLoss.net)}>{money(b.afterLoss.net)}</span></dd></div>
           <div className="glass-inset px-4 py-3"><dt className="text-xs text-zinc-500">{t("Ердийнхөөс том lot", "Larger than usual lot")}</dt>
-            <dd className="mt-1 text-zinc-200 tabular-nums">{b.bigLots.trades} trade · <span className={tone(b.bigLots.net)}>{money(b.bigLots.net)}</span></dd></div>
+            <dd className="mt-1 text-zinc-200 tabular-nums">{b.bigLots.trades} trade · <span className={toneOf(b.bigLots.net)}>{money(b.bigLots.net)}</span></dd></div>
           <div className="glass-inset px-4 py-3"><dt className="text-xs text-zinc-500">{t("Барьсан дундаж хугацаа", "Average time held")}</dt>
             <dd className="mt-1 text-zinc-200 tabular-nums">{t("Ашигтай", "Winners")} {b.holdWin ?? "—"} {t("мин", "min")} · {t("алдагдалтай", "losers")} {b.holdLoss ?? "—"} {t("мин", "min")}</dd></div>
         </dl>
@@ -212,19 +222,26 @@ export function JournalPanel({ rows, s, v, filter, logins, manual, locked = fals
   );
 
   if (!rows.length) {
+    // A narrowed filter that matches nothing is not a first visit: say so and offer every trade instead.
+    const narrowed = filter.src !== "all" || filter.login !== "" || filter.days === "30";
     return (
       <div className="space-y-4">
         {entry}
         {lockedNote}
         {filters}
-        <section className="card">
+        {narrowed ? (
+          <section className="card">
+            <h2 className="card-title">{t("Энэ шүүлтүүрт арилжаа алга", "No trades match this filter")}</h2>
+            <Link href="/journal?days=all" className="btn-ghost mt-2">{t("Бүх арилжааг харах", "Show every trade")}</Link>
+          </section>
+        ) : <section className="card">
           <h2 className="card-title">{t("Trade алга", "No trades yet")}</h2>
           <p className="max-w-prose text-sm leading-relaxed text-zinc-300">
             {t("Хоёр замаар орно: дээрх маягтаар гараар бичих, эсвэл MT5 дээр ажиллаж буй XauBot робот (v3.90 ба түүнээс шинэ) таны дансны хаасан бүх trade-ийг — гараар хийсэн ч, өөр роботынх ч — сүүлийн 90 өдрөөс эхлэн энд автоматаар илгээнэ.",
               "Two ways in: write a trade down with the form above, or let the XauBot robot on MT5 (v3.90 or newer) send every closed trade on your account here on its own — by hand or by any other robot — starting 90 days back.")}
           </p>
           <Link href="/bot" className="btn-ghost mt-4">{t("Робот руу очих", "Go to the robot")}</Link>
-        </section>
+        </section>}
       </div>
     );
   }
@@ -261,7 +278,7 @@ export function JournalPanel({ rows, s, v, filter, logins, manual, locked = fals
                   {r.source === "web" ? t("Бичсэн", "Written") : r.magic === "0" ? t("Гараар", "Hand") : t("Робот", "Robot")}
                   {r.note && <span className="block max-w-[16rem] truncate text-xs text-zinc-500" title={r.note}>{r.note}</span>}
                 </td>
-                <td className={`td text-right tabular-nums ${tone(r.profit)}`}>{money(r.profit)}</td>
+                <td className={`td text-right tabular-nums ${toneOf(r.profit)}`}>{money(r.profit)}</td>
                 <td className="td whitespace-nowrap text-right">
                   {r.source === "web" && r.ticket && (
                     <span className="inline-flex items-center gap-3">

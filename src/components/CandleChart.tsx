@@ -14,11 +14,11 @@ import { FullscreenButton, FullscreenExit, useFullscreen } from "./useFullscreen
 import { DrawingLayer, type Plan } from "./chart/DrawingLayer";
 import { DrawToolbar, useDrawings } from "./chart/DrawToolbar";
 import type { DrawColor, DrawKind } from "@/lib/chartDraw";
+import { signedUsd } from "@/lib/format";
 
 type Row = { time: number; open: number; high: number; low: number; close: number };
 const TF_KEY = "xau.chart.tf";
 const px = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const usd = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}$${Math.abs(n).toFixed(2)}`;
 
 /** Changes whenever the page switches between dark and light, so the canvas can be redrawn in the new colours. */
 function useThemeTick(): number {
@@ -187,11 +187,11 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
         marks.push({ time: d.at(e.bar), position: buy ? "atPriceBottom" : "atPriceTop", price: e.price, shape: buy ? "arrowUp" : "arrowDown", color: buy ? d.colors.up : d.colors.down, text: e.n > 1 ? `×${e.n}` : "", size: 1 });
       }
       for (const [bar, e] of exits) {
-        marks.push({ time: d.at(bar), position: "atPriceMiddle", price: e.price, shape: "circle", color: e.pnl >= 0 ? d.colors.up : d.colors.down, text: e.n > 1 ? `×${e.n} ${usd(e.pnl)}` : usd(e.pnl), size: 1 });
+        marks.push({ time: d.at(bar), position: "atPriceMiddle", price: e.price, shape: "circle", color: e.pnl >= 0 ? d.colors.up : d.colors.down, text: e.n > 1 ? `×${e.n} ${signedUsd(e.pnl)}` : signedUsd(e.pnl), size: 1 });
       }
       for (const p of bot.open) {
         const buy = p.side === "BUY";
-        add({ price: p.openPrice, title: `${p.side} ${p.lots} ${usd(p.profit)}`, color: buy ? d.colors.up : d.colors.down, lineWidth: 2, lineStyle: 0, axisLabelVisible: true });
+        add({ price: p.openPrice, title: `${p.side} ${p.lots} ${signedUsd(p.profit)}`, color: buy ? d.colors.up : d.colors.down, lineWidth: 2, lineStyle: 0, axisLabelVisible: true });
         if (p.sl > 0) add({ price: p.sl, title: "SL", color: d.colors.down, lineWidth: 1, lineStyle: 1, axisLabelVisible: true });
         if (p.tp > 0) add({ price: p.tp, title: "TP", color: d.colors.up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true });
       }

@@ -1,5 +1,3 @@
-import { ubHour, ubWeekday, sessionOfUbHour } from "../time";
-
 export const CONTRACT_SIZE = 100; // oz per lot, XAUUSD
 
 export type TradeInput = {
@@ -12,7 +10,7 @@ export type TradeInput = {
   closedAt: Date | null;
 };
 
-type Bucket = { count: number; pnl: number };
+/** The headline figures. The breakdowns by session, weekday and hour come from journalStats' `breakdowns`. */
 export type Performance = {
   count: number;
   winRate: number | null;
@@ -21,9 +19,6 @@ export type Performance = {
   avgR: number | null;
   maxDrawdown: number;
   equity: { time: Date; value: number }[];
-  byHour: Record<number, Bucket>; // UB hour of openedAt
-  byWeekday: Record<number, Bucket>; // 1 = Monday … 7 = Sunday, UB
-  bySession: Record<string, Bucket>;
 };
 
 /** Profit in USD; null while the trade is open. */
@@ -40,12 +35,6 @@ export function tradeR(t: TradeInput): number | null {
   return risk > 0 ? pnl / risk : null;
 }
 
-function add<K extends string | number>(m: Record<K, Bucket>, k: K, pnl: number) {
-  const b = (m[k] ??= { count: 0, pnl: 0 });
-  b.count++;
-  b.pnl += pnl;
-}
-
 /** One closed trade, reduced to what the statistics need: its result in dollars, when it opened and closed, its R. */
 export type ClosedTrade = { pnl: number; openedAt: Date; closedAt: Date; r: number | null };
 
@@ -58,7 +47,7 @@ export function performance(trades: TradeInput[]): Performance {
 export function performanceOf(trades: ClosedTrade[]): Performance {
   const closed = [...trades].sort((a, b) => a.closedAt.getTime() - b.closedAt.getTime());
 
-  const out: Performance = { count: closed.length, winRate: null, totalPnl: 0, profitFactor: null, avgR: null, maxDrawdown: 0, equity: [], byHour: {}, byWeekday: {}, bySession: {} };
+  const out: Performance = { count: closed.length, winRate: null, totalPnl: 0, profitFactor: null, avgR: null, maxDrawdown: 0, equity: [] };
   let wins = 0, grossProfit = 0, grossLoss = 0, rSum = 0, rCount = 0, peak = 0;
   for (const t of closed) {
     const pnl = t.pnl;
@@ -68,10 +57,6 @@ export function performanceOf(trades: ClosedTrade[]): Performance {
     out.equity.push({ time: t.closedAt, value: out.totalPnl });
     peak = Math.max(peak, out.totalPnl);
     out.maxDrawdown = Math.max(out.maxDrawdown, peak - out.totalPnl);
-    const h = ubHour(t.openedAt);
-    add(out.byHour, h, pnl);
-    add(out.byWeekday, ubWeekday(t.openedAt), pnl);
-    add(out.bySession, sessionOfUbHour(h), pnl);
   }
   if (closed.length > 0) out.winRate = (wins / closed.length) * 100;
   if (grossLoss > 0) out.profitFactor = grossProfit / grossLoss;

@@ -13,7 +13,8 @@ import { LiveBadge } from "../LiveQuote";
 import { useViewer } from "../PrefsProvider";
 import { usePoll } from "../usePoll";
 import { FullscreenExit, useFullscreen } from "../useFullscreen";
-import { cash, reasonText, tone, usd } from "./common";
+import { reasonText } from "./common";
+import { signedUsd, toneOf, usd } from "@/lib/format";
 import { DemoAccountTab } from "./DemoAccountTab";
 import { DemoGuide, DemoMissions } from "./DemoLearn";
 import { DemoOpenForm } from "./DemoOpenForm";
@@ -51,7 +52,7 @@ export function DemoTerminal({ accounts, initial, levels, context }: { accounts:
     const ids = new Set(next.history.map((h) => h.id));
     if (announce && seen.current) {
       for (const h of next.history) {
-        if (!seen.current.has(h.id) && h.closeReason !== "MANUAL") toast(`${reasonText(h.closeReason, t)}: ${h.side} ${h.lots.toFixed(2)} ${usd(h.profit ?? 0)}`, h.profit ?? 0);
+        if (!seen.current.has(h.id) && h.closeReason !== "MANUAL") toast(`${reasonText(h.closeReason, t)}: ${h.side} ${h.lots.toFixed(2)} ${signedUsd(h.profit ?? 0)}`, h.profit ?? 0);
       }
     }
     seen.current = ids;
@@ -113,14 +114,14 @@ export function DemoTerminal({ accounts, initial, levels, context }: { accounts:
           </select>
           <span className="rounded-md bg-amber-400/15 px-2 py-1 text-xs font-bold text-amber-300">DEMO · 1:{a.leverage}</span>
           <LiveBadge />
-          <span className={`ml-auto text-sm tabular-nums ${tone(gain)}`}>{t("Эхэлснээс хойш", "Since the start")} {usd(gain)} ({((gain / a.startBalance) * 100).toFixed(2)}%)</span>
+          <span className={`ml-auto text-sm tabular-nums ${toneOf(gain)}`}>{t("Эхэлснээс хойш", "Since the start")} {signedUsd(gain)} ({((gain / a.startBalance) * 100).toFixed(2)}%)</span>
         </div>
         <dl className="grid grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-6">
-          {fig(t("Баланс", "Balance"), cash(st.balance))}
-          {fig("Equity", cash(st.equity))}
-          {fig(t("Нээлттэй P&L", "Open P&L"), usd(st.floating), tone(st.floating))}
-          {fig("Margin", cash(st.margin))}
-          {fig("Free margin", cash(st.free), st.free < 0 ? "text-red-400" : "text-zinc-50")}
+          {fig(t("Баланс", "Balance"), usd(st.balance))}
+          {fig("Equity", usd(st.equity))}
+          {fig(t("Нээлттэй P&L", "Open P&L"), signedUsd(st.floating), toneOf(st.floating))}
+          {fig("Margin", usd(st.margin))}
+          {fig("Free margin", usd(st.free), st.free < 0 ? "text-red-400" : "text-zinc-50")}
           {fig("Margin level", st.level === null ? "—" : `${st.level.toFixed(0)}%`, st.level !== null && st.level < 100 ? "text-red-400" : "text-zinc-50")}
         </dl>
         {st.level !== null && st.level < 100 && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{t("Margin call: margin level 100%-иас доош орлоо. 50% хүрвэл хамгийн их алдагдалтай арилжаа автоматаар хаагдана.", "Margin call: the margin level is under 100%. At 50% the worst trade is closed for you.")}</p>}

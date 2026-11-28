@@ -9,8 +9,7 @@ export const planFeatures = (t: T): { title: string; body: string; href: string 
   { title: t("Setup хуудас", "Setup page"), body: t("3 сешний breakout live чарт дээр: хүрээ, орох цэг, stop, target.", "The 3 session breakouts on the live chart: range, entry, stop, target."), href: "/setup" },
   { title: t("Өнөөдөр", "Today"), body: t("Давамгай тал, цаг тутмын өсөх/унах магадлал, түвшингүүд.", "The leading side, hourly rise/fall odds, key levels."), href: "/today" },
   { title: t("Мэдээний календарь", "News calendar"), body: t("NFP, CPI, FOMC: хэзээ гарах, өмнө нь алт хэрхэн хөдөлсөн.", "NFP, CPI, FOMC: when they land and how gold moved after them before."), href: "/news" },
-  { title: t("Журнал ба гүйцэтгэл", "Journal and performance"), body: t("MT5-ын хаасан арилжаа автоматаар орж, win rate, P&L, drawdown-ыг задлана. Гараар бичих журнал багцгүй ч нээлттэй.", "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down. The hand-written journal is open without a plan too."), href: "/journal" },
-  { title: t("Demo trade", "Demo trade"), body: t("Demo данс нээж live үнээр арилжаа хийнэ: market ба pending захиалга, SL/TP, margin. Мөн bar replay.", "Open a demo account and trade at the live price: market and pending orders, stops and targets, margin. Plus bar replay."), href: "/demo" },
+  { title: t("Журнал ба гүйцэтгэл", "Journal and performance"), body: t("MT5-ын хаасан арилжаа автоматаар орж, win rate, P&L, drawdown-ыг задлана. Гараар бичих журнал, live үнээр арилжаалах Demo trade хоёр багцгүй ч нээлттэй.", "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down. The hand-written journal and Demo trade at the live price are open without a plan too."), href: "/journal" },
   { title: t("Сануулга", "Alerts"), body: t("Үнэ болон нөхцөлийн сануулга утас, Telegram руу.", "Price and condition alerts to your phone and Telegram."), href: "/today" },
 ];
 

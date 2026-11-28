@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { lotSize } from "@/lib/lot";
 import { useT } from "./PrefsProvider";
+import { usd } from "@/lib/format";
 
 const KEY = "xau.lot.v1";
-const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /**
  * How many lots to trade so a stop costs a chosen share of the account. `stop`/`target`: dollars from the entry,

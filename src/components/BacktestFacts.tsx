@@ -85,7 +85,7 @@ export function BacktestHonesty({ t, c = CURVES, size = "lg", className = "" }: 
     <span className={`block text-zinc-400 ${size === "lg" ? "text-sm" : "text-xs"} ${className}`} data-testid="backtest-honesty">
       {/* One short line in view; the full list of what the test leaves out stays one tap away. */}
       <span>{t("Түүхэн датан дээрх backtest · forward шалгагдаагүй", "Backtest on historical data · not forward-tested")}</span>
-      <details className="group mt-0.5 inline-block align-baseline sm:ml-2">
+      <details className="group mt-0.5 ml-2 inline-block align-baseline">
         <summary className="cursor-pointer list-none text-amber-300/80 underline decoration-amber-400/40 underline-offset-2 hover:text-amber-200 [&::-webkit-details-marker]:hidden">{t("Дэлгэрэнгүй", "Details")}</summary>
         <span className="mt-1 block text-xs leading-relaxed text-zinc-500">{honestyText(t, c)}</span>
       </details>

@@ -53,15 +53,18 @@ function TelegramFull({ configured, linked, isAdmin, paid = true, pending = null
   const note = link.error ?? test.error ?? unlink.error;
   const ok = test.ok ?? unlink.ok;
 
-  // Waiting for Start in Telegram: refresh the server's view of this page every few seconds, for three minutes at most.
-  // Rounds are counted per link, so a new link (or "check again") starts the three minutes over.
+  // Waiting for Start in Telegram: ask a tiny status every few seconds, for three minutes at most, and refresh the page
+  // once the chat is linked (or waits to be confirmed). Rounds are counted per link, so a new link (or "check again")
+  // starts the three minutes over.
   const [rounds, setRounds] = useState({ link: "", n: 0 });
   const done = rounds.link === link.link ? rounds.n : 0;
   const expired = !!link.link && done * LINK_POLL_MS >= WAIT_MS;
   const waiting = !!link.link && !linked && !pending && !expired;
-  usePoll(() => {
+  usePoll(async () => {
     setRounds((r) => ({ link: link.link ?? "", n: (r.link === link.link ? r.n : 0) + 1 }));
-    startRefresh(() => router.refresh());
+    const res = await fetch("/api/telegram/status", { cache: "no-store" });
+    const s: { linked?: boolean; pending?: boolean } = res.ok ? await res.json() : {};
+    if (s.linked || s.pending) startRefresh(() => router.refresh());
   }, LINK_POLL_MS, waiting, false);
 
   return (

@@ -1,7 +1,7 @@
 import { MN_VIEWER, type Viewer } from "@/lib/viewer";
 import { Dir } from "./Timetable";
+import { signedUsd } from "@/lib/format";
 
-const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /**
  * Cumulative P&L drawn as one line along a ruled track: the zero rule dashed, the line coloured by
@@ -24,8 +24,8 @@ export function EquityCurve({ points, v = MN_VIEWER }: { points: { value: number
   return (
     <figure className="m-0">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-xs text-zinc-500">
-        <span className="flex flex-wrap gap-x-2 tabular-nums"><span className="whitespace-nowrap">{t("Дээд", "High")} {signed(max)}</span><span className="whitespace-nowrap">{t("Доод", "Low")} {signed(min)}</span></span>
-        <span className={`text-base font-semibold tabular-nums ${up ? "text-emerald-400" : "text-red-400"}`}>{last !== 0 && <Dir d={last} className="mr-1" />}{signed(last)}</span>
+        <span className="flex flex-wrap gap-x-2 tabular-nums"><span className="whitespace-nowrap">{t("Дээд", "High")} {signedUsd(max)}</span><span className="whitespace-nowrap">{t("Доод", "Low")} {signedUsd(min)}</span></span>
+        <span className={`text-base font-semibold tabular-nums ${up ? "text-emerald-400" : "text-red-400"}`}>{last !== 0 && <Dir d={last} className="mr-1" />}{signedUsd(last)}</span>
       </div>
       <div className="relative">
         <svg viewBox={`0 -6 ${W} ${H + 12}`} className="block h-48 w-full" role="img" aria-label={t(`Нийт P&L-ийн муруй, эцсийн утга ${last.toFixed(2)} доллар`, `Cumulative P&L curve, final value ${last.toFixed(2)} dollars`)} preserveAspectRatio="none">

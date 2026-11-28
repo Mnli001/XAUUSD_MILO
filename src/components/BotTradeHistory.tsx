@@ -3,10 +3,9 @@ import { useState } from "react";
 import type { BotChartTrade } from "@/lib/botChart";
 import { useViewer } from "./PrefsProvider";
 import { Dir } from "./Timetable";
+import { signedUsd, toneOf } from "@/lib/format";
 
 const px = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const usd = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const tone = (n: number) => (n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-zinc-200");
 const PAGE = 20;
 const DAY = 864e5;
 
@@ -29,7 +28,7 @@ export function BotTradeHistory({ trades, onPick, now }: { trades: BotChartTrade
   const box = (label: string, s: { pnl: number; n: number; wins: number }) => (
     <div className="rounded-2xl border p-4" style={{ borderColor: "var(--hairline)", background: "var(--glass-inset)" }}>
       <dt className="text-xs font-semibold text-zinc-400">{label}</dt>
-      <dd className={`mt-1 text-lg font-semibold tabular-nums ${tone(s.pnl)}`}>{usd(s.pnl)}</dd>
+      <dd className={`mt-1 text-lg font-semibold tabular-nums ${toneOf(s.pnl)}`}>{signedUsd(s.pnl)}</dd>
       <dd className="text-xs text-zinc-500 tabular-nums">{t(`${s.n} арилжаа`, `${s.n} trades`)}{s.n > 0 ? t(` · ${Math.round((s.wins / s.n) * 100)}% ашигтай`, ` · ${Math.round((s.wins / s.n) * 100)}% in profit`) : ""}</dd>
     </div>
   );
@@ -59,7 +58,7 @@ export function BotTradeHistory({ trades, onPick, now }: { trades: BotChartTrade
                       <td className={`td font-semibold whitespace-nowrap ${x.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}><Dir d={x.side === "BUY" ? 1 : -1} /> {x.side}</td>
                       <td className="td hidden text-right text-zinc-300 tabular-nums sm:table-cell">{x.lots.toFixed(2)}</td>
                       <td className="td hidden text-right text-zinc-400 tabular-nums md:table-cell">{px(x.openPrice)} → {px(x.closePrice)}</td>
-                      <td className={`td text-right font-semibold tabular-nums ${tone(x.profit)}`}>{usd(x.profit)}</td>
+                      <td className={`td text-right font-semibold tabular-nums ${toneOf(x.profit)}`}>{signedUsd(x.profit)}</td>
                       <td className="td text-right">
                         <button type="button" onClick={() => onPick(Date.parse(x.openedAt ?? x.closedAt))} className="min-h-9 rounded-lg px-2 text-xs font-semibold text-amber-300 hover:bg-zinc-800 hover:text-amber-200 whitespace-nowrap">{t("Чартад", "On chart")}</button>
                       </td>

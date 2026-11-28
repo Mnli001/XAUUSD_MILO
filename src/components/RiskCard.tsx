@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { useT } from "./PrefsProvider";
 import { saveRiskAction, type RiskState } from "@/lib/actions/risk";
+import { usd } from "@/lib/format";
 
 type Bar = { used: number; limit: number; pct: number };
 export type RiskView = {
@@ -12,13 +13,11 @@ export type RiskView = {
 };
 type Preset = { id: string; name: string; dailyLossPct: number; maxLossPct: number; profitTargetPct: number | null };
 
-const usd = (x: number) => `$${Math.abs(x).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-
 function Meter({ label, bar, sign = "−" }: { label: string; bar: Bar; sign?: string }) {
   const tone = bar.pct >= 100 ? "bg-red-400" : bar.pct >= 80 ? "bg-amber-400" : "bg-emerald-400/80";
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-sm"><span className="text-zinc-300">{label}</span><span className="tabular-nums text-zinc-100">{sign}{usd(bar.used)} <span className="text-zinc-500">/ {usd(bar.limit)} · {bar.pct}%</span></span></div>
+      <div className="flex items-baseline justify-between gap-3 text-sm"><span className="text-zinc-300">{label}</span><span className="tabular-nums text-zinc-100">{sign}{usd(Math.abs(bar.used))} <span className="text-zinc-500">/ {usd(bar.limit)} · {bar.pct}%</span></span></div>
       <div className="mt-1.5 h-2 rounded-full bg-zinc-800" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, bar.pct)}><div className={`h-2 rounded-full ${tone}`} style={{ width: `${Math.min(100, bar.pct)}%` }} /></div>
     </div>
   );
@@ -31,8 +30,8 @@ export function RiskCard({ view, presets }: { view: RiskView; presets: Preset[] 
   const r = view.rule;
   const [vals, setVals] = useState({ daily: String(r?.dailyLossPct ?? 5), max: String(r?.maxLossPct ?? 10), target: r?.profitTargetPct == null ? "" : String(r.profitTargetPct) });
   return (
-    <section id="risk" className="card scroll-mt-24" aria-labelledby="risk-h">
-      <h2 id="risk-h" className="card-title">{t("Эрсдэлийн менежер", "Risk manager")}</h2>
+    <section id="risk" className="card scroll-mt-24" aria-labelledby="riskmgr-h">
+      <h2 id="riskmgr-h" className="card-title">{t("Эрсдэлийн менежер", "Risk manager")}</h2>
       <p className="mt-1 max-w-prose text-sm leading-relaxed text-zinc-400">{t("Prop firm шиг өдрийн болон нийт алдагдлын хязгаар тавина. 80%-д хүрэхэд сануулна, 100%-д хүрэхэд робот зогсоно. Хэмжилт нь дансны equity (нээлттэй арилжааны ашиг/алдагдал орсон) дээр.", "Set a daily and an overall loss limit like a prop firm. At 80% you are warned, at 100% the robot stops. Measured on the account's equity (open trades included).")}</p>
       {view.breach && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200">{view.breach === "RISK_DAILY" ? t("Өнөөдрийн алдагдлын хязгаарт хүрсэн: робот маргааш хүртэл зогсоно.", "Today's loss limit was reached: the robot stays off until tomorrow.") : t("Нийт алдагдлын хязгаарт хүрсэн: дүрмээ шинэчилтэл робот асахгүй.", "The overall loss limit was reached: the robot stays off until you update the rules.")}</p>}
       {view.reading && (

@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { signedUsd, toneOf } from "@/lib/format";
 
 /*
  * Small pieces of the departure-timetable vocabulary shared by the journal, performance, bot and
  * admin pages: a side pill, a signed money figure, a station dot and a ruled row of figures.
  */
 
-/** Money with its sign always written out: +$12.30, −$4.00, $0.00. */
-export const signedUsd = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/** Up, down or flat: the colour that travels with a sign or arrow. */
-export const toneOf = (v: number | null | undefined) => (v === null || v === undefined || v === 0 ? "text-zinc-200" : v > 0 ? "text-emerald-400" : "text-red-400");
+export { signedUsd, toneOf };
 
 /**
  * The direction mark: a drawn triangle (up / down) or a dot (flat), sized to the cap height of the
