@@ -232,6 +232,13 @@
       "when": 1795779331207,
       "tag": "0032_telegram_linked_via",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795888847467,
+      "tag": "0033_drop_weekend_candles",
+      "breakpoints": true
     }
   ]
 }

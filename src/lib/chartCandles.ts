@@ -1,5 +1,5 @@
 import type { Candle } from "./analysis/indicators";
-import { loadCandles, SYMBOL } from "./ingest/prices";
+import { inWeekendGap, loadCandles, SYMBOL } from "./ingest/prices";
 import { CHART_TF_MS, SOURCE, aggregate, type ChartTf } from "./chartTf";
 import { TwelveData } from "./data/twelveData";
 
@@ -48,7 +48,7 @@ async function refresh(tf: "1min" | "5min", limit: number, now: Date, fetcher: F
   try {
     // With bars in hand, only the gap since the last one (plus a little overlap) is asked for.
     const size = hit ? Math.min(limit, Math.ceil((now.getTime() - hit.bars.at(-1)!.time.getTime()) / CHART_TF_MS[tf]) + 3) : Math.min(limit, MAX_KEEP);
-    const bars = merge(hit?.bars ?? [], await fetcher(tf, Math.max(size, 3)));
+    const bars = merge(hit?.bars ?? [], (await fetcher(tf, Math.max(size, 3))).filter((c) => !inWeekendGap(c.time, CHART_TF_MS[tf])));
     cache.set(tf, { bars, at: now.getTime() });
     return bars;
   } catch (e) {
