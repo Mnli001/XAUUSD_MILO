@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { deleteManualTradeAction, saveManualTradeAction, type JournalFormState } from "@/lib/actions/journal";
 import { NOTE_MAX, manualProfit } from "@/lib/journalForm";
 import { useT } from "./PrefsProvider";
+import { signedUsd } from "@/lib/format";
 
 /** A written trade as the form shows it: the reader's wall clock, prices as typed. */
 export type EntryValues = { ticket?: string; date: string; openAt: string; closeAt: string; side: "BUY" | "SELL"; openPrice: string; closePrice: string; lots: string; stopLoss: string; note: string };
 
 const blank = (date: string): EntryValues => ({ date, openAt: "", closeAt: "", side: "BUY", openPrice: "", closePrice: "", lots: "0.01", stopLoss: "", note: "" });
 const n = (s: string) => Number(s.replace(",", "."));
-const money = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}$${Math.abs(x).toFixed(2)}`;
 
 /**
  * Writing a closed trade into the journal by hand: date and times on the reader's clock, side, entry, exit, lots, and
@@ -84,7 +84,7 @@ export function JournalEntryForm({ today, initial, zone }: { today: string; init
         {editing && <Link href="/journal" className="btn-ghost">{t("Болих", "Cancel")}</Link>}
         <p className="text-sm text-zinc-400 tabular-nums" aria-live="polite">
           {pnl === null ? t("Үнэ, lot-оо оруулахад ашиг/алдагдал энд гарна.", "The P/L shows here once prices and lots are in.") : (
-            <>{t("Дүн", "Result")} <strong className={`font-semibold ${pnl > 0 ? "text-emerald-300" : pnl < 0 ? "text-rose-300" : "text-zinc-200"}`}>{money(pnl)}</strong>{r !== null && <> · {r >= 0 ? "+" : "−"}{Math.abs(r).toFixed(2)}R</>}</>
+            <>{t("Дүн", "Result")} <strong className={`font-semibold ${pnl > 0 ? "text-emerald-300" : pnl < 0 ? "text-rose-300" : "text-zinc-200"}`}>{signedUsd(pnl)}</strong>{r !== null && <> · {r >= 0 ? "+" : "−"}{Math.abs(r).toFixed(2)}R</>}</>
           )}
         </p>
       </div>

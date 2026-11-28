@@ -3,7 +3,8 @@ import { useState } from "react";
 import { closePriceFor, pnl, roundLots } from "@/lib/demo/engine";
 import type { DemoOrderView, DemoView } from "@/lib/demo/view";
 import { useViewer } from "../PrefsProvider";
-import { demoAction, errorText, num, px, reasonText, tone, usd } from "./common";
+import { demoAction, errorText, num, px, reasonText } from "./common";
+import { signedUsd, toneOf } from "@/lib/format";
 
 type Price = { bid: number; ask: number } | null;
 type Done = (view: DemoView, message: string) => void;
@@ -71,13 +72,13 @@ export function PositionsTable({ view, price, onDone }: { view: DemoView; price:
                 <td className={td}>{now !== null ? px(now) : "—"}</td>
                 <td className={`${td} text-zinc-400`}>{o.sl !== null ? px(o.sl) : <span className="text-amber-400">{t("байхгүй", "none")}</span>}</td>
                 <td className={`${td} text-zinc-400`}>{o.tp !== null ? px(o.tp) : "—"}</td>
-                <td className={`${td} text-right font-semibold ${p !== null ? tone(p) : ""}`}>{p !== null ? usd(p) : "—"}</td>
+                <td className={`${td} text-right font-semibold ${p !== null ? toneOf(p) : ""}`}>{p !== null ? signedUsd(p) : "—"}</td>
                 <td className={`${td} space-x-1.5 text-right`}>
                   <button type="button" className={act} onClick={() => setEdit(edit === o.id ? null : o.id)}>SL/TP</button>
                   <button type="button" className={act} title={t("SL-ийг нээсэн үнэ рүү зөөх: цаашид алдагдалгүй", "Move the stop to the entry: no loss from here")}
                     disabled={!price || busy !== null || (p ?? 0) <= 0} onClick={() => run(`be${o.id}`, { action: "modify", id: o.id, sl: o.openPrice, tp: o.tp }, () => t("SL breakeven рүү зөөгдлөө", "Stop moved to breakeven"))}>BE</button>
-                  {half >= 0.01 && <button type="button" className={act} disabled={!price || busy !== null} onClick={() => run(`h${o.id}`, { action: "close", id: o.id, lots: half }, (r) => t(`Хагасыг хаалаа ${usd(r.profit ?? 0)}`, `Half closed ${usd(r.profit ?? 0)}`))}>½</button>}
-                  <button type="button" className={`${act} border-red-500/50 text-red-300`} disabled={!price || busy !== null} onClick={() => run(`c${o.id}`, { action: "close", id: o.id }, (r) => t(`Хаагдлаа ${usd(r.profit ?? 0)}`, `Closed ${usd(r.profit ?? 0)}`))}>{t("Хаах", "Close")}</button>
+                  {half >= 0.01 && <button type="button" className={act} disabled={!price || busy !== null} onClick={() => run(`h${o.id}`, { action: "close", id: o.id, lots: half }, (r) => t(`Хагасыг хаалаа ${signedUsd(r.profit ?? 0)}`, `Half closed ${signedUsd(r.profit ?? 0)}`))}>½</button>}
+                  <button type="button" className={`${act} border-red-500/50 text-red-300`} disabled={!price || busy !== null} onClick={() => run(`c${o.id}`, { action: "close", id: o.id }, (r) => t(`Хаагдлаа ${signedUsd(r.profit ?? 0)}`, `Closed ${signedUsd(r.profit ?? 0)}`))}>{t("Хаах", "Close")}</button>
                 </td>
               </tr>,
               edit === o.id && <tr key={`${o.id}-e`}><td colSpan={8} className="px-3"><Exits o={o} accountId={id} onDone={(v, m) => { setEdit(null); onDone(v, m); }} onCancel={() => setEdit(null)} /></td></tr>,
@@ -149,7 +150,7 @@ export function HistoryTable({ view }: { view: DemoView }) {
               <td className={td}>{px(o.openPrice!)} → {px(o.closePrice!)}</td>
               <td className={td}><span className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${o.closeReason === "TP" ? "bg-emerald-500/15 text-emerald-300" : o.closeReason === "SL" || o.closeReason === "STOPOUT" ? "bg-red-500/15 text-red-300" : "bg-zinc-700/60 text-zinc-300"}`}>{reasonText(o.closeReason, t)}</span></td>
               <td className={`${td} text-zinc-400`}>{o.openedAt ? held(o.closedAt! - o.openedAt, t) : "—"}</td>
-              <td className={`${td} text-right font-semibold ${tone(o.profit ?? 0)}`}>{usd(o.profit ?? 0)}</td>
+              <td className={`${td} text-right font-semibold ${toneOf(o.profit ?? 0)}`}>{signedUsd(o.profit ?? 0)}</td>
             </tr>,
             o.note && <tr key={`${o.id}-n`}><td colSpan={7} className="px-3 pb-2 text-xs text-zinc-500">“{o.note}”</td></tr>,
           ])}

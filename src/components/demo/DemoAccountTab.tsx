@@ -2,7 +2,8 @@
 import { useState } from "react";
 import type { DemoView } from "@/lib/demo/view";
 import { useViewer } from "../PrefsProvider";
-import { cash, demoAction, errorText, num } from "./common";
+import { demoAction, errorText, num } from "./common";
+import { usd } from "@/lib/format";
 
 /** Money in and out, a fresh start, the account's name and help level, and closing the account for good. */
 export function DemoAccountTab({ view, onDone, onDeleted }: { view: DemoView; onDone: (v: DemoView, m: string) => void; onDeleted: () => void }) {
@@ -39,17 +40,17 @@ export function DemoAccountTab({ view, onDone, onDeleted }: { view: DemoView; on
     <div className="grid gap-5 p-4 lg:grid-cols-2">
       <section aria-labelledby="cash-h" className="space-y-3">
         <h3 id="cash-h" className="text-sm font-semibold text-zinc-100">{t("Мөнгө", "Money")}</h3>
-        <p className="text-xs leading-relaxed text-zinc-400">{t(`Одоо ${cash(a.balance)}, эхэлсэн ${cash(a.startBalance)}. Мөнгө нэмэх, гаргах, эсвэл бүх арилжааг устгаж шинэ дүнгээр дахин эхлэх.`, `Now ${cash(a.balance)}, started with ${cash(a.startBalance)}. Add money, take it out, or wipe every trade and start again with a new amount.`)}</p>
+        <p className="text-xs leading-relaxed text-zinc-400">{t(`Одоо ${usd(a.balance)}, эхэлсэн ${usd(a.startBalance)}. Мөнгө нэмэх, гаргах, эсвэл бүх арилжааг устгаж шинэ дүнгээр дахин эхлэх.`, `Now ${usd(a.balance)}, started with ${usd(a.startBalance)}. Add money, take it out, or wipe every trade and start again with a new amount.`)}</p>
         <div className="flex flex-wrap gap-2">
           <input aria-label={t("Мөнгөн дүн", "Amount")} className="input w-36 tabular-nums" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <button type="button" className="btn-ghost" onClick={() => money("DEPOSIT")}>{t("Нэмэх", "Add")}</button>
           <button type="button" className="btn-ghost" onClick={() => money("WITHDRAW")}>{t("Гаргах", "Withdraw")}</button>
           <button type="button" className="btn-ghost" onClick={() => money("RESET")}>{sure === "reset" ? t("Тийм, бүгдийг устгаж эхлэх", "Yes, wipe and start over") : t("Шинээр эхлэх", "Start over")}</button>
         </div>
-        {sure === "reset" && <p className="text-xs text-amber-300">{t(`Бүх арилжаа, түүх устаж данс ${cash(num(amount) ?? 0)}-оор дахин эхэлнэ.`, `Every trade and the history are wiped and the account restarts at ${cash(num(amount) ?? 0)}.`)}</p>}
+        {sure === "reset" && <p className="text-xs text-amber-300">{t(`Бүх арилжаа, түүх устаж данс ${usd(num(amount) ?? 0)}-оор дахин эхэлнэ.`, `Every trade and the history are wiped and the account restarts at ${usd(num(amount) ?? 0)}.`)}</p>}
         {view.cash.length > 0 && (
           <ul className="space-y-1 text-xs text-zinc-400 tabular-nums">
-            {view.cash.slice(0, 8).map((c, i) => <li key={i}>{v.dateTime(new Date(c.at))} · {kind(c.kind)} {cash(c.amount)} → {cash(c.balanceAfter)}</li>)}
+            {view.cash.slice(0, 8).map((c, i) => <li key={i}>{v.dateTime(new Date(c.at))} · {kind(c.kind)} {usd(c.amount)} → {usd(c.balanceAfter)}</li>)}
           </ul>
         )}
       </section>

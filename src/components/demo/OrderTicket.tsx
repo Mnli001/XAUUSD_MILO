@@ -4,7 +4,8 @@ import { CONTRACT, marginFor, pnl, riskLots, type OrderType, type Side } from "@
 import type { DemoView } from "@/lib/demo/view";
 import { TermHint } from "../TermHint";
 import { useViewer } from "../PrefsProvider";
-import { cash, demoAction, errorText, num, px, usd } from "./common";
+import { demoAction, errorText, num, px } from "./common";
+import { signedUsd, usd } from "@/lib/format";
 
 type Price = { bid: number; ask: number } | null;
 const SL_STEPS = [3, 5, 10];
@@ -158,7 +159,7 @@ export function OrderTicket({ view, price, now, nextHigh, picked, plan = null, o
           <input id="t-lots" className="input text-center tabular-nums" inputMode="decimal" value={lots} onChange={(e) => setLots(e.target.value)} />
           <button type="button" className={small} onClick={() => step(0.01)} aria-label={t("Lot нэмэх", "More lots")}>+</button>
         </div>
-        <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">{t(`Үнэ $1 хөдлөхөд ±$${perDollar} · margin ${cash(margin)}`, `$1 move = ±$${perDollar} · margin ${cash(margin)}`)}</p>
+        <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">{t(`Үнэ $1 хөдлөхөд ±$${perDollar} · margin ${usd(margin)}`, `$1 move = ±$${perDollar} · margin ${usd(margin)}`)}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -187,13 +188,13 @@ export function OrderTicket({ view, price, now, nextHigh, picked, plan = null, o
         </div>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs tabular-nums">
           <dt className="text-zinc-500">{t("SL-д хүрвэл", "At the stop")}</dt>
-          <dd className="text-right text-red-400">{risk !== null && risk > 0 ? `${usd(-risk)} (${riskPct!.toFixed(2)}%)` : "—"}</dd>
+          <dd className="text-right text-red-400">{risk !== null && risk > 0 ? `${signedUsd(-risk)} (${riskPct!.toFixed(2)}%)` : "—"}</dd>
           <dt className="text-zinc-500">{t("TP-д хүрвэл", "At the target")}</dt>
-          <dd className="text-right text-emerald-400">{reward !== null && reward > 0 ? usd(reward) : "—"}</dd>
+          <dd className="text-right text-emerald-400">{reward !== null && reward > 0 ? signedUsd(reward) : "—"}</dd>
           <dt className="text-zinc-500">R:R <TermHint id="rr" /></dt>
           <dd className="text-right text-zinc-200">{rr !== null ? `1:${rr.toFixed(2)}` : "—"}</dd>
           <dt className="text-zinc-500">Free margin</dt>
-          <dd className={`text-right ${view.state.free - margin < 0 ? "text-red-400" : "text-zinc-200"}`}>{cash(view.state.free - margin)}</dd>
+          <dd className={`text-right ${view.state.free - margin < 0 ? "text-red-400" : "text-zinc-200"}`}>{usd(view.state.free - margin)}</dd>
         </dl>
       </div>
 

@@ -30,6 +30,13 @@ test("explains both ways in when there are none, and opens the hand-entry form",
   expect(within(form).getByLabelText(/Огноо/)).toHaveValue("2026-11-27");
 });
 
+test("a narrowed filter with nothing in it says so and links to every trade, not the first-run card", () => {
+  render(<JournalPanel rows={[]} s={journalStats([], MN_VIEWER)} v={MN_VIEWER} filter={{ ...filter, src: "manual" }} logins={[]} manual={manual} />);
+  expect(screen.getByText("Энэ шүүлтүүрт арилжаа алга")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Бүх арилжааг харах" })).toHaveAttribute("href", "/journal?days=all");
+  expect(screen.queryByText(/v3\.90/)).not.toBeInTheDocument();
+});
+
 test("the form works the P/L out as you type, with R when a stop is given", () => {
   render(<JournalPanel rows={[]} s={journalStats([], MN_VIEWER)} v={MN_VIEWER} filter={filter} logins={[]} manual={manual} />);
   fireEvent.change(screen.getByLabelText("Орсон үнэ"), { target: { value: "4000" } });

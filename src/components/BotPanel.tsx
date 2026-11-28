@@ -309,7 +309,7 @@ export function BotPanel({ initial, origin, syncUrl, robot, setup, installer = t
           {running
             ? <form action={thenLoad(stopBotAction)} className="max-sm:w-full">{accountField}<button className="btn-ghost w-full px-8 text-base">■ {t("Зогсоох", "Stop")}</button></form>
             : <form action={thenLoad(startBotAction)} className="max-sm:w-full">{accountField}<button className="btn w-full px-10 text-base" disabled={!v.hasToken}>▶ {t("Эхлүүлэх", "Start")}</button></form>}
-          <form action={thenLoad(closeAllAction)} className="max-sm:w-full">{accountField}<button className="btn-ghost w-full text-red-400" style={{ borderColor: "rgb(234 131 112 / 0.4)" }} disabled={v.positions.length === 0}>{t("Бүгдийг хаах", "Close all")}</button></form>
+          <form action={thenLoad(closeAllAction)} className="max-sm:w-full">{accountField}<button className="btn-ghost w-full text-red-400" style={{ borderColor: "rgb(234 131 112 / 0.4)" }} disabled={v.positions.length === 0} onClick={(e) => { if (!window.confirm(t("Нээлттэй бүх арилжааг одоогийн үнээр хаах уу?", "Close every open trade at the current price?"))) e.preventDefault(); }}>{t("Бүгдийг хаах", "Close all")}</button></form>
           {v.closeAllPending && <span role="status" className="text-xs font-medium text-amber-300">{t("Арилжаануудыг хааж байна…", "Closing trades…")}</span>}
         </div>
 

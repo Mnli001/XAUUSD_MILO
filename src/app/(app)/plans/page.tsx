@@ -41,14 +41,14 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     <div className="space-y-5 sm:space-y-6">
       <div>
         <h1 className="page-title">{t("Багц", "Plans")}</h1>
-        <p className="page-lede">{t("Багц авмагц Telegram дохио, MT5 робот, өсөх/унах магадлал, давамгай тал, setup-ийн орох цэг бүгд нээгдэнэ. Төлбөр баталгаажмагц шууд идэвхжинэ. Журналаа гараар хөтлөх нь багцгүй ч нээлттэй.", "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand stays open without a plan.")}</p>
+        <p className="page-lede">{t("Багц авмагц Telegram дохио, MT5 робот, өсөх/унах магадлал, давамгай тал, setup-ийн орох цэг бүгд нээгдэнэ. Төлбөр баталгаажмагц шууд идэвхжинэ. Журналаа гараар хөтлөх, Demo trade хоёр багцгүй ч нээлттэй.", "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand and Demo trade stay open without a plan.")}</p>
       </div>
       {pay === "error" && <p role="alert" className="card border-red-400/40 text-sm text-red-300">{t("Төлбөрийн системтэй холбогдож чадсангүй. Түр хүлээгээд дахин оролдоно уу.", "Could not reach the payment system. Please wait a moment and try again.")}</p>}
       {pay === "off" && <p role="alert" className="card text-sm text-zinc-300">{t("Онлайн төлбөр хараахан тохируулагдаагүй байна.", "Online payments are not set up yet.")}</p>}
       {user.role === "ADMIN" && <p className="text-sm text-zinc-400">{t("Та админ тул бүх зүйл хугацаагүй нээлттэй. Туршихын тулд багц сонгож болно.", "As an admin everything is open with no end date. You can still choose a plan to test.")}</p>}
       {/* The proof first: the owner's own robot account live, then what the rules did on the broker's history. */}
       <section className="hallmark space-y-4 p-5 sm:p-6" aria-labelledby="plans-live-h">
-        <h2 id="plans-live-h" className="card-title">{t("Бодит арилжааны үр дүн (live)", "Real trading results (live)")}</h2>
+        <h2 id="plans-live-h" className="card-title">{t("Робот дансны live бүртгэл", "Live robot account")}</h2>
         <LiveRecord initial={live} />
       </section>
       <section className="hallmark space-y-4 p-5 sm:p-6" aria-labelledby="plans-backtest-h">

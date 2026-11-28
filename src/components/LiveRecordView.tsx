@@ -1,5 +1,6 @@
 import type { PublicRecord } from "@/lib/publicRecord";
 import type { Viewer } from "@/lib/viewer";
+import { usd } from "@/lib/format";
 import { Dir, Figures, Pnl, SidePill, Station } from "./Timetable";
 
 /** Fewer closed trades than this and the figures are labelled an early sample. */
@@ -7,7 +8,6 @@ export const EARLY_SAMPLE = 20;
 const W = 600, H = 140;
 
 const signedPct = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}%`;
-const money = (v: number) => `$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** The closed balance day by day, as one gold line over the starting balance (dashed). Same drawing as the backtest curve. */
 function RecordCurve({ r, v }: { r: PublicRecord; v: Viewer }) {
@@ -23,7 +23,7 @@ function RecordCurve({ r, v }: { r: PublicRecord; v: Viewer }) {
   return (
     <figure className="m-0">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-36 w-full sm:h-40" role="img"
-        aria-label={t(`Хаагдсан balance-ийн муруй: ${money(r.startBalance)}-оос ${money(last)}, хамгийн их уналт −${r.maxDrawdownPct.toFixed(2)}%.`, `Closed balance curve: ${money(r.startBalance)} to ${money(last)}, largest fall −${r.maxDrawdownPct.toFixed(2)}%.`)}>
+        aria-label={t(`Хаагдсан balance-ийн муруй: ${usd(r.startBalance)}-оос ${usd(last)}, хамгийн их уналт −${r.maxDrawdownPct.toFixed(2)}%.`, `Closed balance curve: ${usd(r.startBalance)} to ${usd(last)}, largest fall −${r.maxDrawdownPct.toFixed(2)}%.`)}>
         <defs>
           <linearGradient id="live-record-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="var(--color-amber-400)" stopOpacity="0.26" />
@@ -83,7 +83,7 @@ export function LiveRecordView({ record, v }: { record: PublicRecord | null; v: 
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <p className="min-w-0">
-          <span className="mb-1.5 block text-sm text-zinc-400">{t(`${r.sinceDay}-нээс хойш, ${money(r.startBalance)}-ын данс дээр`, `Since ${r.sinceDay}, on a ${money(r.startBalance)} account`)}</span>
+          <span className="mb-1.5 block text-sm text-zinc-400">{t(`${r.sinceDay}-нээс хойш, ${usd(r.startBalance)}-ын данс дээр`, `Since ${r.sinceDay}, on a ${usd(r.startBalance)} account`)}</span>
           <span data-testid="record-return" className={`font-display block text-[40px] leading-none tabular-nums sm:text-[52px] ${r.returnPct > 0 ? "text-emerald-400" : r.returnPct < 0 ? "text-red-400" : "text-zinc-50"}`}>
             {r.returnPct !== 0 && <Dir d={r.returnPct} className="mr-2 align-middle text-[0.5em]" />}{signedPct(r.returnPct)}
           </span>

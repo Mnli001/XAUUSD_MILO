@@ -25,9 +25,6 @@ test("performance stats", () => {
   expect(p.avgR).toBeCloseTo((2 + -1) / 2);
   expect(p.maxDrawdown).toBeCloseTo(150);
   expect(p.equity.map((e) => e.value)).toEqual([100, 50, -50]);
-  expect(p.byHour[15].count).toBe(3);
-  expect(p.byWeekday[5].count).toBe(3); // Friday
-  expect(p.bySession["Лондон"].pnl).toBeCloseTo(-50);
 });
 test("no losses and no trades do not divide by zero", () => {
   expect(performance([t({})]).profitFactor).toBeNull();

@@ -9,7 +9,7 @@ import { PRESETS } from "@/lib/risk";
 test("shows where the account stands and fills the limits from a preset", () => {
   render(<RiskCard presets={PRESETS} view={{ login: "5001", rule: { accountSize: 10000, dailyLossPct: 2, maxLossPct: 6, profitTargetPct: null, closeOnBreach: true }, reading: { daily: { used: 170, limit: 200, pct: 85 }, max: { used: 300, limit: 600, pct: 50 }, target: null }, breach: null }} />);
   expect(screen.getByRole("meter", { name: "Өнөөдрийн алдагдал" })).toHaveAttribute("aria-valuenow", "85");
-  expect(screen.getByText(/\/ \$200 · 85%/)).toBeInTheDocument();
+  expect(screen.getByText(/\/ \$200\.00 · 85%/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "FTMO" }));
   expect(screen.getByLabelText("Өдрийн хязгаар (%)")).toHaveValue(5);
   expect(screen.getByLabelText("Нийт хязгаар (%)")).toHaveValue(10);

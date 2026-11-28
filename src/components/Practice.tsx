@@ -5,12 +5,12 @@ import { useViewer } from "./PrefsProvider";
 import { zoneShiftMs } from "@/lib/time";
 import { atr } from "@/lib/analysis/indicators";
 import { closeTrade, openTrade, stepTrades, summary, type Bar, type ClosedTrade, type PracticeTrade, type Side } from "@/lib/replay";
+import { signedUsd } from "@/lib/format";
 
 type Day = { day: string; context: Bar[]; replay: Bar[] };
 const SPEEDS = [1, 2, 4] as const;
 const px = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hhmm = (sec: number) => new Date(sec * 1000).toISOString().slice(11, 16);
-const usd = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}$${Math.abs(n).toFixed(2)}`;
 
 /**
  * Bar replay: a hidden past day plays bar by bar after the two days before it. Buy or sell at the close of the bar
@@ -173,7 +173,7 @@ export function Practice() {
                 return (
                   <li key={tr.id} className="flex items-center justify-between gap-3 py-2 text-sm tabular-nums">
                     <span><b className={tr.side === "BUY" ? "text-emerald-400" : "text-red-300"}>{tr.side}</b> {px(tr.entry)} · SL {px(tr.stop)} · TP {px(tr.target)}</span>
-                    <span className="flex items-center gap-2"><span className={live >= 0 ? "text-emerald-400" : "text-red-300"}>{usd(live)}</span><button type="button" className="rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100" onClick={() => closeNow(tr.id)}>{t("Хаах", "Close")}</button></span>
+                    <span className="flex items-center gap-2"><span className={live >= 0 ? "text-emerald-400" : "text-red-300"}>{signedUsd(live)}</span><button type="button" className="rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100" onClick={() => closeNow(tr.id)}>{t("Хаах", "Close")}</button></span>
                   </li>
                 );
               })}
@@ -182,7 +182,7 @@ export function Practice() {
         </section>
         <section className="card" aria-labelledby="pr-result">
           <h2 id="pr-result" className="card-title">{t("Энэ өдрийн үр дүн", "This day's result")}</h2>
-          <p className="mt-2 text-2xl font-semibold text-zinc-50 tabular-nums">{s.totalR > 0 ? "+" : ""}{s.totalR}R <span className="text-base text-zinc-400">{usd(s.pnl)}</span></p>
+          <p className="mt-2 text-2xl font-semibold text-zinc-50 tabular-nums">{s.totalR > 0 ? "+" : ""}{s.totalR}R <span className="text-base text-zinc-400">{signedUsd(s.pnl)}</span></p>
           <p className="mt-1 text-xs text-zinc-500 tabular-nums">{t(`${s.trades} арилжаа · ${s.winPct ?? 0}% ашигтай`, `${s.trades} trades · ${s.winPct ?? 0}% profitable`)}</p>
           {closed.length > 0 && (
             <ul className="mt-3 max-h-56 divide-y divide-zinc-800/80 overflow-auto text-sm tabular-nums">

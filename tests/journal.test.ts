@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { resetDb } from "./helpers/db";
 import { makeUser } from "./helpers/users";
 import { journalFrom, storeJournal, listJournal, JOURNAL_BACKFILL_DAYS } from "@/lib/journal";
-import { journalStats, type JRow } from "@/lib/journalStats";
+import { breakdowns, journalStats, type JRow } from "@/lib/journalStats";
 import { viewer } from "@/lib/viewer";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -42,6 +42,18 @@ describe("the analysis", () => {
     expect(s.bySession.find((x) => x.key === "NY")).toMatchObject({ trades: 2, net: -25, winPct: 0 });
     expect(s.byHour.find((x) => x.key === "21")).toMatchObject({ trades: 2 });
     expect(s.byWeekday.find((x) => x.key === "1")).toMatchObject({ trades: 2 }); // Monday
+  });
+  it("puts a trade on the same weekday in the journal and on the performance page, on the reader's clock", () => {
+    const ny = viewer({ locale: "en", timeZone: "America/New_York" });
+    const openTime = new Date("2026-11-30T17:00:00Z"); // Monday 12:00 in New York, already Tuesday 01:00 in UB
+    const journal = journalStats([row({ openTime, closeTime: new Date("2026-11-30T18:00:00Z") })], ny).byWeekday;
+    expect(breakdowns([{ openTime, profit: 10 }], ny).byWeekday).toEqual(journal);
+    expect(journal).toEqual([expect.objectContaining({ key: "1", trades: 1 })]);
+  });
+  it("a loss written with no closing time is not 'after a loss' of itself", () => {
+    const t0 = new Date("2026-11-02T08:00:00Z"), t10 = new Date("2026-11-02T08:10:00Z");
+    const s = journalStats([row({ openTime: t0, closeTime: t0, profit: -5, source: "web" }), row({ openTime: t10, closeTime: t10, profit: 5 })], v);
+    expect(s.behaviour.afterLoss).toMatchObject({ trades: 1, net: 5 });
   });
   it("finds trades taken right after a loss, oversized lots, and losers held longer than winners", () => {
     const t = (min: number) => new Date(Date.UTC(2026, 10, 2, 8, 0) + min * 6e4);

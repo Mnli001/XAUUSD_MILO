@@ -130,8 +130,8 @@ function Roundel({ n, state }: { n: number; state: "todo" | "part" | "done" }) {
  */
 export function ConnectSteps({ origin, syncUrl, hasToken, online, tokenSlot, installer = true }: { origin: string; syncUrl: string; hasToken: boolean; online: boolean; tokenSlot: ReactNode; installer?: boolean }) {
   const { t, locale } = useViewer();
-  const steps = locale === "en" ? connectStepsEn() : connectStepsMn();
-  const trouble = locale === "en" ? troubleEn() : troubleMn();
+  const steps = locale === "mn" ? connectStepsMn() : connectStepsEn();
+  const trouble = locale === "mn" ? troubleMn() : troubleEn();
   const state = (i: number): "todo" | "part" | "done" => (online ? "done" : i === 2 && hasToken ? "part" : "todo");
   const stateText = { todo: "", part: t("хагас хийгдсэн", "partly done"), done: t("хийгдсэн", "done") };
   return (

@@ -41,7 +41,7 @@ export function LanguageSwitch({ locale, iconOnly = false }: { locale: Locale; i
         )}
       </summary>
       <form action={setLocaleAction} onSubmit={() => { if (ref.current) ref.current.open = false; }}
-        className="absolute end-0 z-50 mt-2 grid w-72 max-w-[calc(100vw-2rem)] grid-cols-2 gap-0.5 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl">
+        className="absolute end-0 z-50 mt-2 grid w-72 max-w-[calc(100vw-2rem)] grid-cols-2 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto max-sm:max-w-none gap-0.5 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl">
         {LOCALES.map((l) => (
           <button key={l} name="locale" value={l} aria-pressed={locale === l} lang={l} dir="auto"
             className={`min-h-9 rounded-lg px-2.5 text-start text-sm ${locale === l ? "bg-zinc-800 text-zinc-50" : "text-zinc-300 hover:bg-zinc-800/60 hover:text-zinc-50"}`}>
