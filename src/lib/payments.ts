@@ -3,9 +3,9 @@ import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { Payment } from "./db/schema";
 import { PLANS, extendAccess, type PlanId } from "./plans";
-import { rewardReferrer } from "./referral";
+import { REFERRAL_DAYS, rewardReferrer, takeBackReferral } from "./referral";
 import { notifyReferrer } from "./referralNotify";
-import { cancelIntent, createCheckout, createIntent, retrieveIntent, type WireConfig } from "./wire";
+import { cancelIntent, createCheckout, createIntent, retrieveIntent, wireConfig, type WireConfig } from "./wire";
 
 /** How long one payment can be paid (Wire cancels the intent at the same moment). */
 export const PAY_TTL_MS = 30 * 60e3;
@@ -13,6 +13,8 @@ export const PAY_TTL_MS = 30 * 60e3;
 const MIN_CHECK_MS = 3000;
 /** A pending payment for the same plan is reused while this much of its time is left. */
 const REUSE_LEFT_MS = 5 * 60e3;
+/** The hourly sweep asks Wire again about open and lapsed payments this young. */
+const SWEEP_MS = 48 * 3600e3;
 
 export type { Payment };
 
@@ -101,6 +103,25 @@ export async function refreshPayment(id: string, now: Date, cfg: WireConfig, o: 
   return fresh ?? null;
 }
 
+/**
+ * Hourly safety net (scheduler): asks Wire again about every PENDING or EXPIRED payment of the last 48 hours, so money
+ * that no payment page or webhook reported still opens access (once: activate() decides). Returns how many became PAID.
+ */
+export async function sweepPayments(now: Date, cfg: WireConfig | null = wireConfig(process.env)): Promise<number> {
+  if (!cfg) return 0;
+  const open = await db.select({ id: schema.payments.id }).from(schema.payments)
+    .where(and(inArray(schema.payments.status, ["PENDING", "EXPIRED"]), gt(schema.payments.createdAt, new Date(now.getTime() - SWEEP_MS))));
+  let paid = 0;
+  for (const { id } of open) {
+    try {
+      if ((await refreshPayment(id, now, cfg))?.status === "PAID") paid++;
+    } catch (e) {
+      console.warn(`[wire] sweep could not check payment ${id}`, e); // the next hour asks again
+    }
+  }
+  return paid;
+}
+
 /** The webhook's way in: the payment whose Wire intent this is, checked now. Null when the intent is not ours. */
 export async function refreshByRef(ref: string, now: Date, cfg: WireConfig): Promise<Payment | null> {
   const [p] = await db.select({ id: schema.payments.id }).from(schema.payments).where(eq(schema.payments.providerRef, ref));
@@ -125,14 +146,16 @@ export async function listPayments(limit = 200) {
     .orderBy(desc(schema.payments.createdAt)).limit(limit);
 }
 
-/** Wire webhook event types that mean money went back to the payer. */
-export const isRefundEvent = (type: string) => /refund|chargeback|dispute/i.test(type);
+/** Wire webhook event types that mean money actually went back to the payer (not refund.failed, dispute.won, refund.created...). */
+const MONEY_OUT = new Set(["refund.succeeded", "charge.refunded", "payment_intent.refunded", "dispute.lost", "chargeback.created"]);
+export const isRefundEvent = (type: string) => MONEY_OUT.has(type);
 
 /**
  * Wire reported a refund or chargeback for this intent (signed webhook). A PAID payment becomes REFUNDED, the
  * access it bought is taken back (the user's access end moves back by the plan's days; it never moves before
- * what is already past) and an admin note records exactly what changed. A partial refund changes no access:
- * it is only flagged for the admin. Repeated events change nothing. Returns the payment, or null if not ours.
+ * what is already past) and an admin note records exactly what changed. If this payment earned an inviter their
+ * referral days, those are taken back too. A partial refund changes no access and keeps the payment PAID (a later
+ * full refund still revokes): it is only noted for the admin. Repeated events change nothing. Returns the payment, or null if not ours.
  */
 export async function markRefunded(ref: string, now: Date, ev: { type: string; amount?: number }): Promise<Payment | null> {
   const [p] = await db.select().from(schema.payments).where(eq(schema.payments.providerRef, ref));
@@ -143,14 +166,18 @@ export async function markRefunded(ref: string, now: Date, ev: { type: string; a
     console.warn(`[wire] ${ev.type} for payment ${p.id} in status ${p.status}; flagged for the admin`);
     return (await db.select().from(schema.payments).where(eq(schema.payments.id, p.id)))[0] ?? null;
   }
-  const partial = typeof ev.amount === "number" && ev.amount > 0 && ev.amount < p.amount;
+  if (typeof ev.amount === "number" && ev.amount > 0 && ev.amount < p.amount) {
+    const note = `${ev.type} at ${now.toISOString()}: partial (${ev.amount} of ${p.amount}), access NOT changed; decide by hand`;
+    await db.update(schema.payments).set({ adminNote: p.adminNote ? `${p.adminNote}; ${note}` : note }).where(eq(schema.payments.id, p.id));
+    console.warn(`[wire] payment ${p.id}: ${note}`);
+    return (await db.select().from(schema.payments).where(eq(schema.payments.id, p.id)))[0] ?? null;
+  }
   await db.transaction(async (tx) => {
     const [won] = await tx.update(schema.payments).set({ status: "REFUNDED", refundedAt: now })
       .where(and(eq(schema.payments.id, p.id), eq(schema.payments.status, "PAID"))).returning();
     if (!won) return; // another delivery got here first
     let note = `${ev.type} at ${now.toISOString()}`;
-    if (partial) note += `: partial (${ev.amount} of ${p.amount}), access NOT changed; decide by hand`;
-    else if (!won.userId) note += ": account already deleted, no access to take back";
+    if (!won.userId) note += ": account already deleted, no access to take back";
     else {
       const [u] = await tx.execute<{ access_until: Date | string | null; role: string }>(sql`SELECT access_until, role FROM users WHERE id = ${won.userId} FOR UPDATE`).then((r) => r.rows);
       const before = u?.access_until ? new Date(u.access_until) : null;
@@ -160,8 +187,9 @@ export async function markRefunded(ref: string, now: Date, ev: { type: string; a
         await tx.update(schema.users).set({ accessUntil: after }).where(eq(schema.users.id, won.userId));
         note += `: access end moved back ${won.days} days, ${before.toISOString()} -> ${after.toISOString()}`;
       }
+      if (won.paidAt && (await takeBackReferral(tx, won.userId, won.paidAt, now))) note += `; the inviter's ${REFERRAL_DAYS} referral days taken back`;
     }
-    await tx.update(schema.payments).set({ adminNote: note }).where(eq(schema.payments.id, p.id));
+    await tx.update(schema.payments).set({ adminNote: won.adminNote ? `${won.adminNote}; ${note}` : note }).where(eq(schema.payments.id, p.id)); // keeps earlier partial-refund notes
     console.warn(`[wire] payment ${p.id} refunded: ${note}`);
   });
   return (await db.select().from(schema.payments).where(eq(schema.payments.id, p.id)))[0] ?? null;

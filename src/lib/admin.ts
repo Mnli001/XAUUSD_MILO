@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { randomInt } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "./db";
 import { findUserById, setPassword } from "./users";
@@ -17,12 +17,12 @@ async function assertAdmin(adminId: string) {
 export async function grantAccess(adminId: string, userId: string, days: number, now: Date, t: T = mnT): Promise<Date> {
   await assertAdmin(adminId);
   if (!Number.isFinite(days) || days <= 0 || days > 3660) throw new Error(t("Хоногийн тоо буруу байна", "Invalid number of days"));
-  const u = await findUserById(userId);
-  if (!u) throw new Error(t("Хэрэглэгч олдсонгүй", "User not found"));
-  const base = u.accessUntil && u.accessUntil > now ? u.accessUntil : now;
-  const until = new Date(base.getTime() + days * 864e5);
-  await db.update(schema.users).set({ accessUntil: until }).where(eq(schema.users.id, userId));
-  return until;
+  // one statement, so a payment activating at the same moment is not overwritten
+  const [row] = await db.update(schema.users)
+    .set({ accessUntil: sql`GREATEST(COALESCE(${schema.users.accessUntil}, ${now}), ${now}) + make_interval(secs => ${days * 86400})` })
+    .where(eq(schema.users.id, userId)).returning({ accessUntil: schema.users.accessUntil });
+  if (!row?.accessUntil) throw new Error(t("Хэрэглэгч олдсонгүй", "User not found"));
+  return row.accessUntil;
 }
 
 export async function revokeAccess(adminId: string, userId: string): Promise<void> {
