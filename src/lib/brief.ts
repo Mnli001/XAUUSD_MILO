@@ -5,7 +5,7 @@ import type { User } from "./db/schema";
 import { hasAccess } from "./access";
 import { prefsOf } from "./prefsDb";
 import { deliver, esc, telegramTiming } from "./telegram";
-import { getSetups, type Setup } from "./setup/build";
+import { getSetupsCached, type Setup } from "./setup/build";
 import { SESSION_RULES, SIZE_STRONG, SIZE_WEAK, hourUtc, type SessionId } from "./setup/sessionRules";
 import { getEvents } from "./events";
 import { eventTitle } from "./data/calendarProvider";
@@ -135,7 +135,7 @@ export function prevCloseOf(bars: { time: Date; close: number }[], now: Date): n
 export async function loadBrief(now: Date, v: Viewer = MN_VIEWER): Promise<BriefState> {
   const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const [view, events] = await Promise.all([
-    getSetups(now, v),
+    getSetupsCached(now, v),
     getEvents(new Date(Math.max(dayStart, now.getTime() - DEFAULT_PARAMS.newsAfterMin * 6e4)), new Date(dayStart + 864e5 - 1)),
   ]);
   return {

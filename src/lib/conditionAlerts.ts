@@ -151,7 +151,8 @@ export async function checkConditionAlerts(now: Date, deps: Deps = {}): Promise<
   if (!alerts.length) return 0;
   const bars = new Map<string, Promise<Candle[]>>();
   const closedOf = (tf: Timeframe) => {
-    if (!bars.has(tf)) bars.set(tf, loadCandles(SYMBOL, tf, 260).then((c) => finalCandles(c, tf, now)));
+    // EMA200 needs about five times its length to settle (as LIVE_D1_BARS in lib/setup/build)
+    if (!bars.has(tf)) bars.set(tf, loadCandles(SYMBOL, tf, 1000).then((c) => finalCandles(c, tf, now)));
     return bars.get(tf)!;
   };
   const daily = loadCandles(SYMBOL, "1day", 5);

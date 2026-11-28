@@ -153,8 +153,6 @@ export const IDEAS: Idea[] = [
 export const ASIAN_IDEA = IDEAS[7];
 /** The four session rules as replayable ideas, in SESSION_RULES order (the records on the Setup page). */
 export const SESSION_IDEAS: Idea[] = SESSION_RULES.map((rule) => ({ name: rule.id, params: asianDay, build: (c) => sessionOrders(c.m15, rule, { news: c.news, params: oneADay, trend: c.daily, confirm: c.h4, atr: c.atrD, onNews: "skip" }) }));
-/** Candidate (2026-11-26, scripts/asian-improve-research.ts): breakouts before 12:00 UTC only, held to 07:00 UTC next day. */
-export const ASIAN_IDEA_V4: Idea = { name: "Азийн breakout v4: 12:00 UTC хүртэл, шөнө барих", params: asianDay, build: (c) => asianRangeOrders(c.m15, { rr: 3, news: c.news, params: oneADay, trend: c.daily, confirm: c.h4, minStop: { atr: c.atrD, k: ASIAN_MIN_STOP_ATR }, windowEnd: 12, holdOvernight: true }) }; // i18n-ok: server log, machine reply or research-script name
 
 type IdeaInput = Omit<BacktestInput, "params" | "h1"> & { h1?: Candle[] };
 

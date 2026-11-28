@@ -52,18 +52,16 @@ describe("robot orders", () => {
   const cfg = (o: Partial<LiveConfig> = {}): LiveConfig => ({ ...DEFAULT_LIVE_CONFIG, mode: "ASIAN", ...o });
   const order = (id: number, rule: SessionOrderFields["id"] = 0): SessionOrderFields => ({ id: id + rule, legacyId: id, dir: 1, risk: 6, rr: 2, ageSec: 90, exitAt: 1_800_000_000, entry: 4006, sl: 4000, tp: 4018 });
   it("the Asian tool sends every live order, the first also in the old single-order fields", () => {
-    const c = commandFor({ state: "RUNNING", runId: "r", closeAll: false, config: cfg() }, { mode: "DEMO" }, ROBOT_FILE_VERSION, "mn", "", null, null, [order(1764000000), order(1764000000, ORDER_ID_RULE_STEP)]);
+    const c = commandFor({ state: "RUNNING", runId: "r", closeAll: false, config: cfg() }, { mode: "DEMO" }, ROBOT_FILE_VERSION, "mn", [order(1764000000), order(1764000000, ORDER_ID_RULE_STEP)]);
     expect(c.orders).toBe("1764000000,1,4006,4000,4018,90,1800000000,1;11764000000,1,4006,4000,4018,90,1800000000,1");
     expect(c).toMatchObject({ dId: 1764000000, dDir: 1, dRisk: 6, dRR: 2, dAge: 90, dExit: 1_800_000_000, oMaxAge: 1800, oSlipR: 0.3, state: "RUNNING" });
     expect(ordersField([])).toBe("");
   });
   it("the Asian tool trades the site's rule only: the entry filter goes out switched off, sizing is kept", () => {
     const gate = { ...DEFAULT_LIVE_CONFIG.gate, on: true, minAgree: 8, rsiMax: 70, riskMode: "PCT" as const, riskValue: 2, protect: true };
-    const c = commandFor({ state: "RUNNING", runId: "r", closeAll: false, config: cfg({ gate }) }, { mode: "DEMO" }, 13, "mn", "1-2", { buy: 9, sell: 1, total: 14 }, null, []);
-    expect(c).toMatchObject({ state: "RUNNING", gateOn: false, gTrend: false, cMin: 0, gRsiMax: 0, gExtAtr: 0, gAtrMin: 0, gAtrMax: 0, gMaxTrades: 0, gDailyLossPct: 0, blackouts: "", protect: false, rMode: 2, rVal: 2 });
+    const c = commandFor({ state: "RUNNING", runId: "r", closeAll: false, config: cfg({ gate }) }, { mode: "DEMO" }, 13, "mn", []);
+    expect(c).toMatchObject({ state: "RUNNING", gateOn: false, gTrend: false, cMin: 0, cBuy: 0, gRsiMax: 0, gExtAtr: 0, gAtrMin: 0, gAtrMax: 0, gMaxTrades: 0, gDailyLossPct: 0, blackouts: "", protect: false, rMode: 2, rVal: 2 });
     expect(c.gSessionEnd).toBe(c.gSessionStart); // all day: no trading-hours window
-    // the day trader still gets its filter
-    expect(commandFor({ state: "RUNNING", runId: "r", closeAll: false, config: cfg({ mode: "DAY", gate }) }, { mode: "DEMO" }, 13, "mn", "1-2")).toMatchObject({ gateOn: true, blackouts: "1-2" });
   });
   it("the robot file is the new version and knows the order list", () => {
     const src = readFileSync("mt5/XauBot.mq5", "utf8");

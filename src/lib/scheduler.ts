@@ -1,6 +1,7 @@
 import { TwelveData } from "./data/twelveData";
 import { FredCalendar } from "./data/fredCalendar";
 import { ingestPrices } from "./ingest/prices";
+import type { Timeframe } from "./analysis/indicators";
 import { ingestCalendar } from "./ingest/calendar";
 import { runBackfill, needsBackfill } from "./ingest/backfill";
 import { recomputeSnapshot, SYMBOL } from "./ingest/prices";
@@ -34,8 +35,7 @@ export const quarterOf = (now: Date) => Math.floor((now.getTime() - FAST_OFFSET_
 /**
  * Which jobs should start now, in the order they must run. The 15-minute job runs once per quarter hour, from one
  * minute after it (:01, :16, :31, :46), so it reads bars that have closed instead of copies of bars still forming.
- * The hourly job (1h, 4h and daily candles) runs from the same minute and BEFORE it, so a 4-hour or daily bar that
- * closed on the hour is stored before the 15-minute job reads the setups. Budget on the free price plan: 96 + 72 a day.
+ * The hourly job (1h candles and housekeeping) runs from the same minute. Budget on the free price plan: 96 + 72 a day.
  */
 export function dueJobs(now: Date, s: SchedulerState): Job[] {
   const iso = now.toISOString();
@@ -46,6 +46,14 @@ export function dueJobs(now: Date, s: SchedulerState): Job[] {
   if (s.calendar !== iso.slice(0, 10)) due.push("calendar");
   return due;
 }
+
+/**
+ * The candles a job fetches. The 4-hour and daily ones come with the first 15-minute run of each hour, in the same job
+ * that reads the setups right after, so a 4-hour or daily bar that closed on the hour is stored before they are read
+ * even when another instance runs the hourly job. The same requests as before: three an hour beyond the 15-minute ones.
+ */
+export const pricesFor = (job: "fast" | "hourly", now: Date): Timeframe[] =>
+  job === "hourly" ? ["1h"] : new Date(quarterOf(now)).getUTCMinutes() === 0 ? ["15min", "4h", "1day"] : ["15min"];
 
 /** One job's work. Exported for tests; the scheduler calls it through runJob, under the job's lock. */
 export async function run(job: Job, now: Date): Promise<void> {
@@ -63,7 +71,7 @@ export async function run(job: Job, now: Date): Promise<void> {
     try { const n = await sweepPayments(now); if (n) console.log(`[scheduler] ${n} late payment(s) activated`); } catch (e) { console.error("[scheduler] payment sweep failed", e); }
   }
   if (!priceKey) return;
-  const result = await ingestPrices(new TwelveData(priceKey), { tfs: job === "fast" ? ["15min"] : ["1h", "4h", "1day"], now });
+  const result = await ingestPrices(new TwelveData(priceKey), { tfs: pricesFor(job, now), now });
   if (!result.ok) console.warn(`[scheduler] ${job} failed: ${result.error}`);
   if (job === "hourly") {
     // release figures from FRED once they are out, and gold's move after each release

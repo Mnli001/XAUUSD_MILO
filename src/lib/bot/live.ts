@@ -67,50 +67,7 @@ export const DEFAULT_RISK_PCT = 1;
 export const DEFAULT_LIVE_CONFIG: LiveConfig = { mode: "ASIAN", basket: DEFAULT_BASKET, rule: { lots: 0.01 }, gate: { ...DEFAULT_GATE, riskMode: "PCT", riskValue: DEFAULT_RISK_PCT }, lots: 0.01, maxPositions: 3, slAtr: 1.5, tpAtr: 2, profitTarget: null, maxLoss: null, allowReal: false };
 
 const blank = (v: unknown) => (v === "" || v === undefined || v === null ? null : v);
-const positive = (msg: string) => z.coerce.number({ message: msg }).finite().positive(msg);
-const optionalPositive = (msg: string) => z.preprocess(blank, positive(msg).nullable());
-/** A broker will not take an unlimited number of orders in one burst. */
-export const MAX_BASKET_COUNT = 100;
 const allowReal = z.preprocess((v) => v === true || v === "on" || v === "1" || v === "true", z.boolean());
-const configSchema = (t: T) => z.object({
-  lots: positive(t("Lot 0-ээс их тоо байх ёстой", "Lots must be a number above 0")),
-  maxPositions: z.coerce.number().int(t("Арилжааны тоо бүхэл тоо байх ёстой", "Number of trades must be a whole number")).min(1, t("Дор хаяж 1 арилжаа", "At least 1 trade")).max(200, t("Ихдээ 200 арилжаа", "At most 200 trades")),
-  slAtr: positive(t("Stop 0-ээс их байх ёстой", "Stop must be above 0")).max(50),
-  tpAtr: positive(t("Target 0-ээс их байх ёстой", "Target must be above 0")).max(50),
-  profitTarget: optionalPositive(t("Ашгийн зорилт 0-ээс их байх ёстой", "Profit target must be above 0")),
-  maxLoss: optionalPositive(t("Алдагдлын хязгаар 0-ээс их байх ёстой", "Loss limit must be above 0")),
-  allowReal,
-});
-
-const basketSchema = (t: T) => z.object({
-  bLots: positive(t("Lot 0-ээс их тоо байх ёстой", "Lots must be a number above 0")),
-  bCount: z.coerce.number().int(t("Арилжааны тоо бүхэл тоо байх ёстой", "Number of trades must be a whole number")).min(1, t("Дор хаяж 1 арилжаа", "At least 1 trade")).max(MAX_BASKET_COUNT, t(`Ихдээ ${MAX_BASKET_COUNT} арилжаа`, `At most ${MAX_BASKET_COUNT} trades`)),
-  bProfit: z.preprocess(blank, positive(t("Хаах ашгийн дүн ($) 0-ээс их байх ёстой", "The closing profit ($) must be above 0")).nullable()).refine((v) => v !== null, t("Хаах ашгийн дүнг ($) оруулна уу", "Enter the closing profit ($)")),
-  bLoss: z.preprocess(blank, positive(t("Хаах алдагдлын дүн ($) 0-ээс их байх ёстой", "The closing loss ($) must be above 0")).nullable()).refine((v) => v !== null, t("Хаах алдагдлын дүнг ($) оруулна уу", "Enter the closing loss ($)")),
-  allowReal,
-});
-
-const ruleSchema = (t: T) => z.object({ rLots: positive(t("Lot 0-ээс их тоо байх ёстой", "Lots must be a number above 0")), allowReal });
-
-/** Each tool has its own form; saving one keeps the other's settings from `current`. */
-export function parseConfig(input: unknown, current: LiveConfig = DEFAULT_LIVE_CONFIG, t: T = mnT): { config?: LiveConfig; error?: string } {
-  const asked = (input as { mode?: unknown } | null)?.mode;
-  const mode: BotMode = asked === "BASKET" || asked === "ASIAN" || asked === "READING" || asked === "DAY" ? asked : "SCALPER";
-  if (mode === "ASIAN" || mode === "READING" || mode === "DAY") {
-    const r = ruleSchema(t).safeParse(input);
-    if (!r.success) return { error: r.error.issues[0].message };
-    return { config: { ...current, mode, allowReal: r.data.allowReal, rule: { lots: r.data.rLots } } };
-  }
-  if (mode === "BASKET") {
-    const r = basketSchema(t).safeParse(input);
-    if (!r.success) return { error: r.error.issues[0].message };
-    const { bLots, bCount, bProfit, bLoss, allowReal } = r.data;
-    return { config: { ...current, mode, allowReal, basket: { lots: bLots, count: bCount, profit: bProfit!, loss: bLoss! } } };
-  }
-  const r = configSchema(t).safeParse(input);
-  return r.success ? { config: { ...r.data, mode, basket: current.basket, rule: current.rule, gate: current.gate } } : { error: r.error.issues[0].message };
-}
-
 /** The Bot page's one settings form: how big each Setup-signal trade is, and whether a real account may trade. */
 export const SIMPLE_RISK_PCT = { min: 0.1, max: 5 } as const;
 export const SIMPLE_MAX_LOTS = 100;
@@ -143,76 +100,6 @@ export function parseSimple(input: unknown, current: LiveConfig = DEFAULT_LIVE_C
   return { config: { ...current, mode: "ASIAN", allowReal: r.data.allowReal, rule: { ...current.rule, lots: r.data.lots }, gate: { ...gate, riskMode: "LOTS", riskValue: 0 } } };
 }
 
-const zeroIfBlank = (v: unknown) => (v === "" || v === undefined || v === null ? 0 : v);
-const hour = (msg: string) => z.coerce.number({ message: msg }).int(msg).min(0, msg).max(23, msg);
-const within = (lo: number, hi: number, msg: string) => z.preprocess(zeroIfBlank, z.coerce.number({ message: msg }).finite(msg).min(lo, msg).max(hi, msg));
-const wholeWithin = (lo: number, hi: number, msg: string) => z.preprocess(zeroIfBlank, z.coerce.number({ message: msg }).int(msg).min(lo, msg).max(hi, msg));
-const gateSchema = (t: T) => z.object({
-  gOn: allowReal, // a checkbox
-  gTrend: allowReal,
-  gStart: hour(t("Эхлэх цаг 0–23 байна", "The start hour must be 0–23")),
-  gEnd: hour(t("Дуусах цаг 0–23 байна", "The end hour must be 0–23")),
-  gNewsBefore: wholeWithin(0, 240, t("Мэдээний өмнөх хугацаа 0–240 бүхэл минут", "Minutes before news must be a whole number, 0–240")),
-  gNewsAfter: wholeWithin(0, 240, t("Мэдээний дараах хугацаа 0–240 бүхэл минут", "Minutes after news must be a whole number, 0–240")),
-  gAtrMin: within(0, 100, t("ATR-ийн доод хязгаар $0–100", "The lowest ATR must be $0–100")),
-  gAtrMax: within(0, 200, t("ATR-ийн дээд хязгаар $0–200", "The highest ATR must be $0–200")),
-  gSpreadPct: within(0, 100, t("Spread-ийн хязгаар ATR-ийн 0–100%", "The spread cap must be 0–100% of ATR")),
-  gRsiMax: within(0, 95, t("RSI-ийн хязгаар 0 (үгүй) эсвэл 55–95", "The RSI cap must be 0 (off) or 55–95")).refine((v) => v === 0 || v >= 55, t("RSI-ийн хязгаар 0 (үгүй) эсвэл 55–95", "The RSI cap must be 0 (off) or 55–95")),
-  gExtAtr: within(0, 20, t("EMA20-оос холдох хязгаар 0–20 ATR", "The stretch cap must be 0–20 ATR")),
-  gMaxTrades: wholeWithin(0, 100, t("Өдрийн орох тоо 0–100 бүхэл тоо", "Entries a day must be a whole number, 0–100")),
-  gAgree: wholeWithin(0, 14, t("Санал нийлэх аргын тоо 0 (шалгахгүй) – 14", "Methods that must agree: 0 (off) to 14")).optional(),
-  gDayLean: wholeWithin(0, 10, t("Day trader-ийн зөрүү 0–10 бүхэл тоо", "The day trader's margin must be a whole number, 0–10")).optional(),
-  gRiskMode: z.enum(["LOTS", "USD", "PCT"]).optional(),
-  gRiskVal: within(0, 100000, t("Эрсдэлийн дүн 0-ээс их тоо байна", "The risk amount must be a number above 0")).optional(),
-  gSiteStops: allowReal.optional(),
-  gProtect: allowReal.optional(),
-  gDailyLoss: within(0, 50, t("Өдрийн алдагдлын хязгаар балансын 0–50%", "The daily loss stop must be 0–50% of balance")),
-}).refine((g) => !(g.gRiskMode === "USD" && !((g.gRiskVal ?? 0) > 0)), { message: t("Арилжаа бүрт эрсдэлд оруулах $ дүнг оруулна уу", "Enter the dollars to risk per trade") })
-  .refine((g) => !(g.gRiskMode === "PCT" && !((g.gRiskVal ?? 0) > 0 && (g.gRiskVal ?? 0) <= 50)), { message: t("Эрсдэл балансын 0–50% байна", "Risk must be 0–50% of balance") })
-  .refine((g) => !(g.gAtrMin > 0 && g.gAtrMax > 0 && g.gAtrMin >= g.gAtrMax), { message: t("ATR-ийн доод хязгаар дээд хязгаараасаа бага байх ёстой", "The lowest ATR must be below the highest") });
-
-/** The entry filter has its own form; saving it keeps every tool's settings. */
-export function parseGate(input: unknown, current: LiveConfig = DEFAULT_LIVE_CONFIG, t: T = mnT): { config?: LiveConfig; error?: string } {
-  const r = gateSchema(t).safeParse(input);
-  if (!r.success) return { error: r.error.issues[0].message };
-  const g = r.data;
-  return { config: { ...current, gate: {
-    on: g.gOn, trend: g.gTrend, sessionStartUb: g.gStart, sessionEndUb: g.gEnd, newsBeforeMin: g.gNewsBefore, newsAfterMin: g.gNewsAfter,
-    atrMin: g.gAtrMin, atrMax: g.gAtrMax, maxSpreadPct: g.gSpreadPct, rsiMax: g.gRsiMax, maxExtAtr: g.gExtAtr, maxTradesDay: g.gMaxTrades, dailyLossPct: g.gDailyLoss, minAgree: g.gAgree ?? current.gate?.minAgree ?? DEFAULT_GATE.minAgree,
-    riskMode: g.gRiskMode ?? current.gate?.riskMode ?? "LOTS", riskValue: g.gRiskMode && g.gRiskMode !== "LOTS" ? (g.gRiskVal ?? 0) : g.gRiskMode ? 0 : (current.gate?.riskValue ?? 0),
-    siteStops: g.gRiskMode !== undefined ? (g.gSiteStops ?? false) : (current.gate?.siteStops ?? false),
-    protect: g.gRiskMode !== undefined ? (g.gProtect ?? false) : (current.gate?.protect ?? false),
-    dayLean: g.gDayLean ?? current.gate?.dayLean ?? DEFAULT_GATE.dayLean,
-  } } };
-}
-
-/** How far ahead the robot is told about releases. It syncs every second or two, so a day and a half is plenty. */
-export const BLACKOUT_HORIZON_MS = 36 * 3600e3;
-const MAX_BLACKOUTS = 24;
-
-/**
- * The no-entry windows around HIGH-impact releases as "from-to;from-to" in UTC unix seconds, which the
- * robot reads with plain string splitting. Overlapping windows are merged; ones already over are dropped.
- */
-export function blackoutWindows(releases: Date[], beforeMin: number, afterMin: number, now: Date, horizonMs = BLACKOUT_HORIZON_MS): string {
-  if (beforeMin <= 0 && afterMin <= 0) return "";
-  const nowS = Math.floor(now.getTime() / 1000);
-  const end = nowS + Math.floor(horizonMs / 1000);
-  const spans = releases
-    .map((d) => Math.floor(d.getTime() / 1000))
-    .filter((s) => Number.isFinite(s))
-    .map((s): [number, number] => [s - beforeMin * 60, s + afterMin * 60])
-    .filter(([a, b]) => b >= nowS && a <= end)
-    .sort((x, y) => x[0] - y[0]);
-  const merged: [number, number][] = [];
-  for (const [a, b] of spans) {
-    const last = merged[merged.length - 1];
-    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
-    else merged.push([a, b]);
-  }
-  return merged.slice(0, MAX_BLACKOUTS).map(([a, b]) => `${a}-${b}`).join(";");
-}
-
 /** The robot's chart text is written in Mongolian and English only; every other reader gets English there. */
 export type RobotLang = "mn" | "en";
 export const robotLang = (locale: Locale): RobotLang => (locale === "mn" ? "mn" : "en");
@@ -227,7 +114,7 @@ export type Command = {
   // The entry filter (robot v2.80 and newer); 0 = that check is off.
   gateOn: boolean; gTrend: boolean; gSessionStart: number; gSessionEnd: number; gAtrMin: number; gAtrMax: number;
   gSpreadPct: number; gRsiMax: number; gExtAtr: number; gMaxTrades: number; gDailyLossPct: number;
-  blackouts: string; // see blackoutWindows
+  blackouts: string; // "from-to;…" no-entry windows; always "" now (only the retired tools used them)
   // The site's many-method reading (robot v2.90 and newer): the entry's side needs cMin methods; 0 = not checked.
   cMin: number; cBuy: number; cSell: number; cTotal: number;
   // Sizing and stops (robot v3.00 and newer). rMode 0 lots, 1 dollars per trade, 2 % of balance. sMode 1: stop = sStop × sAtr, target = stop × sRR.
@@ -256,10 +143,6 @@ export const ASIAN_ROBOT_VERSION = 13;
  * file would trade without the filter the owner set here, so no tool runs on it.
  */
 export const GATE_ROBOT_VERSION = 9;
-/** Robot v2.90 (protocol 7) is the first that waits for the site's many-method reading. */
-export const CONSENSUS_ROBOT_VERSION = 7;
-/** What the methods read right now, as counts. */
-export type ConsensusCounts = { buy: number; sell: number; total: number; atrH1?: number };
 /** The site plan's stop and reward, as the robot receives them (the same numbers the reasoning panel shows). */
 export const SITE_STOP_ATR = 1.5;
 export const SITE_RR = 2;
@@ -276,8 +159,6 @@ export const ROBOT_FILE_LABEL = "3.95";
 /** Order freshness and price-run limits, the same ones Telegram uses (see ENTRY_FRESH_MS in lib/setup/build). */
 export const ORDER_MAX_AGE_SEC = 30 * 60;
 export const ORDER_SLIP_R = 0.3;
-/** The reading tool waits for this many methods when the owner set none: the level the research held up at. */
-export const READING_MIN_AGREE = 9;
 export const minRobotVersion = (mode: BotMode) => Math.max(GATE_ROBOT_VERSION, mode === "DAY" ? DAY_ROBOT_VERSION : mode === "READING" ? READING_ROBOT_VERSION : mode === "ASIAN" ? ASIAN_ROBOT_VERSION : mode === "BASKET" ? BASKET_ROBOT_VERSION : 1);
 
 /** The order list as the robot reads it: plain numbers, no nesting (the robot parses JSON by key lookups). */
@@ -285,49 +166,32 @@ export const ordersField = (orders: SessionOrderFields[]): string =>
   orders.map((o) => [o.id, o.dir, o.entry, o.sl, o.tp, Math.round(o.ageSec), o.exitAt ?? 0, o.size ?? 1].join(",")).join(";"); // 8th: size factor (robot v3.80+; older ones read 7)
 
 /**
- * The filter as flat fields. With the filter off, every check goes out switched off as well. The session tool
- * (ASIAN) trades exactly the site's rules: none of the filter's checks apply (they were never part of the replayed
- * rule), only the sizing (rMode/rVal) is kept; the robot's own open-position cap still holds.
+ * The filter as flat fields, for the robot files that read them. The Setup signals (the only tool left) trade exactly the
+ * site's rules: every check goes out switched off (they were never part of the replayed rule) and the many-method
+ * reading is not sent; only the sizing (rMode/rVal) is kept. The robot's own open-position cap still holds.
  */
-function gateFields(g: GateConfig, blackouts: string, consensus: ConsensusCounts | null, reading = false, sessionRules = false) {
-  if (sessionRules) g = { ...g, on: false, protect: false, siteStops: false };
-  const on = g.on;
-  // The reading tool always needs a threshold and the site's stop distance, whatever the filter says.
-  const cMin = reading ? ((g.minAgree ?? 0) > 0 ? g.minAgree : READING_MIN_AGREE) : on ? (g.minAgree ?? 0) : 0;
-  const siteStops = reading || g.siteStops;
+function gateFields(g: GateConfig) {
   return {
-    gateOn: on, gTrend: on && g.trend, gSessionStart: g.sessionStartUb, gSessionEnd: on ? g.sessionEndUb : g.sessionStartUb,
-    gAtrMin: on ? g.atrMin : 0, gAtrMax: on ? g.atrMax : 0, gSpreadPct: on ? g.maxSpreadPct : 0, gRsiMax: on ? g.rsiMax : 0,
-    gExtAtr: on ? g.maxExtAtr : 0, gMaxTrades: on ? g.maxTradesDay : 0, gDailyLossPct: on ? g.dailyLossPct : 0,
-    blackouts: on ? blackouts : "",
-    // With no reading to send, the counts go out as zero and the robot waits rather than guesses.
-    cMin, cBuy: consensus?.buy ?? 0, cSell: consensus?.sell ?? 0, cTotal: consensus?.total ?? 0,
+    gateOn: false, gTrend: false, gSessionStart: g.sessionStartUb, gSessionEnd: g.sessionStartUb,
+    gAtrMin: 0, gAtrMax: 0, gSpreadPct: 0, gRsiMax: 0, gExtAtr: 0, gMaxTrades: 0, gDailyLossPct: 0, blackouts: "",
+    cMin: 0, cBuy: 0, cSell: 0, cTotal: 0,
     rMode: RISK_MODES.indexOf(g.riskMode ?? "LOTS"), rVal: g.riskMode && g.riskMode !== "LOTS" ? g.riskValue : 0,
-    // With site stops on and no reading, sAtr goes out as 0 and the robot waits.
-    sMode: siteStops ? 1 : 0, sAtr: siteStops && Number.isFinite(consensus?.atrH1) ? Math.round((consensus!.atrH1 as number) * 100) / 100 : 0, sStop: SITE_STOP_ATR, sRR: SITE_RR,
-    protect: !!g.protect,
+    sMode: 0, sAtr: 0, sStop: SITE_STOP_ATR, sRR: SITE_RR, protect: false,
   };
 }
 
-export function commandFor(s: LiveState, account: { mode: AccountMode }, robotVersion?: number, lang: RobotLang = "mn", blackouts = "", consensus: ConsensusCounts | null = null, day: DayOrderFields | null = null, sessionOrders: SessionOrderFields[] = []): Command {
+/** The command for a Setup-signals bot (sync moves every bot onto them): every live session order, the newest also as the single order older robots read. */
+export function commandFor(s: LiveState, account: { mode: AccountMode }, robotVersion?: number, lang: RobotLang = "mn", sessionOrders: SessionOrderFields[] = []): Command {
   const c = s.config;
-  const basket = c.mode === "BASKET";
-  const gate = gateFields({ ...DEFAULT_GATE, ...c.gate }, blackouts, consensus, c.mode === "READING", c.mode === "ASIAN");
-  // The Asian tool: the newest order doubles as the single order older robots read (dId = its bar's close, as before).
-  if (c.mode === "ASIAN" && sessionOrders.length && !day) { const f = sessionOrders[0]; day = { ...f, id: f.legacyId }; }
-  const tool = c.mode === "ASIAN" || c.mode === "READING" || c.mode === "DAY"
-    ? { runId: s.runId ?? "", lang, mode: c.mode, lots: c.rule.lots, maxPositions: 1, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: 0, maxLoss: 0 }
-    : basket
-    ? { runId: s.runId ?? "", lang, mode: c.mode, lots: c.basket.lots, maxPositions: c.basket.count, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: c.basket.profit, maxLoss: c.basket.loss }
-    : { runId: s.runId ?? "", lang, mode: c.mode, lots: c.lots, maxPositions: c.maxPositions, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: c.profitTarget ?? 0, maxLoss: c.maxLoss ?? 0 };
-  const order = (c.mode === "DAY" || c.mode === "ASIAN") && day ? { dId: day.id, dDir: day.dir, dRisk: day.risk, dRR: day.rr, dAge: day.ageSec, dExit: day.exitAt ?? 0 } : { dId: 0, dDir: 0, dRisk: 0, dRR: 2, dAge: 0, dExit: 0 };
-  const orders = { orders: c.mode === "ASIAN" ? ordersField(sessionOrders) : "", oMaxAge: ORDER_MAX_AGE_SEC, oSlipR: ORDER_SLIP_R };
+  const gate = gateFields({ ...DEFAULT_GATE, ...c.gate });
+  const tool = { runId: s.runId ?? "", lang, mode: c.mode, lots: c.rule.lots, maxPositions: 1, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: 0, maxLoss: 0 };
+  const f = sessionOrders[0]; // dId = its bar's close, as before
+  const order = f ? { dId: f.legacyId, dDir: f.dir, dRisk: f.risk, dRR: f.rr, dAge: f.ageSec, dExit: f.exitAt ?? 0 } : { dId: 0, dDir: 0, dRisk: 0, dRR: 2, dAge: 0, dExit: 0 };
+  const orders = { orders: ordersField(sessionOrders), oMaxAge: ORDER_MAX_AGE_SEC, oSlipR: ORDER_SLIP_R };
   const base = { ...tool, ...gate, ...order, ...orders };
   if (s.state !== "RUNNING") return { ...base, state: "STOPPED", closeAll: s.closeAll, reason: "" };
   if (account.mode === "REAL" && !c.allowReal) return { ...base, state: "STOPPED", closeAll: false, reason: "REAL_NOT_ALLOWED" };
   if ((robotVersion ?? 1) < minRobotVersion(c.mode)) return { ...base, state: "STOPPED", closeAll: false, reason: "OLD_ROBOT" };
-  // An older file would ignore the reading and trade without it.
-  if (gate.cMin > 0 && (robotVersion ?? 1) < CONSENSUS_ROBOT_VERSION) return { ...base, state: "STOPPED", closeAll: false, reason: "OLD_ROBOT" };
   return { ...base, state: "RUNNING", closeAll: false, reason: "" };
 }
 
@@ -374,20 +238,6 @@ export const reportSchema = z.object({
   })).max(100).optional(),
 });
 export type Report = z.infer<typeof reportSchema>;
-
-/**
- * Ready-made filter settings for people who do not want to tune fourteen fields. Each keeps the
- * trading hours and volatility limits and changes how picky and how large the robot is.
- */
-export type PresetId = "CAREFUL" | "BALANCED" | "ACTIVE";
-export const PRESETS: Record<PresetId, Partial<GateConfig>> = {
-  // The agreement levels are the ones the candle research held up at (8–10); 11 and above was too rare to judge.
-  CAREFUL: { on: true, trend: true, minAgree: 10, maxTradesDay: 3, dailyLossPct: 2, rsiMax: 68, riskMode: "PCT", riskValue: 1, siteStops: true, protect: true },
-  BALANCED: { on: true, trend: true, minAgree: 9, maxTradesDay: 5, dailyLossPct: 3, rsiMax: 70, riskMode: "PCT", riskValue: 2, siteStops: true, protect: true },
-  ACTIVE: { on: true, trend: true, minAgree: 8, maxTradesDay: 8, dailyLossPct: 5, rsiMax: 75, riskMode: "PCT", riskValue: 3, siteStops: false, protect: true },
-};
-export const isPreset = (v: unknown): v is PresetId => v === "CAREFUL" || v === "BALANCED" || v === "ACTIVE";
-export const applyPreset = (current: LiveConfig, id: PresetId): LiveConfig => ({ ...current, gate: { ...DEFAULT_GATE, ...current.gate, ...PRESETS[id] } });
 
 /**
  * A reply that tells the robot to stop and carries nothing else: no order, no reading, no news windows. Sent to a

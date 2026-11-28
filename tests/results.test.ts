@@ -45,6 +45,14 @@ test("a stop is announced as a loss; a trade still open waits", async () => {
   expect(sent[0].caption).toContain("SL хүрлээ");
   expect(sent[0].caption).toContain("−$6.00");
 });
+test("the bar still forming decides nothing: its touch of the target is not announced before the bar is final", async () => {
+  await addSignal(at(8, 30));
+  // 10:20: the newest stored bar (10:15) is forming and has touched the target
+  expect(await emitResults(at(10, 20), { send, bars: day({ 41: { high: 4025 } }).slice(0, 42) })).toBe(0);
+  // its final values went down to the stop instead
+  expect(await emitResults(at(10, 35), { send, bars: day({ 41: { low: 3999 } }).slice(0, 43) })).toBe(1);
+  expect(sent.map((s) => s.caption).join()).toContain("SL хүрлээ");
+});
 test("when Telegram fails for everyone the result is tried again", async () => {
   await addSignal(at(8, 30));
   const bars = day({ 40: { high: 4025, low: 4010 } });

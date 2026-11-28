@@ -16,7 +16,7 @@ describe("signalHistory", () => {
       { key: "a", setupId: "asian-breakout", name: "Азийн хүрээний breakout", side: "SELL", entry: 3510.26, stop: 3544.01, target: 3442.77, createdAt: t0 },
       { key: "b", setupId: "asian-breakout", name: "Азийн хүрээний breakout", side: "BUY", entry: 3500, stop: 3490, target: 3530, createdAt: new Date(t0.getTime() + 3 * M15) },
     ]);
-    await upsertCandles(SYMBOL, "15min", [bar(0, 3515, 3505), bar(1, 3515, 3505), bar(2, 3515, 3505), bar(3, 3515, 3489), bar(4, 3520, 3440)]);
+    await upsertCandles(SYMBOL, "15min", [bar(0, 3515, 3505), bar(1, 3515, 3505), bar(2, 3515, 3505), bar(3, 3515, 3489), bar(4, 3520, 3440), bar(5, 3515, 3505)]); // bar 5 is the one still forming: bar 4 is final
     const rows = await signalHistory(new Date("2026-11-25T14:00:00Z"));
     expect(rows.map((r) => [r.key, r.outcome.kind])).toEqual([["b", "LOSS"], ["a", "WIN"]]);
   });

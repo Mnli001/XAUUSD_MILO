@@ -21,7 +21,7 @@ const report = (o: Record<string, unknown> = {}) => ({
   positions: [position("11")], deals: [], finished: "", plannedSeconds: 360, elapsedSeconds: 42, version: ROBOT_FILE_VERSION, ...o,
 });
 const saved = { ...syncTiming }, savedRisk = { ...riskTiming };
-const cachesOn = () => { Object.assign(syncTiming, { ownerTtlMs: 30_000, journalTtlMs: 30_000, newsTtlMs: 60_000, seenEveryMs: 10_000 }); riskTiming.ruleTtlMs = 30_000; };
+const cachesOn = () => { Object.assign(syncTiming, { ownerTtlMs: 30_000, journalTtlMs: 30_000, seenEveryMs: 10_000 }); riskTiming.ruleTtlMs = 30_000; };
 
 /** Every SQL statement sent through the pool while `fn` runs. */
 async function statements(fn: () => Promise<unknown>): Promise<string[]> {

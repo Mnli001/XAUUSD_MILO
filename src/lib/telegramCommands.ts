@@ -1,4 +1,4 @@
-import { getSetups } from "./setup/build";
+import { getSetupsCached } from "./setup/build";
 import { signalHistory } from "./signalHistory";
 import { outcomeTotals } from "./signalOutcome";
 import { getEvents } from "./events";
@@ -21,7 +21,7 @@ const px = (v: number) => v.toFixed(2);
 /** The setup as it stands: status, what it waits for, the levels and every check; with a picture when there are levels. */
 export async function setupReply(now: Date, v: Viewer): Promise<{ text: string; png: Buffer | null }> {
   const { t } = v;
-  const view = await getSetups(now, v);
+  const view = await getSetupsCached(now, v);
   const s = orderSetups(view.setups)[0];
   if (!s) return { text: esc(t("Setup одоогоор алга.", "No setup right now.")), png: null };
   const word = s.result !== undefined ? t("Дууссан", "Finished") : { ACTIVE: t("Идэвхтэй", "Active"), WATCH: t("Ажиглаж байна", "Watching"), FORMING: t("Бүрдэж байна", "Forming"), OFF: t("Одоо алга", "Not now") }[s.status];
@@ -60,7 +60,7 @@ export async function setupReply(now: Date, v: Viewer): Promise<{ text: string; 
  */
 export async function sampleReply(now: Date, v: Viewer): Promise<{ png: Buffer | null; caption: string; text: string }> {
   const { t } = v;
-  const view = await getSetups(now, v);
+  const view = await getSetupsCached(now, v);
   if (view.candles.length < 40) return { png: null, caption: "", text: esc(t("Жишээ гаргах үнийн дата одоогоор алга. Хэсэг хугацааны дараа дахин оролдоно уу.", "There are no prices to build a sample from yet. Please try again a little later.")) };
   const live = orderSetups(view.setups).find((s) => s.side && s.entry !== null && s.stop !== null && s.target !== null);
   let s = live;

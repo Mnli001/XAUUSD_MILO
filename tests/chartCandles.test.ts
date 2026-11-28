@@ -38,6 +38,14 @@ describe("loadChartCandles", () => {
     expect(new Set(b.map((c) => c.time.getTime())).size).toBe(33); // no duplicates
   });
 
+  it("charts opened together share one provider call", async () => {
+    let calls = 0;
+    const fetcher = async (_tf: "1min" | "5min", size: number) => { calls++; await new Promise((r) => setTimeout(r, 5)); return Array.from({ length: size }, (_, i) => bar(now.getTime() - (size - i) * M)); };
+    const all = await Promise.all(Array.from({ length: 4 }, () => loadChartCandles("1min", 50, now, { fetcher })));
+    expect(calls).toBe(1);
+    for (const out of all) expect(out).toHaveLength(50);
+  });
+
   it("keeps showing the last good M5 if the provider fails, and says so when there is nothing to show", async () => {
     const t0 = Date.parse("2026-11-26T10:00:00Z");
     let fail = false;

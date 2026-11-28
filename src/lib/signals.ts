@@ -2,9 +2,9 @@ import "./i18n.server";
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, lt } from "drizzle-orm";
 import { db, schema } from "./db";
 import { hasAccess } from "./access";
-import { ENTRY_FRESH_MS, getSetups, type Setup, type SetupsView } from "./setup/build";
+import { ENTRY_FRESH_MS, getSetupsCached, type Setup, type SetupsView } from "./setup/build";
 import { deliver, deliverPhoto, esc, setupLink, siteUrl, telegramConfigured, telegramTiming } from "./telegram";
-import { loadCandles, SYMBOL } from "./ingest/prices";
+import { finalCandles, loadCandles, SYMBOL } from "./ingest/prices";
 import { signalOutcome, type Outcome } from "./signalOutcome";
 import { emitRenewalReminders } from "./renewal";
 import { tradeChartPng } from "./tradeChart";
@@ -107,11 +107,11 @@ const linkedUsers = () => db.select().from(schema.users).where(isNotNull(schema.
  * When Telegram failed for every recipient, the record is dropped so the next 5-minute run tries again.
  */
 export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?: (v: Viewer) => Promise<SetupsView>; send?: Send; push?: Push } = {}): Promise<number> {
-  const view = opts.view ?? (await getSetups(now));
+  const view = opts.view ?? (await getSetupsCached(now));
   const send = opts.send ?? deliver;
   const push = opts.push ?? sendPush;
   // The same reading in another language or on another clock, built once per kind of reader.
-  const viewFor = opts.viewFor ?? (opts.view ? null : (v: Viewer) => getSetups(now, v));
+  const viewFor = opts.viewFor ?? (opts.view ? null : (v: Viewer) => getSetupsCached(now, v));
   const readings = new Map<string, Promise<SetupsView>>([[`${MN_VIEWER.locale}|${MN_VIEWER.timeZone}`, Promise.resolve(view)]]);
   const reading = (v: Viewer): Promise<SetupsView> => {
     const key = `${v.locale}|${v.timeZone}`;
@@ -138,6 +138,13 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
       continue;
     }
     const chats = new Set<string>();
+    // The picture is drawn once per kind of reader, like the reading itself.
+    const pictures = new Map<string, Promise<Buffer | null>>();
+    const picture = (theirs: Setup, v: Viewer) => {
+      const key = `${v.locale}|${v.timeZone}`;
+      if (!pictures.has(key)) pictures.set(key, reading(v).then((r) => signalPicture(theirs, r.candles, at, v)));
+      return pictures.get(key)!;
+    };
     let sentTo = 0, failed = 0;
     for (const u of await linkedUsers()) {
       const chat = u.telegramChatId!;
@@ -147,7 +154,7 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
       const theirs = (await reading(v)).setups.find((x) => x.id === s.id && x.status === "ACTIVE") ?? s;
       try {
         // With no test sender: the picture first (the setup and the expected move), then the full message.
-        if (!opts.send) await deliverPhoto(chat, await signalPicture(theirs, (await reading(v)).candles, at, v), signalCaption(theirs, v)).catch(() => false);
+        if (!opts.send) await deliverPhoto(chat, await picture(theirs, v), signalCaption(theirs, v)).catch(() => false);
         if (await send(chat, signalText(theirs, at, now, v))) sentTo++;
       } catch (e) {
         failed++;
@@ -260,8 +267,10 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
   const bars = opts.bars ?? (await loadCandles(SYMBOL, "15min", Math.ceil(RESULT_LOOKBACK_MS / (15 * 6e4)) + 200));
   const send = opts.send ?? deliverPhoto;
   let done = 0;
+  // Judged on final bars only: the one still forming may yet touch the other side (see finalCandles).
+  const closed = finalCandles(bars, "15min", now);
   for (const s of pending) {
-    const o = signalOutcome(s, bars, now);
+    const o = signalOutcome(s, closed, now);
     if (o.kind === "OPEN") continue;
     // Claim it first, so two runners never both announce it.
     const [claimed] = await db.update(schema.signals).set({ resultSentAt: now }).where(and(eq(schema.signals.id, s.id), isNull(schema.signals.resultSentAt))).returning({ id: schema.signals.id });
