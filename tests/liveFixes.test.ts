@@ -68,7 +68,7 @@ describe("robot orders", () => {
   it("the robot file is the new version and knows the order list", () => {
     const src = readFileSync("mt5/XauBot.mq5", "utf8");
     expect(src).toContain(`#define ROBOT_VERSION ${ROBOT_FILE_VERSION}`);
-    expect(src).toContain('#property version   "3.94"');
+    expect(src).toContain('#property version   "3.95"');
     // v3.93: the file bridge. AUTO falls back to files on 4014 (and stays on them while a WebRequest retry fails) and
     // retries WebRequest every 10 minutes; the same report goes out and the answer is read by the same code; replies
     // older than the last request are not taken. v3.94: one folder per chart (login_magic_symbol).
@@ -102,6 +102,8 @@ describe("robot orders", () => {
     expect(src.match(/PreTradeOk\(/g)!.length).toBeGreaterThanOrEqual(8);
     // v3.94, item 2: the lot sent risks at most 1.2x the intended risk (after the size factor and halving); never rounded up
     expect(src).toContain("#define SMALL_ACCOUNT_X 1.2");
+    expect(src).toContain("#define MINLOT_MAX_RISK_PCT 5.0");
+    expect(src).toContain("vmin * unit <= MINLOT_MAX_RISK_PCT / 100.0 * bal");
     expect(src).toContain("if(want > 0 && vmin <= SMALL_ACCOUNT_X * want + 1e-9) return(NormLots(vmin));");
     expect(src).not.toContain("ApplyMul(");
     expect(src).not.toContain("#define SMALL_ACCOUNT_X 2.5");

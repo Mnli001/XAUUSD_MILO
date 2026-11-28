@@ -37,17 +37,20 @@ export const SETUP_STOP = { low: 10, mid: 15, high: 20 } as const;
  * more than this many times the chosen risk (XauBot v3.94; SMALL_ACCOUNT_X in mt5/XauBot.mq5).
  */
 export const SMALL_ACCOUNT_X = 1.2;
+/** The robot always takes the site's signal at the minimum lot unless that lot risks more than this % of the balance (XauBot v3.95; MINLOT_MAX_RISK_PCT). */
+export const MINLOT_MAX_RISK_PCT = 5;
 
 /** What 0.01 lot risks, as % of the balance, with a stop `stop` dollars away. */
 export const minLotRiskPct = (balance: number, stop: number) => r2(((MIN_LOT * OZ_PER_LOT * stop) / balance) * 100);
 
 /**
- * When the account is too small for the chosen risk: under SMALL_ACCOUNT_USD, or when 0.01 lot with a typical setup
- * stop risks more than the chosen % (`riskPct`, null for fixed-lot sizing). Gives the range 0.01 lot risks; null when fine.
+ * When the account is too small: under SMALL_ACCOUNT_USD, or when 0.01 lot with a typical setup stop risks more than
+ * MINLOT_MAX_RISK_PCT (the robot then skips). `riskPct` is kept for callers. Gives the range 0.01 lot risks; null when fine.
  */
 export function smallAccount(balance: number | null, riskPct: number | null): { lowPct: number; highPct: number; midPct: number } | null {
   if (balance === null || !Number.isFinite(balance) || balance <= 0) return null;
   const midPct = minLotRiskPct(balance, SETUP_STOP.mid);
-  if (balance >= SMALL_ACCOUNT_USD && !(riskPct !== null && riskPct > 0 && midPct > riskPct)) return null;
+  void riskPct;
+  if (balance >= SMALL_ACCOUNT_USD && midPct <= MINLOT_MAX_RISK_PCT) return null;
   return { lowPct: minLotRiskPct(balance, SETUP_STOP.low), highPct: minLotRiskPct(balance, SETUP_STOP.high), midPct };
 }

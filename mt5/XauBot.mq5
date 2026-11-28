@@ -5,7 +5,7 @@
 //| АНХААР: Scalper арга шалгагдаагүй. Ашиг баталгаагүй.             |
 //+------------------------------------------------------------------+
 #property copyright "XAU Analytics"
-#property version   "3.94"
+#property version   "3.95"
 #property description "Web-controlled robot: scalper, basket and Asian breakout, each behind an entry filter (trend, session, news, volatility, spread, daily limits). Unproven. Demo by default; real accounts need AllowRealAccount AND the switch on the web."
 
 #include <Trade\Trade.mqh>
@@ -111,6 +111,7 @@ double gOSlipR = 0.3;              // үнэ орох түвшнээс эрсд�
 datetime gOrderTryAt = 0;          // сүүлд захиалга илгээсэн цаг: брокерын хариу хоцорвол давхар илгээхгүй
 string gMode = "SCALPER";          // SCALPER: нэг нэгээр орно · BASKET: бүгдийг зэрэг нээж, нийт дүнгээр зэрэг хаана
 
+#define MINLOT_MAX_RISK_PCT 5.0     // v3.95: доод лотын эрсдэл дансны энэ %-иас ихгүй бол сайтын дохиог заавал авна
 #define SMALL_ACCOUNT_X 1.2          // v3.94: илгээх лотын эрсдэл ≤ энэ × зорилтот эрсдэл (SizeTrade)
 #define ROBOT_VERSION 16             // вэб энэ дугаараар роботын файл шинэ эсэхийг мэднэ (6: орох шүүлтүүр, 14: сешн бүрийн захиалга, SL/TP үнээр, 15: trend-ийн хэмжээ, 16: журнал)
 // v3.94: вэбээс үл хамаарах хамгаалалт, бүх хэрэгсэлд (live):
@@ -1283,12 +1284,15 @@ bool FitsDayBudget(const double lots, const double slDist)
 // Тогтмол лотын горимд ч мөн адил: 0.01 × 0.5 = 0.005 бол 0.01 руу дээшлүүлэхгүй, алгасна.
 double ClampMul(const double mul) { return((mul > 0) ? MathMax(0.25, MathMin(2.0, mul)) : 1.0); }
 double VolMin() { double v = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN); return(v > 0 ? v : 0.01); }
-double FitLots(const double want)
+// unit = нэг лотын $ эрсдэл (stop × perLot). Сайтын дохиог данснаас үл хамааран авна: доод лот дансны
+// MINLOT_MAX_RISK_PCT-аас ихгүй эрсдэлтэй бол доод лотоор орно, эс бөгөөс (хэт жижиг данс) алгасна.
+double FitLots(const double want, const double unit = 0.0)
   {
    double lots = NormLots(want);
    if(lots > 0) return(lots);
-   double vmin = VolMin();
+   double vmin = VolMin(), bal = AccountInfoDouble(ACCOUNT_BALANCE);
    if(want > 0 && vmin <= SMALL_ACCOUNT_X * want + 1e-9) return(NormLots(vmin));
+   if(want > 0 && unit > 0 && bal > 0 && vmin * unit <= MINLOT_MAX_RISK_PCT / 100.0 * bal) return(NormLots(vmin));
    return(0.0);
   }
 string SmallAccountText(const double minRisk, const double want, const double vmin)
@@ -1296,8 +1300,8 @@ string SmallAccountText(const double minRisk, const double want, const double vm
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    string a = (bal > 0) ? Num(minRisk / bal * 100.0, 2) + "%" : "$" + Num(minRisk, 2);
    string b = (bal > 0) ? Num(want / bal * 100.0, 2) + "%" : "$" + Num(want, 2);
-   return(L("Данс жижиг: доод lot-ын (" + Num(vmin, 2) + ") эрсдэл " + a + " > " + Num(SMALL_ACCOUNT_X, 1) + " × " + b + " · алгаслаа, cent данс хэрэглэнэ үү",
-            "Account too small: the minimum lot (" + Num(vmin, 2) + ") risks " + a + " > " + Num(SMALL_ACCOUNT_X, 1) + " × " + b + " · skipped, use a cent account"));
+   return(L("Данс жижиг: доод lot-ын (" + Num(vmin, 2) + ") эрсдэл " + a + " нь дансны " + Num(MINLOT_MAX_RISK_PCT, 0) + "%-иас их · алгаслаа, cent данс хэрэглэнэ үү (зорилт " + b + ")",
+            "Account too small: the minimum lot (" + Num(vmin, 2) + ") risks " + a + ", over " + Num(MINLOT_MAX_RISK_PCT, 0) + "% of the account · skipped, use a cent account (target " + b + ")"));
   }
 bool SizeTrade(double &slDist, double &tpDist, double &lots, const bool canShrink, const double mul = 1.0)
   {
@@ -1307,7 +1311,7 @@ bool SizeTrade(double &slDist, double &tpDist, double &lots, const bool canShrin
      {
       if(NormLots(gLots) <= 0) { lots = 0.0; gReason = L("Лот брокерын доод хэмжээнээс бага байна", "Lots are below the broker's minimum"); return(false); }
       double wantLots = gLots * m;
-      lots = canShrink ? NormLots(wantLots) : FitLots(wantLots);
+      lots = canShrink ? NormLots(wantLots) : FitLots(wantLots, slDist > 0 ? slDist * perLot : 0.0);
       if(lots <= 0)
         {
          double vm = VolMin(), unit = (slDist > 0 && perLot > 0) ? slDist * perLot : 1.0;
@@ -1321,7 +1325,7 @@ bool SizeTrade(double &slDist, double &tpDist, double &lots, const bool canShrin
       if(!canShrink)
         {
          double want = risk * m;                                    // зорилтот эрсдэл: коэффициент ба хагаслалтын дараа
-         lots = FitLots(want / (slDist * perLot));
+         lots = FitLots(want / (slDist * perLot), slDist * perLot);
          if(lots <= 0)
            {
             double vm = VolMin();

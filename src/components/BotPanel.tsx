@@ -9,7 +9,7 @@ import { recordSentence, robotFileLabel, stamp, type BrokerRecord } from "@/lib/
 import { usePoll } from "./usePoll";
 import { Icon } from "./TodayIcons";
 import { ConnectSteps, CopyField, EX5_HREF, INSTALLER_HREF } from "./BotConnect";
-import { SETUP_STOP, SMALL_ACCOUNT_X, smallAccount } from "@/lib/lot";
+import { MINLOT_MAX_RISK_PCT, SETUP_STOP, smallAccount } from "@/lib/lot";
 
 /** The robot file the Setup signals need (minRobotVersion("ASIAN") on the server, which the browser cannot load). */
 export type RobotNeeds = { need: number };
@@ -44,7 +44,7 @@ export const guardTexts = (t: T): Record<string, string> => ({
 /** The few reasons the robot holds back a Setup-signal entry that a user can act on, in plain words. */
 const plainBlocks = (t: T): Record<string, string> => ({
   ...guardTexts(t),
-  SMALL_ACCOUNT: t(`данс жижиг: хамгийн бага lot ч таны сонгосон эрсдэлээс ${SMALL_ACCOUNT_X} дахинаас их эрсдэлтэй тул робот арилжааг алгаслаа (lot-ыг дээш нь тоймлодоггүй). Cent данс хэрэглэнэ үү`, `the account is too small: even the smallest lot risks over ${SMALL_ACCOUNT_X}× your choice, so the robot skipped the trade (it never rounds a lot up). Use a cent account`),
+  SMALL_ACCOUNT: t(`данс жижиг: хамгийн бага lot ч дансны ${MINLOT_MAX_RISK_PCT}%-иас илүү эрсдэлтэй тул робот арилжааг алгаслаа. Cent данс хэрэглэнэ үү`, `the account is too small: even the smallest lot risks over ${MINLOT_MAX_RISK_PCT}% of the account, so the robot skipped the trade. Use a cent account`),
   RISK_SMALL: t("тавьсан эрсдэлд хамгийн бага lot ч багтахгүй байна: эрсдэлээ өсгөнө үү", "even the smallest lot does not fit your risk: raise the risk"),
   MARGIN: t("дансанд хангалттай чөлөөт мөнгө (margin) алга", "not enough free money (margin) in the account"),
 });
@@ -68,7 +68,7 @@ export function SmallAccountNote({ balance, riskPct }: { balance: number | null;
     <p role="note" className="rounded-xl bg-amber-400/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-200">
       <span className="font-semibold">{t("Данс жижиг байна", "This account is small")} ({money(balance)}). </span>
       {t(`Хамгийн бага 0.01 lot-той арилжааны stop ихэвчлэн ${stops} тул нэг арилжаа балансын ${range}-ийг эрсдэлд оруулна${pct ? `, таны сонгосон ${pct}-аас их` : ""}.`, `The smallest trade, 0.01 lot, usually has a ${stops} stop, so one trade risks ${range} of the balance${pct ? `, more than your ${pct}` : ""}.`)}
-      {pct && <> {t(`Робот lot-ыг хэзээ ч дээш нь тоймлохгүй: хамгийн бага lot ч сонгосон эрсдэлээс ${SMALL_ACCOUNT_X} дахинаас их эрсдэлтэй бол тэр арилжааг алгасна.`, `The robot never rounds a lot up: when even the smallest lot would risk over ${SMALL_ACCOUNT_X}× your choice, it skips that trade.`)}</>}
+      {pct && <> {t(`Робот сайтын бүх дохиог авна: шаардлагатай бол хамгийн бага lot-оор орно. Зөвхөн хамгийн бага lot ч дансны ${MINLOT_MAX_RISK_PCT}%-иас илүү эрсдэлтэй бол алгасна.`, `The robot takes every site signal, at the smallest lot when needed. It skips only when even the smallest lot would risk over ${MINLOT_MAX_RISK_PCT}% of the account.`)}</>}
       {" "}{t("Cent данс нээвэл lot 100 дахин жижиг болж, сонгосон эрсдэлээрээ арилжаална.", "A cent account makes lots 100 times smaller, so trades keep to the risk you chose.")}
     </p>
   );

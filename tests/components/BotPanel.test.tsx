@@ -125,8 +125,8 @@ test("a small account gets a plain note with the smallest lot's risk and the cen
   const risk = notes.find((n) => n.closest("form"))!;
   expect(risk).toHaveTextContent("Данс жижиг байна ($200.00)");
   expect(risk).toHaveTextContent("5%–10%-ийг эрсдэлд оруулна, таны сонгосон 1%-аас их");
-  expect(risk).toHaveTextContent("1.2 дахинаас их эрсдэлтэй бол тэр арилжааг алгасна");
-  expect(risk).toHaveTextContent("дээш нь тоймлохгүй");
+  expect(risk).toHaveTextContent("Робот сайтын бүх дохиог авна");
+  expect(risk).toHaveTextContent("дансны 5%-иас илүү эрсдэлтэй бол алгасна");
   expect(risk).toHaveTextContent(/cent/i);
   cleanup();
   panel(view({ hasToken: true, balance: 300 })); // still onboarding, but the robot has reported a balance

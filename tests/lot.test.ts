@@ -32,8 +32,8 @@ describe("smallAccount", () => {
     expect(smallAccount(200, 1)).toEqual({ lowPct: 5, midPct: 7.5, highPct: 10 });
     expect(smallAccount(300, null)).toMatchObject({ lowPct: 3.33, highPct: 6.67 }); // fixed lot: still small
   });
-  it("from $500 only when 0.01 lot at a $15 stop risks more than the chosen %", () => {
-    expect(smallAccount(1000, 1)).toMatchObject({ midPct: 1.5 });
+  it("from $500 only when 0.01 lot at a $15 stop risks more than 5% (the robot skips then)", () => {
+    expect(smallAccount(1000, 1)).toBeNull(); // 1.5%: the robot takes the signal at 0.01 lot
     expect(smallAccount(1000, 2)).toBeNull();
     expect(smallAccount(2000, 1)).toBeNull();
     expect(smallAccount(1000, null)).toBeNull();
