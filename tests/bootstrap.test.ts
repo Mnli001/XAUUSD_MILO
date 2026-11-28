@@ -1,3 +1,4 @@
+import { inWeekendGap } from "@/lib/ingest/prices";
 import { vi } from "vitest";
 import { count, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -49,8 +50,10 @@ test("backfill pages backwards until the wanted history is covered", async () =>
   expect(r.failed).toEqual([]);
   expect(calls.filter((c) => c.startsWith("1day"))).toEqual(["1day:first"]);
   expect(calls.filter((c) => c.startsWith("15min")).length).toBe(3); // 200 bars ≈ 2.08 days per page → 3 pages for 5 days
-  expect(await n("1day")).toBe(50);
-  expect(await n("15min")).toBe(598); // pages overlap by one bar each
+  // Bars lying in the weekend close are not stored (inWeekendGap); the rest of the paged range is.
+  const kept = (tf: "1day" | "15min", count: number) => Array.from({ length: count }, (_, i) => new Date(now - i * STEP[tf])).filter((t) => !inWeekendGap(t, STEP[tf])).length;
+  expect(await n("1day")).toBe(kept("1day", 50));
+  expect(await n("15min")).toBe(kept("15min", 598)); // pages overlap by one bar each
 });
 test("a timeframe that keeps failing is reported and the others still load", async () => {
   const good = pagedProvider(Date.UTC(2026, 10, 20), []);
