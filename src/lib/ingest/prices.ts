@@ -34,7 +34,19 @@ export function finalCandles(candles: Candle[], tf: Timeframe, now: Date): Candl
   return candles.slice(0, -1).filter((c) => c.time.getTime() + step <= now.getTime());
 }
 
-export async function upsertCandles(symbol: string, tf: Timeframe, candles: Candle[]): Promise<number> {
+/**
+ * True for a bar that lies wholly in the weekend close (Friday 22:00 → Sunday 22:00 UTC). The price provider keeps
+ * quoting a stale price there, which drew rows of flat candles; brokers' charts have no bars then.
+ * shortcut: one fixed UTC window; in US summer the Friday 21:00 hour stays (one bar), fine unless it shows.
+ */
+export function inWeekendGap(time: Date, stepMs: number): boolean {
+  const t = time.getTime(), day = 864e5;
+  const fri = Math.floor(t / day) * day - ((time.getUTCDay() + 2) % 7) * day + 22 * 36e5; // Friday 22:00 of this week
+  return t >= fri && t + stepMs <= fri + 2 * day;
+}
+
+export async function upsertCandles(symbol: string, tf: Timeframe, all: Candle[]): Promise<number> {
+  const candles = all.filter((c) => !inWeekendGap(c.time, TF_MS[tf]));
   for (let i = 0; i < candles.length; i += 1000) {
     await db
       .insert(schema.candles)
