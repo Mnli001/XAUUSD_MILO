@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetDb } from "./helpers/db";
 import { makeUser } from "./helpers/users";
-import { journalFrom, storeJournal, listJournal, JOURNAL_BACKFILL_DAYS } from "@/lib/journal";
+import { storeJournal, listJournal, JOURNAL_BACKFILL_DAYS } from "@/lib/journal";
 import { journalStats, type JRow } from "@/lib/journalStats";
 import { viewer } from "@/lib/viewer";
 import { sql } from "drizzle-orm";
@@ -12,14 +12,11 @@ const row = (o: Partial<JRow>): JRow => ({ symbol: "XAUUSD", side: "BUY", lots: 
 
 describe("storing", () => {
   beforeEach(resetDb);
-  it("keeps each closing deal once and tells the robot where to continue", async () => {
+  it("keeps each closing deal once", async () => {
     const u = await makeUser("a@x.mn");
-    const now = new Date("2026-11-27T00:00:00Z");
-    expect((await journalFrom(u.id, "5001", now)).getTime()).toBe(now.getTime() - JOURNAL_BACKFILL_DAYS * 864e5);
     const deal = { ticket: "1", position: "11", symbol: "XAUUSD", side: "BUY" as const, lots: 0.1, openPrice: 4000, closePrice: 4010, openTime: new Date("2026-11-20T01:00:00Z"), closeTime: new Date("2026-11-20T02:00:00Z"), profit: 100, magic: "0" };
     expect(await storeJournal(u.id, "5001", [deal, { ...deal, ticket: "2", closeTime: new Date("2026-11-21T02:00:00Z") }])).toBe(2);
     expect(await storeJournal(u.id, "5001", [deal])).toBe(0);
-    expect((await journalFrom(u.id, "5001", now)).toISOString()).toBe("2026-11-21T02:00:00.000Z");
     expect(await listJournal(u.id, { source: "all" })).toHaveLength(2);
     expect(await listJournal(u.id, { source: "robot" })).toHaveLength(0);
   });

@@ -1,11 +1,12 @@
 import "./i18n.server";
-import { and, asc, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import { hasAccess } from "./access";
 import { wantsSignal } from "./account";
 import { prefsOf } from "./prefsDb";
 import { deliver, esc, siteUrl } from "./telegram";
-import { loadCandles, SYMBOL } from "./ingest/prices";
+import { finalCandles, loadCandles, SYMBOL } from "./ingest/prices";
+import { SESSION_IDS } from "./setup/sessionRules";
 import { signalOutcome, outcomeTotals } from "./signalOutcome";
 import { relativeText } from "./relativeTime";
 import { viewer, MN_VIEWER, type Viewer } from "./viewer";
@@ -140,8 +141,6 @@ async function botWeeks(since: Date): Promise<Map<string, WeekBot>> {
   return new Map(rows.map((r) => [r.userId, { trades: r.trades, wins: r.wins, pnl: r.pnl }]));
 }
 
-const SIGNAL_IDS = ["asian-breakout", "ny-open-breakout", "ny-late-breakout"];
-
 /**
  * Monday from 01:00 UTC (09:00 Ulaanbaatar): the weekly report, once per week, to everyone who gets signals, on
  * Telegram; members without Telegram who have a device subscribed get it as a push notification instead.
@@ -151,10 +150,10 @@ export async function sendWeeklyReport(now: Date, send: (chat: string, html: str
   const key = `weekly:${isoWeek(now)}`;
   if (await getState(key)) return 0;
   if (!(await claim(key, now.toISOString(), now))) return 0;
-  // Only signals that went out: one recorded but never sent (NOT_SENT) is no part of anyone's results.
-  const all = await db.select().from(schema.signals).where(gte(schema.signals.sentTo, 0)).orderBy(asc(schema.signals.createdAt));
+  // Only signals that went out (one recorded but never sent, NOT_SENT, is no part of anyone's results), of the rules traded today.
+  const all = await db.select().from(schema.signals).where(and(gte(schema.signals.sentTo, 0), inArray(schema.signals.setupId, [...SESSION_IDS]))).orderBy(asc(schema.signals.createdAt));
   if (all.length === 0) return 0;
-  const bars = await loadCandles(SYMBOL, "15min", Math.min(40_000, Math.ceil((now.getTime() - all[0].createdAt.getTime()) / M15) + 8));
+  const bars = finalCandles(await loadCandles(SYMBOL, "15min", Math.min(40_000, Math.ceil((now.getTime() - all[0].createdAt.getTime()) / M15) + 8)), "15min", now);
   const outcomes = all.map((s) => ({ s, o: signalOutcome(s, bars, now) }));
   const since = now.getTime() - 7 * 864e5;
   const week = outcomes.filter((x) => x.s.createdAt.getTime() >= since).map((x) => x.o);
@@ -171,12 +170,12 @@ export async function sendWeeklyReport(now: Date, send: (chat: string, html: str
   for (const u of users) {
     if (!u.telegramChatId) continue;
     const chat = u.telegramChatId;
-    if (chats.has(chat) || !hasAccess(u, now) || !SIGNAL_IDS.some((id) => wantsSignal(u, id))) continue;
+    if (chats.has(chat) || !hasAccess(u, now) || !SESSION_IDS.some((id) => wantsSignal(u, id))) continue;
     chats.add(chat);
     if (await send(chat, weeklyText(week, allOutcomes, viewer(prefsOf(u)), siteUrl(), { bot: bots.get(u.id), events: ahead })).catch(() => false)) { sent++; reached.add(u.id); }
   }
   for (const u of users) {
-    if (reached.has(u.id) || !pushers.has(u.id) || !hasAccess(u, now) || !SIGNAL_IDS.some((id) => wantsSignal(u, id))) continue;
+    if (reached.has(u.id) || !pushers.has(u.id) || !hasAccess(u, now) || !SESSION_IDS.some((id) => wantsSignal(u, id))) continue;
     if ((await push(u.id, weeklyPush(week, allOutcomes, viewer(prefsOf(u)), { bot: bots.get(u.id), events: ahead })).catch(() => 0)) > 0) sent++;
   }
   return sent;

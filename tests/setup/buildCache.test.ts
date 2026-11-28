@@ -10,7 +10,7 @@ vi.mock("@/lib/ingest/prices", async (orig) => {
   return { ...real, loadCandles: (...a: Parameters<typeof real.loadCandles>) => { prices.loads.push(`${a[1]}:${a[2]}`); if (prices.fail) { prices.fail = false; return Promise.reject(new Error("db down")); } return real.loadCandles(...a); } };
 });
 
-import { clearSetupCache, getSetups, getSetupsCached } from "@/lib/setup/build";
+import { clearSetupCache, getAsianOrders, getSetups, getSetupsCached } from "@/lib/setup/build";
 import { upsertCandles, SYMBOL } from "@/lib/ingest/prices";
 import { viewer } from "@/lib/viewer";
 
@@ -69,6 +69,15 @@ describe("getSetupsCached", () => {
     const fresh = await getSetups(now, en);
     const kept = await getSetupsCached(now, en, TTL);
     expect(JSON.parse(JSON.stringify(kept))).toEqual(JSON.parse(JSON.stringify(fresh)));
+  });
+
+  it("callers arriving together share one replay and one reading", async () => {
+    await seed(now.getTime() - 15 * 6e4);
+    await Promise.all([getSetups(now), getSetups(now), getSetups(now)]);
+    expect(prices.loads.filter((x) => x === "15min:150000")).toHaveLength(1); // the replayed records
+    prices.loads.length = 0;
+    await Promise.all(Array.from({ length: 5 }, () => getAsianOrders(now)));
+    expect(computations()).toBe(1);
   });
 
   it("does not keep a failed load", async () => {

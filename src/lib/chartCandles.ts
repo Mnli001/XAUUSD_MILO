@@ -15,7 +15,9 @@ export const PROVIDER_TTL_MS: Record<"1min" | "5min", number> = { "1min": 5 * 6e
 const MAX_KEEP = 1000;
 
 const cache = new Map<"1min" | "5min", { bars: Candle[]; at: number }>();
-export const clearChartCache = () => cache.clear();
+/** The provider call under way for each timeframe: charts opened meanwhile wait for it instead of asking again. */
+const pending = new Map<"1min" | "5min", Promise<Candle[]>>();
+export const clearChartCache = () => { cache.clear(); pending.clear(); };
 
 function defaultFetcher(): Fetcher | null {
   const key = process.env.TWELVEDATA_API_KEY;
@@ -34,14 +36,23 @@ async function fromProvider(tf: "1min" | "5min", limit: number, now: Date, fetch
   const hit = cache.get(tf);
   if (hit && now.getTime() - hit.at < PROVIDER_TTL_MS[tf]) return hit.bars.slice(-limit);
   if (!fetcher) throw new Error("no price provider for M1/M5 (TWELVEDATA_API_KEY)");
+  let call = pending.get(tf);
+  if (!call) {
+    call = refresh(tf, limit, now, fetcher, hit).finally(() => pending.delete(tf));
+    pending.set(tf, call);
+  }
+  return (await call).slice(-limit);
+}
+
+async function refresh(tf: "1min" | "5min", limit: number, now: Date, fetcher: Fetcher, hit: { bars: Candle[]; at: number } | undefined): Promise<Candle[]> {
   try {
     // With bars in hand, only the gap since the last one (plus a little overlap) is asked for.
     const size = hit ? Math.min(limit, Math.ceil((now.getTime() - hit.bars.at(-1)!.time.getTime()) / CHART_TF_MS[tf]) + 3) : Math.min(limit, MAX_KEEP);
     const bars = merge(hit?.bars ?? [], await fetcher(tf, Math.max(size, 3)));
     cache.set(tf, { bars, at: now.getTime() });
-    return bars.slice(-limit);
+    return bars;
   } catch (e) {
-    if (hit) { cache.set(tf, { bars: hit.bars, at: now.getTime() - PROVIDER_TTL_MS[tf] + 6e4 }); return hit.bars.slice(-limit); } // stale, try again in a minute
+    if (hit) { cache.set(tf, { bars: hit.bars, at: now.getTime() - PROVIDER_TTL_MS[tf] + 6e4 }); return hit.bars; } // stale, try again in a minute
     throw e;
   }
 }

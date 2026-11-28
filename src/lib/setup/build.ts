@@ -44,13 +44,23 @@ const RECORDS_TTL_MS = 6 * 36e5;
 export const LIVE_D1_BARS = 1000;
 export const LIVE_H4_BARS = 2000;
 
-type Records = { at: number; historyFrom: Date | null; rows: { all: SetupHistory; recent: SetupHistory }[] };
-let records: Records | null = null;
-export const clearSetupCache = () => { records = null; inputsMemo = null; };
+type Records = { historyFrom: Date | null; rows: { all: SetupHistory; recent: SetupHistory }[] };
+let records: { at: number; value: Promise<Records> } | null = null;
+export const clearSetupCache = () => { records = null; inputsMemo = null; orderMemo = null; };
 
-/** Replaying three years of candles is slow and changes little from hour to hour, so it is kept. */
-async function getRecords(now: Date): Promise<Records> {
-  if (records && Date.now() - records.at < RECORDS_TTL_MS) return records;
+/**
+ * Replaying three years of candles is slow and changes little from hour to hour, so it is kept; the replay itself is
+ * kept while it runs, so callers arriving meanwhile share it. A failed one is not kept: the next caller tries again.
+ */
+function getRecords(now: Date): Promise<Records> {
+  if (records && Date.now() - records.at < RECORDS_TTL_MS) return records.value;
+  const mine = { at: Date.now(), value: replayRecords(now) };
+  records = mine;
+  mine.value.catch(() => { if (records === mine) records = null; });
+  return mine.value;
+}
+
+async function replayRecords(now: Date): Promise<Records> {
   const data = await loadBacktestData();
   const prepared = ideaContext(data);
   const since = now.getTime() - YEAR;
@@ -58,8 +68,7 @@ async function getRecords(now: Date): Promise<Records> {
     const trades = data.m15.length ? ideaTrades(prepared, idea, RECORD_BALANCE) : [];
     return { all: historyOf(trades), recent: historyOf(trades.filter((t) => t.openedAt.getTime() >= since)) };
   });
-  records = { at: Date.now(), historyFrom: prepared.ready >= 0 ? data.m15[prepared.ready].time : null, rows };
-  return records;
+  return { historyFrom: prepared.ready >= 0 ? data.m15[prepared.ready].time : null, rows };
 }
 
 /**
@@ -77,7 +86,7 @@ export const SLIP_R_MAX = 0.3;
  * setup's own prices; `risk` (= |entry − sl|) and `rr` are kept for robots that only take distances.
  */
 export type AsianOrder = { id: number; legacyId: number; rule: SessionId; dir: 1 | -1; risk: number; rr: number; ageSec: number; exitAt?: number; entry: number; sl: number; tp: number; size: number };
-let orderMemo: { at: number; orders: AsianOrder[] } | null = null;
+let orderMemo: { at: number; orders: Promise<AsianOrder[]> } | null = null;
 const ORDER_TTL_MS = 20_000; // robots sync every second; the reading changes once per 15-minute candle
 export const ORDER_ID_RULE_STEP = 1e10;
 
@@ -96,22 +105,25 @@ export function asianOrderOf(s: Pick<Setup, "status" | "side" | "entry" | "stop"
   };
 }
 
-/** Every live setup the robot may take now (each session's rule its own order), newest first; none older than ENTRY_FRESH_MS. */
+/**
+ * Every live setup the robot may take now (each session's rule its own order), newest first; none older than
+ * ENTRY_FRESH_MS. Every robot asks every second or two: they share one reading (kept while it runs, too).
+ */
 export async function getAsianOrders(now: Date): Promise<AsianOrder[]> {
-  if (!orderMemo || now.getTime() - orderMemo.at > ORDER_TTL_MS) {
-    const view = await getSetups(now);
-    const live = view.setups.filter((x) => x.status === "ACTIVE" && x.at).sort((a, b) => b.at!.getTime() - a.at!.getTime());
-    orderMemo = { at: now.getTime(), orders: live.map((x) => asianOrderOf(x, now)).filter((o): o is AsianOrder => o !== null) };
+  let memo = orderMemo;
+  if (!memo || now.getTime() - memo.at > ORDER_TTL_MS) {
+    const mine = {
+      at: now.getTime(),
+      orders: getSetupsCached(now).then((view) => view.setups.filter((x) => x.status === "ACTIVE" && x.at).sort((a, b) => b.at!.getTime() - a.at!.getTime())
+        .map((x) => asianOrderOf(x, now)).filter((o): o is AsianOrder => o !== null)),
+    };
+    memo = orderMemo = mine;
+    mine.orders.catch(() => { if (orderMemo === mine) orderMemo = null; });
   }
-  return orderMemo.orders
+  return (await memo.orders)
     .map((o) => ({ ...o, ageSec: Math.max(0, Math.round(now.getTime() / 1000 - o.legacyId)) }))
     .filter((o) => o.ageSec * 1000 <= ENTRY_FRESH_MS);
 }
-/** The newest live order: what robots before v3.70 receive as dId/dDir/dRisk/dRR/dAge/dExit. */
-export async function getAsianOrder(now: Date): Promise<AsianOrder | null> {
-  return (await getAsianOrders(now))[0] ?? null;
-}
-export const clearAsianOrderMemo = () => { orderMemo = null; };
 
 const ub8 = (h: number) => hourUtc((h + 8) % 24);
 /** A rule's name and its whole text, on the viewer's clock. */
@@ -190,11 +202,10 @@ export async function getSetups(now: Date, v: Viewer = MN_VIEWER): Promise<Setup
  * (one indexed lookup): a new bar recomputes at once. They are also refreshed after SETUPS_TTL_MS so a release added to
  * the calendar or a rewritten forming bar is never older than that. The viewer's language, time zone and the clock
  * (entry windows, market hours) are applied on every call from the kept inputs, so viewers share one computation and
- * concurrent callers share one load. The signal pipeline, the robot and Telegram keep calling getSetups.
+ * concurrent callers share one load. The signal pipeline, the robot and Telegram use it too.
  */
 export const SETUPS_TTL_MS = process.env.NODE_ENV === "test" ? 0 : 60_000;
 let inputsMemo: { key: string; at: number; inputs: Promise<SetupInputs> } | null = null;
-export const forgetSetupInputs = () => { inputsMemo = null; };
 
 async function latestBarKey(): Promise<string> {
   const [row] = await db.select({ at: max(schema.candles.time) }).from(schema.candles)

@@ -1,6 +1,6 @@
 import { NOT_SENT, listSignals } from "./signals";
 import { SESSION_IDS } from "./setup/sessionRules";
-import { loadCandles, SYMBOL } from "./ingest/prices";
+import { finalCandles, loadCandles, SYMBOL } from "./ingest/prices";
 import { signalOutcome, type Outcome } from "./signalOutcome";
 import type { Signal } from "./db/schema";
 
@@ -24,6 +24,6 @@ export async function signalHistory(now: Date, limit = 60, o: { delayMs?: number
     .filter((s) => (SESSION_IDS as readonly string[]).includes(s.setupId));
   if (signals.length === 0) return [];
   const oldest = Math.min(...signals.map((s) => s.createdAt.getTime()));
-  const bars = await loadCandles(SYMBOL, "15min", Math.min(MAX_BARS, Math.ceil((now.getTime() - oldest) / M15) + 8));
+  const bars = finalCandles(await loadCandles(SYMBOL, "15min", Math.min(MAX_BARS, Math.ceil((now.getTime() - oldest) / M15) + 8)), "15min", now);
   return signals.map((s) => ({ ...s, outcome: signalOutcome(s, bars, now), unsent: s.sentTo === NOT_SENT }));
 }

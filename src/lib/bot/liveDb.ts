@@ -1,5 +1,5 @@
 import "../i18n.server";
-import { and, asc, desc, eq, gte, lte, max, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, max, ne, sql } from "drizzle-orm";
 import { db, schema } from "../db";
 import type { User } from "../db/schema";
 import { findUserById } from "../users";
@@ -9,11 +9,9 @@ import { recordTick } from "../feed";
 import { hasAccess } from "../access";
 import { mnT, type T } from "../i18n";
 import { parseLocale } from "../prefs";
-import { type Command, type DayOrderFields, type LiveConfig, type Report, type SessionOrderFields, robotLang, BLACKOUT_HORIZON_MS, MAX_REPORT_CHARS, stoppedCommand, DEFAULT_LIVE_CONFIG, blackoutWindows, commandFor, hashToken, newToken, parseConfig, parseGate, parseSimple, reportSchema } from "./live";
+import { type Command, type LiveConfig, type Report, type SessionOrderFields, robotLang, MAX_REPORT_CHARS, stoppedCommand, DEFAULT_LIVE_CONFIG, commandFor, hashToken, newToken, parseSimple, reportSchema } from "./live";
 import { getReasoning } from "../reasoningLive";
-import { DAY_MIN_LEAN, dayOrderFrom, getDayState } from "./daySignal";
 import { getAsianOrders } from "../setup/build";
-import { applyPreset, isPreset, type ConsensusCounts } from "./live";
 import { sessionOfUbHour, ubHour } from "../time";
 import { deliver, esc, telegramConfigured } from "../telegram";
 import { translator } from "../i18n";
@@ -26,7 +24,6 @@ export const ONLINE_WITHIN_MS = 15_000;
  * - ownerTtlMs: which user a token belongs to, and that user (access, language, Telegram). Rotating the token here
  *   forgets it at once; another instance lets the old token work for at most this long.
  * - journalTtlMs: where the robot's journal history should resume (forgotten when it sends new journal rows).
- * - newsTtlMs: the HIGH-impact release times the news pause is worked out from.
  * - seenEveryMs: a report that changes nothing a person can see (state, positions, signal, filter verdict, deals…)
  *   writes nothing; last_seen_at (and the equity/price shown) is then refreshed at most this often. Kept well under
  *   ONLINE_WITHIN_MS so a quiet robot never looks offline.
@@ -37,7 +34,6 @@ const TEST = process.env.NODE_ENV === "test";
 export const syncTiming = {
   ownerTtlMs: TEST ? 0 : 30_000,
   journalTtlMs: TEST ? 0 : 30_000,
-  newsTtlMs: TEST ? 0 : 60_000,
   seenEveryMs: TEST ? 0 : 10_000,
 };
 /** At most this many rows of each kind are taken from one report; the rest are dropped (and logged). */
@@ -52,12 +48,10 @@ function remember<V>(m: Map<string, V>, key: string, value: V): void {
 }
 const ownerMemo = new Map<string, { at: number; owner: User }>(); // by token hash
 const journalMemo = new Map<string, { at: number; latest: number | null }>(); // by user:login: the newest stored journal trade (ms)
-let newsMemo: { at: number; from: number; to: number; times: Date[] } | null = null;
 /** Forgets every in-memory copy (tests, or after a bulk change). */
 export function forgetSyncCaches(): void {
   ownerMemo.clear();
   journalMemo.clear();
-  newsMemo = null;
 }
 const forgetOwner = (userId: string) => { for (const [k, v] of ownerMemo) if (v.owner.id === userId) ownerMemo.delete(k); };
 
@@ -134,24 +128,6 @@ export async function getLive(userId: string, login?: string) {
 const update = (userId: string, login: string, set: Partial<typeof schema.botLive.$inferInsert>) =>
   db.update(schema.botLive).set(set).where(and(eq(schema.botLive.userId, userId), eq(schema.botLive.login, login)));
 
-export async function saveLiveConfig(userId: string, input: unknown, t: T = mnT, login?: string): Promise<{ error?: string }> {
-  const live = await getLive(userId, login);
-  const r = parseConfig(input, live.config, t);
-  if (!r.config) return { error: r.error };
-  await update(userId, live.login, { config: r.config });
-  return {};
-}
-
-export async function saveGateConfig(userId: string, input: unknown, t: T = mnT, login?: string): Promise<{ error?: string }> {
-  const live = await getLive(userId, login);
-  const preset = (input as { preset?: unknown } | null)?.preset;
-  if (isPreset(preset)) { await update(userId, live.login, { config: applyPreset(live.config, preset) }); return {}; }
-  const r = parseGate(input, live.config, t);
-  if (!r.config) return { error: r.error };
-  await update(userId, live.login, { config: r.config });
-  return {};
-}
-
 /** The Bot page's settings: Setup signals, sized by % of balance or a fixed lot, and the real-account switch. The rest is kept. */
 export async function saveSimpleConfig(userId: string, input: unknown, t: T = mnT, login?: string): Promise<{ error?: string }> {
   const live = await getLive(userId, login);
@@ -162,57 +138,19 @@ export async function saveSimpleConfig(userId: string, input: unknown, t: T = mn
 }
 
 /**
- * The order(s) for this bot right now. The Asian tool trades the Setup page's own breakouts (every session's live
- * setup, so the robot and the Telegram signal never disagree); the day trader its own setup when the reading backs it.
+ * The robot trades the Setup page's own breakouts (every session's live setup), so the robot and the Telegram signal
+ * never disagree. The other tools (Day trader, Reading, Basket, the scalper) are retired: a bot still saved on one runs
+ * the Setup signals, as Start would move it; the scalper's lot size goes with it, every other setting stays.
  */
-async function ordersFor(config: LiveConfig, now: Date): Promise<{ day: DayOrderFields | null; session: SessionOrderFields[] }> {
-  if (config.mode === "ASIAN") { try { return { day: null, session: await getAsianOrders(now) }; } catch (e) { console.error("[bot] asian signal failed", e); return { day: null, session: [] }; } }
-  if (config.mode !== "DAY") return { day: null, session: [] };
-  try { return { day: dayOrderFrom(await getDayState(now), config.gate?.dayLean ?? DAY_MIN_LEAN, now), session: [] }; } catch (e) { console.error("[bot] day signal failed", e); return { day: null, session: [] }; }
-}
+const asSetupSignals = (c: LiveConfig): LiveConfig => ({ ...c, mode: "ASIAN", rule: c.mode === "SCALPER" ? { ...c.rule, lots: c.lots } : c.rule });
 
-/** The many-method reading as counts, when this bot waits for it. Null when it cannot be computed: the robot then holds back. */
-async function consensusFor(config: LiveConfig, now: Date): Promise<ConsensusCounts | null> {
-  const needsCounts = !!config.gate?.on && (config.gate.minAgree ?? 0) > 0;
-  if (!needsCounts && !config.gate?.siteStops && config.mode !== "READING") return null;
-  try {
-    const view = await getReasoning(now, "en");
-    if (!view) return null;
-    const { buy, sell, neutral } = view.reasoning;
-    return { buy, sell, total: buy + sell + neutral, atrH1: view.reasoning.atrH1 };
-  } catch { return null; }
-}
-
-/** Margin read around the asked-for window, so one read serves every robot's news settings for a while. */
-const NEWS_MARGIN_MS = 24 * 3600e3;
-/** HIGH-impact release times covering [from, to], read at most once per syncTiming.newsTtlMs for all robots. */
-async function highEventsBetween(from: number, to: number, now: Date): Promise<Date[]> {
-  const m = newsMemo;
-  if (m && Date.now() - m.at < syncTiming.newsTtlMs && m.from <= from && m.to >= to) return m.times;
-  const lo = Math.min(from, now.getTime() - NEWS_MARGIN_MS), hi = Math.max(to, now.getTime() + BLACKOUT_HORIZON_MS + NEWS_MARGIN_MS);
-  const rows = await db.select({ time: schema.economicEvents.time }).from(schema.economicEvents).where(and(
-    eq(schema.economicEvents.impact, "HIGH"),
-    gte(schema.economicEvents.time, new Date(lo)),
-    lte(schema.economicEvents.time, new Date(hi)),
-  ));
-  const times = rows.map((r) => r.time);
-  if (syncTiming.newsTtlMs > 0) newsMemo = { at: Date.now(), from: lo, to: hi, times };
-  return times;
-}
-
-async function blackoutsFor(config: LiveConfig, now: Date): Promise<string> {
-  const g = config.gate;
-  if (!g.on || (g.newsBeforeMin <= 0 && g.newsAfterMin <= 0)) return "";
-  const from = now.getTime() - g.newsAfterMin * 6e4, to = now.getTime() + BLACKOUT_HORIZON_MS + g.newsBeforeMin * 6e4;
-  return blackoutWindows((await highEventsBetween(from, to, now)).filter((t) => t.getTime() >= from && t.getTime() <= to), g.newsBeforeMin, g.newsAfterMin, now);
+async function sessionOrdersAt(now: Date): Promise<SessionOrderFields[]> {
+  try { return await getAsianOrders(now); } catch (e) { console.error("[bot] asian signal failed", e); return []; }
 }
 
 export async function startBot(userId: string, now: Date, login?: string): Promise<void> {
   const live = await getLive(userId, login);
-  // Start always runs the site's Setup signals. A bot saved on another tool (Day trader, Reading, Basket or the retired
-  // scalper) is moved over; the scalper's lot size goes with it, every other setting stays as it was.
-  const config = { ...live.config, mode: "ASIAN" as const, rule: live.config.mode === "SCALPER" ? { ...live.config.rule, lots: live.config.lots } : live.config.rule };
-  await update(userId, live.login, { config, state: "RUNNING", runId: crypto.randomUUID(), closeAll: false, startedAt: now, stoppedAt: null, stopReason: null });
+  await update(userId, live.login, { config: asSetupSignals(live.config), state: "RUNNING", runId: crypto.randomUUID(), closeAll: false, startedAt: now, stoppedAt: null, stopReason: null });
 }
 
 /** Stopping also asks the terminal to close the bot's open positions. */
@@ -263,18 +201,22 @@ function accountsFrom(rows: Row[], now: Date) {
 }
 export type AccountItem = Awaited<ReturnType<typeof listAccounts>>[number];
 
-/** A user may link this many MT5 accounts; a report from one more is answered with a bare stop (TOO_MANY_ACCOUNTS). */
+/**
+ * A user may link this many MT5 accounts; a report from one more is answered with a bare stop (TOO_MANY_ACCOUNTS).
+ * Only accounts seen within ACCOUNT_ACTIVE_MS count, so an account given up long ago does not block a new one.
+ */
 export const MAX_ROBOT_ACCOUNTS = 3;
+export const ACCOUNT_ACTIVE_MS = 30 * 864e5;
 
 /**
  * The bot for the account a report comes from. A bot set up before any account connected is taken over by the first
  * one. Null when the account is new and the user already has MAX_ROBOT_ACCOUNTS accounts.
  */
-async function botForAccount(userId: string, login: string) {
+async function botForAccount(userId: string, login: string, now: Date) {
   const mine = eq(schema.botLive.userId, userId);
   const [existing] = await db.select().from(schema.botLive).where(and(mine, eq(schema.botLive.login, login)));
   if (existing) return shape(existing);
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(schema.botLive).where(and(mine, ne(schema.botLive.login, "")));
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(schema.botLive).where(and(mine, ne(schema.botLive.login, ""), gte(schema.botLive.lastSeenAt, new Date(now.getTime() - ACCOUNT_ACTIVE_MS))));
   if (n >= MAX_ROBOT_ACCOUNTS) return null;
   const [adopted] = await db.update(schema.botLive).set({ login }).where(and(mine, eq(schema.botLive.login, ""))).returning();
   if (adopted) {
@@ -313,7 +255,7 @@ const tooLarge = (body: unknown) => {
 };
 
 /**
- * Where this account's journal history resumes (epoch seconds, 0 when unknown), as journalFrom says: the newest
+ * Where this account's journal history resumes (epoch seconds, 0 when unknown): the newest
  * stored journal trade, or JOURNAL_BACKFILL_DAYS back from now. The newest trade is kept in memory while fresh.
  */
 async function journalFromCached(userId: string, login: string, now: Date): Promise<number> {
@@ -356,7 +298,7 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
       .where(and(eq(schema.botLive.userId, owner.id), eq(schema.botLive.login, r.account.login), eq(schema.botLive.state, "RUNNING")));
     return stoppedCommand("NO_ACCESS", lang);
   }
-  const live = await botForAccount(owner.id, r.account.login);
+  const live = await botForAccount(owner.id, r.account.login, now);
   if (!live) return stoppedCommand("TOO_MANY_ACCOUNTS", lang);
   // One terminal is the site's price feed: everyone's chart moves with what it reports.
   if (await isFeedRobot(owner, live.login).catch(() => false)) await recordTick({ symbol: r.symbol, bid: r.bid, ask: r.ask, server: r.account.server }, now).catch((e) => console.error("[feed] tick not kept", e));
@@ -380,8 +322,7 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   if (risk.closeAll) closeAll = true;
   if (r.positions.length === 0) closeAll = false; // nothing left to close
   if (state === "RUNNING" && r.finished) { state = "STOPPED"; stopReason = r.finished; stoppedAt = now; }
-  const orders = await ordersFor(live.config, now);
-  const cmd = commandFor({ state, runId: live.runId, closeAll, config: live.config }, r.account, r.version, lang, await blackoutsFor(live.config, now), await consensusFor(live.config, now), orders.day, orders.session);
+  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, r.account, r.version, lang, await sessionOrdersAt(now));
   if (state === "RUNNING" && cmd.state === "STOPPED") { state = "STOPPED"; stopReason = cmd.reason; stoppedAt = now; }
 
   const jFrom = await journalFromCached(owner.id, live.login, now);
@@ -403,7 +344,12 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
     visibleFingerprint(status) === visibleFingerprint(live.status);
 
   if (!isSteady) {
-    await update(owner.id, live.login, { state, closeAll, stopReason, stoppedAt, lastSeenAt: now, server, status });
+    // Only over the row as it was read: a Start, Stop or Close all pressed meanwhile is kept (this report's write is
+    // dropped; the next one, a second or two later, reads the new row).
+    const bl = schema.botLive;
+    await db.update(bl).set({ state, closeAll, stopReason, stoppedAt, lastSeenAt: now, server, status }).where(and(
+      eq(bl.userId, owner.id), eq(bl.login, live.login), eq(bl.state, live.state), eq(bl.closeAll, live.closeAll), sql`${bl.runId} IS NOT DISTINCT FROM ${live.runId}`,
+    ));
   }
   return jFrom ? { ...cmd, jFrom } : cmd;
 }
@@ -534,28 +480,4 @@ export function tradeClosedText(owner: { locale: string }, d: { side: string; lo
     `${d.profit >= 0 ? "✅" : "❌"} <b>${t("Робот арилжаа хаалаа", "The robot closed a trade")}</b> ${usd(d.profit)}`,
     `${esc(d.side)} ${d.lots} · ${px(d.openPrice)} → ${px(d.closePrice)}`,
   ].join("\n");
-}
-
-export type EntryBucket = { key: string; trades: number; wins: number; pnl: number };
-export type EntryStats = { trades: number; byBacking: EntryBucket[]; bySession: EntryBucket[] };
-/** Closed robot trades grouped by how many methods backed the side at entry, and by session. Facts, not a forecast. */
-export async function getEntryStats(userId: string, login: string): Promise<EntryStats> {
-  const rows = await db
-    .select({ side: schema.botEntries.side, cBuy: schema.botEntries.cBuy, cSell: schema.botEntries.cSell, cTotal: schema.botEntries.cTotal, session: schema.botEntries.session, profit: schema.botDeals.profit })
-    .from(schema.botDeals)
-    .innerJoin(schema.botEntries, and(eq(schema.botEntries.userId, schema.botDeals.userId), eq(schema.botEntries.login, schema.botDeals.login), eq(schema.botEntries.ticket, schema.botDeals.position)))
-    .where(and(eq(schema.botDeals.userId, userId), eq(schema.botDeals.login, login)));
-  const add = (m: Map<string, EntryBucket>, key: string, profit: number) => {
-    const b = m.get(key) ?? { key, trades: 0, wins: 0, pnl: 0 };
-    b.trades++; if (profit > 0) b.wins++; b.pnl += profit;
-    m.set(key, b);
-  };
-  const backing = new Map<string, EntryBucket>(), session = new Map<string, EntryBucket>();
-  for (const r of rows) {
-    const n = r.side === "BUY" ? r.cBuy : r.cSell;
-    add(backing, r.cTotal === 0 ? "NONE" : n >= 11 ? "11+" : n >= 8 ? "8-10" : "0-7", r.profit);
-    add(session, r.session, r.profit);
-  }
-  const order = ["11+", "8-10", "0-7", "NONE"];
-  return { trades: rows.length, byBacking: order.map((k) => backing.get(k)).filter((b): b is EntryBucket => !!b), bySession: [...session.values()] };
 }

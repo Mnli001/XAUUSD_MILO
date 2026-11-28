@@ -35,7 +35,6 @@ const off = (headline: string, detail: string, extra: Partial<SetupNow> = {}): S
   ({ status: "OFF", side: null, headline, detail, entry: null, stop: null, target: null, band: null, checks: [], ...extra });
 const marketClosed = (now: Date) => { const d = now.getUTCDay(); return d === 6 || d === 0; };
 
-export const ASIAN_RR = 3;
 /** No closed 15-minute bar for this long on a trading day means the feed has stopped (the daily break is one hour). */
 export const STALE_FEED_MS = 90 * 6e4;
 

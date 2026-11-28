@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte, inArray, lte, max, ne } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { manualProfit, type ManualTrade } from "./journalForm";
 
@@ -52,13 +52,6 @@ export async function deleteManualTrade(userId: string, ticket: string): Promise
 export async function getManualTrade(userId: string, ticket: string) {
   const [row] = await db.select().from(schema.journalTrades).where(mine(userId, ticket)).limit(1);
   return row ?? null;
-}
-
-/** The close time the robot reports from next: the newest trade kept, or the backfill horizon for a new account. */
-export async function journalFrom(userId: string, login: string, now: Date): Promise<Date> {
-  const [row] = await db.select({ at: max(schema.journalTrades.closeTime) }).from(schema.journalTrades)
-    .where(and(eq(schema.journalTrades.userId, userId), eq(schema.journalTrades.login, login)));
-  return row?.at ?? new Date(now.getTime() - JOURNAL_BACKFILL_DAYS * 864e5);
 }
 
 /** Keeps each closing deal once; returns how many were new. */

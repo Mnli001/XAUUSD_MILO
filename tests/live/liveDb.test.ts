@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { DEFAULT_GATE, DEFAULT_LIVE_CONFIG, ROBOT_FILE_VERSION, type BotMode } from "@/lib/bot/live";
-import { getLive, saveLiveConfig, saveGateConfig, saveSimpleConfig, startBot, stopBot, requestCloseAll, rotateToken, handleSync, getLiveView, getEntryStats } from "@/lib/bot/liveDb";
+import { DEFAULT_GATE, DEFAULT_LIVE_CONFIG, ROBOT_FILE_VERSION } from "@/lib/bot/live";
+import { getLive, saveSimpleConfig, startBot, stopBot, requestCloseAll, rotateToken, handleSync, getLiveView } from "@/lib/bot/liveDb";
 import { POST } from "@/app/api/bot/sync/route";
 import type { User } from "@/lib/db/schema";
 import { resetDb } from "../helpers/db";
@@ -15,10 +15,8 @@ const report = (o: Record<string, unknown> = {}) => ({
   positions: [{ ticket: "11", side: "BUY", lots: 0.05, openPrice: 4099, sl: 4095, tp: 4107, profit: 12.5 }],
   deals: [], finished: "", plannedSeconds: 360, elapsedSeconds: 42, version: ROBOT_FILE_VERSION, ...o,
 });
-/** Puts a bot on one of the older tools, as a robot saved before Start always ran the Setup signals would be. */
-const setMode = (userId: string, mode: BotMode) => db.execute(sql`UPDATE bot_live SET config = jsonb_set(config, '{mode}', to_jsonb(${mode}::text)) WHERE user_id = ${userId}`);
-/** Starts a bot and keeps it on an older tool, to check that tool still reaches the robot as before. */
-const runAs = async (userId: string, mode: BotMode) => { await startBot(userId, now); await setMode(userId, mode); };
+/** Overwrites part of a bot's stored settings, as the retired settings forms once did. */
+const setConfig = (userId: string, patch: Record<string, unknown>) => db.execute(sql`UPDATE bot_live SET config = config || ${JSON.stringify(patch)}::jsonb WHERE user_id = ${userId}`);
 
 beforeEach(async () => {
   await resetDb();
@@ -31,10 +29,10 @@ beforeEach(async () => {
 });
 
 test("each user has a bot of their own", async () => {
-  await saveLiveConfig(user.id, { lots: "0.7", maxPositions: "2", slAtr: "1", tpAtr: "1" });
+  await saveSimpleConfig(user.id, { sizing: "LOTS", lots: "0.7" });
   await startBot(user.id, now);
-  expect(await getLive(user.id)).toMatchObject({ state: "RUNNING", config: { lots: 0.7 } });
-  expect(await getLive(admin.id)).toMatchObject({ state: "STOPPED", config: { lots: 0.01 } }); // the other bot is untouched
+  expect(await getLive(user.id)).toMatchObject({ state: "RUNNING", config: { rule: { lots: 0.7 } } });
+  expect(await getLive(admin.id)).toMatchObject({ state: "STOPPED", config: { rule: { lots: 0.01 } } }); // the other bot is untouched
   expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "RUNNING", lots: 0.7 });
   expect(await handleSync(token, report({ account: { login: "99990001", mode: "DEMO", balance: 50, equity: 50 } }), now)).toMatchObject({ state: "STOPPED", lots: 0.01 });
   expect(await getLiveView(user.id, now)).toMatchObject({ state: "RUNNING", accountLogin: "••••4567", balance: 10000 });
@@ -74,7 +72,8 @@ test("sync needs the right token", async () => {
   expect(await handleSync(old, report(), now)).toBeNull(); // rotating invalidates the old one
 });
 test("start, sync, stop", async () => {
-  expect((await saveLiveConfig(admin.id, { lots: "0.3", maxPositions: "5", slAtr: "1.5", tpAtr: "2", profitTarget: "40" })).error).toBeUndefined();
+  await getLive(admin.id);
+  await setConfig(admin.id, { mode: "SCALPER", lots: 0.3, maxPositions: 5, profitTarget: 40 });
   await startBot(admin.id, now);
   const cmd = (await handleSync(token, report(), now))!;
   // Start always runs the Setup signals: a bot still set to the retired scalper moves over, one trade at a time, with the lot size it had.
@@ -102,7 +101,7 @@ test("a real account stops the run unless real trading was switched on", async (
   const realReport = report({ account: { login: "777", mode: "REAL", balance: 500, equity: 500, currency: "USD" } });
   expect(await handleSync(token, realReport, now)).toMatchObject({ state: "STOPPED", reason: "REAL_NOT_ALLOWED" });
   expect(await getLive(admin.id)).toMatchObject({ state: "STOPPED", stopReason: "REAL_NOT_ALLOWED" });
-  await saveLiveConfig(admin.id, { lots: "0.1", maxPositions: "1", slAtr: "1", tpAtr: "1", allowReal: "on" });
+  await saveSimpleConfig(admin.id, { sizing: "PCT", pct: "1", allowReal: "on" });
   await startBot(admin.id, now);
   expect(await handleSync(token, realReport, now)).toMatchObject({ state: "RUNNING" });
 });
@@ -138,16 +137,6 @@ test("reports from a robot that does not send its timing are still accepted", as
   expect(await getLiveView(admin.id, now)).toMatchObject({ plannedSeconds: null, elapsedSeconds: null });
 });
 
-test("the basket tool runs end to end: saved, started, refused on an old robot file, reported", async () => {
-  expect((await saveLiveConfig(admin.id, { mode: "BASKET", bLots: "0.02", bCount: "8", bProfit: "6", bLoss: "15" })).error).toBeUndefined();
-  await runAs(admin.id, "BASKET");
-  expect(await handleSync(token, report({ version: 8 }), now)).toMatchObject({ state: "STOPPED", reason: "OLD_ROBOT" });
-  expect(await getLive(admin.id)).toMatchObject({ state: "STOPPED", stopReason: "OLD_ROBOT" });
-  await runAs(admin.id, "BASKET");
-  expect(await handleSync(token, report({ version: 9 }), now)).toMatchObject({ state: "RUNNING", mode: "BASKET", lots: 0.02, maxPositions: 8, profitTarget: 6, maxLoss: 15 });
-  expect(await getLiveView(admin.id, now)).toMatchObject({ robotVersion: 9, config: { mode: "BASKET", basket: { count: 8 } } });
-});
-
 test("the robot is told its owner's language", async () => {
   expect((await handleSync(userToken, report(), now))!.lang).toBe("mn");
   await db.execute(sql`UPDATE users SET locale = 'en' WHERE id = ${user.id}`);
@@ -156,34 +145,11 @@ test("the robot is told its owner's language", async () => {
 });
 
 describe("the entry filter", () => {
-  const gateForm = { gOn: "on", gTrend: "on", gStart: "15", gEnd: "1", gNewsBefore: "30", gNewsAfter: "60", gAtrMin: "1.5", gAtrMax: "25", gSpreadPct: "10", gRsiMax: "70", gExtAtr: "2", gMaxTrades: "4", gDailyLoss: "2" };
-  const release = (time: string, impact: "HIGH" | "MEDIUM" = "HIGH") =>
-    db.insert(schema.economicEvents).values({ type: `T-${time}-${impact}`, title: "CPI", country: "US", impact, time: new Date(time), source: "test" });
-
   test("a bot saved before the filter existed gets the default filter", async () => {
     await getLive(admin.id);
     await db.execute(sql`UPDATE bot_live SET config = config - 'gate' WHERE user_id = ${admin.id}`);
     expect((await getLive(admin.id)).config.gate).toEqual(DEFAULT_LIVE_CONFIG.gate);
     expect(DEFAULT_LIVE_CONFIG.gate).toEqual({ ...DEFAULT_GATE, riskMode: "PCT", riskValue: 1 });
-  });
-  test("it is saved on its own, keeps the tool settings, and reaches the robot", async () => {
-    await saveLiveConfig(admin.id, { lots: "0.3", maxPositions: "2", slAtr: "1", tpAtr: "2" });
-    expect((await saveGateConfig(admin.id, gateForm)).error).toBeUndefined();
-    expect((await saveGateConfig(admin.id, { ...gateForm, gStart: "25" })).error).toBeTruthy();
-    expect((await getLive(admin.id)).config).toMatchObject({ lots: 0.3, gate: { maxTradesDay: 4, dailyLossPct: 2 } });
-    await runAs(admin.id, "DAY");
-    expect(await handleSync(token, report(), now)).toMatchObject({ state: "RUNNING", lots: 0.3, gateOn: true, gMaxTrades: 4, gDailyLossPct: 2 });
-  });
-  test("the robot is sent the windows around stored HIGH-impact releases only", async () => {
-    await release("2026-11-23T13:30:00Z");
-    await release("2026-11-23T12:00:00Z", "MEDIUM");
-    await release("2026-11-20T13:30:00Z"); // long over
-    await getLive(admin.id);
-    await setMode(admin.id, "DAY"); // the Setup signals take no news windows (see the test below)
-    const s = (iso: string) => Math.floor(Date.parse(iso) / 1000);
-    expect((await handleSync(token, report(), now))!.blackouts).toBe(`${s("2026-11-23T13:00:00Z")}-${s("2026-11-23T14:30:00Z")}`);
-    await saveGateConfig(admin.id, { ...gateForm, gNewsBefore: "0", gNewsAfter: "0" });
-    expect((await handleSync(token, report(), now))!.blackouts).toBe("");
   });
   test("the page shows why the robot is not entering, today's count and the loss stop", async () => {
     await handleSync(token, report({ gateOn: true, block: "NEWS", blockDetail: "25 min", tradesToday: 3, dayPnl: -40.5, dailyLossHit: false }), now);
@@ -204,34 +170,19 @@ describe("the entry filter", () => {
   });
 });
 
-describe("entries, presets and trade notices", () => {
-  test("a position is recorded once with what the reading said, and joins its closing deal", async () => {
+describe("entries and trade notices", () => {
+  test("a position is recorded once with what the reading said", async () => {
     await handleSync(token, report(), now);
     await handleSync(token, report(), new Date(now.getTime() + 1000));
     const entries = await db.select().from(schema.botEntries);
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ userId: admin.id, ticket: "11", side: "BUY", lots: 0.05, session: "Лондон" }); // i18n-ok: the stored session key (18:00 UB)
-    const deal = { ticket: "900", position: "11", side: "BUY", lots: 0.05, openPrice: 4099, closePrice: 4104, profit: 25, closeTime: now.toISOString() };
-    await handleSync(token, report({ positions: [], deals: [deal] }), new Date(now.getTime() + 2000));
-    const stats = await getEntryStats(admin.id, "51234567");
-    expect(stats.trades).toBe(1);
-    expect(stats.bySession).toEqual([{ key: "Лондон", trades: 1, wins: 1, pnl: 25 }]); // i18n-ok
-    expect(stats.byBacking[0]).toMatchObject({ trades: 1, wins: 1, pnl: 25 });
   });
-  test("a deal from an older robot file, without its position, is stored and simply not grouped", async () => {
+  test("a deal from an older robot file, without its position, is stored", async () => {
     const deal = { ticket: "901", side: "SELL", lots: 0.01, openPrice: 4100, closePrice: 4101, profit: -1, closeTime: now.toISOString() };
     await handleSync(token, report({ positions: [], deals: [deal] }), now);
     const view = await getLiveView(admin.id, now);
     expect(view.dealCount).toBe(1);
-    expect((await getEntryStats(admin.id, "51234567")).trades).toBe(0);
-  });
-  test("a preset fills the filter in one go and keeps the tool settings", async () => {
-    await saveLiveConfig(admin.id, { lots: "0.3", maxPositions: "2", slAtr: "1", tpAtr: "2" });
-    expect(await saveGateConfig(admin.id, { preset: "CAREFUL" })).toEqual({});
-    const c = (await getLive(admin.id)).config;
-    expect(c).toMatchObject({ lots: 0.3, gate: { on: true, minAgree: 10, maxTradesDay: 3, riskMode: "PCT", riskValue: 1, siteStops: true, protect: true, sessionStartUb: 15 } });
-    await runAs(admin.id, "DAY");
-    expect(await handleSync(token, report(), now)).toMatchObject({ cMin: 10, rMode: 2, rVal: 1, sMode: 1, protect: true });
   });
   test("the notices name the side, the price and the result in the owner's language", async () => {
     const { tradeOpenedText, tradeClosedText } = await import("@/lib/bot/liveDb");
@@ -243,8 +194,8 @@ describe("entries, presets and trade notices", () => {
 
 describe("the Bot page: Setup signals only, with one risk setting", () => {
   test("saving the risk as % of balance moves the bot to the Setup signals and keeps every other setting", async () => {
-    await saveLiveConfig(admin.id, { mode: "BASKET", bLots: "0.02", bCount: "8", bProfit: "6", bLoss: "15" });
-    await saveGateConfig(admin.id, { preset: "CAREFUL" });
+    await getLive(admin.id);
+    await setConfig(admin.id, { mode: "BASKET", basket: { lots: 0.02, count: 8, profit: 6, loss: 15 }, gate: { ...DEFAULT_GATE, minAgree: 10, protect: true } });
     const before = (await getLive(admin.id)).config;
     expect(await saveSimpleConfig(admin.id, { sizing: "PCT", pct: "2.5", allowReal: "on" })).toEqual({});
     const c = (await getLive(admin.id)).config;
@@ -274,13 +225,19 @@ describe("the Bot page: Setup signals only, with one risk setting", () => {
   test("Start always runs the Setup signals, whatever tool the bot was saved on", async () => {
     for (const mode of ["DAY", "READING", "BASKET", "SCALPER"] as const) {
       await stopBot(admin.id, "MANUAL", now);
-      await saveGateConfig(admin.id, { preset: "BALANCED" });
-      await setMode(admin.id, mode);
+      await setConfig(admin.id, { mode, gate: { ...DEFAULT_GATE, minAgree: 9, riskMode: "PCT", riskValue: 2 } });
       await startBot(admin.id, now);
       const c = (await getLive(admin.id)).config;
       expect(c.mode, mode).toBe("ASIAN");
       expect(c.gate).toMatchObject({ minAgree: 9, riskMode: "PCT", riskValue: 2 }); // the rest is kept
       expect(await handleSync(token, report(), now)).toMatchObject({ state: "RUNNING", mode: "ASIAN" });
+    }
+  });
+  test("a bot left running on a retired tool trades the Setup signals, the scalper with its own lot size", async () => {
+    for (const mode of ["DAY", "READING", "BASKET", "SCALPER"] as const) {
+      await startBot(admin.id, now);
+      await setConfig(admin.id, { mode, lots: 0.3, rule: { lots: 0.02 } }); // saved before Start moved bots over
+      expect(await handleSync(token, report(), now), mode).toMatchObject({ state: "RUNNING", mode: "ASIAN", maxPositions: 1, lots: mode === "SCALPER" ? 0.3 : 0.02, gateOn: false, cMin: 0, dId: 0 });
     }
   });
   test("a robot file older than the Setup signals need is told to stop, with the reason the page shows", async () => {

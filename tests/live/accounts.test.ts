@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { getLive, saveLiveConfig, saveSimpleConfig, startBot, stopBot, rotateToken, handleSync, getLiveView, listAccounts } from "@/lib/bot/liveDb";
+import { getLive, saveSimpleConfig, startBot, stopBot, rotateToken, handleSync, getLiveView, listAccounts, ACCOUNT_ACTIVE_MS, MAX_ROBOT_ACCOUNTS } from "@/lib/bot/liveDb";
 import type { User } from "@/lib/db/schema";
 import { ROBOT_FILE_VERSION } from "@/lib/bot/live";
 import { resetDb } from "../helpers/db";
@@ -25,7 +25,7 @@ beforeEach(async () => {
 });
 
 test("the first account to connect keeps the settings and state made before it connected", async () => {
-  await saveLiveConfig(user.id, { lots: "0.2", maxPositions: "2", slAtr: "1", tpAtr: "1" });
+  await saveSimpleConfig(user.id, { sizing: "LOTS", lots: "0.2" });
   await startBot(user.id, now);
   expect(await handleSync(token, report(...MQ), now)).toMatchObject({ state: "RUNNING", lots: 0.2 });
   expect((await listAccounts(user.id, now)).map((a) => a.login)).toEqual([MQ[0]]);
@@ -89,4 +89,14 @@ test("one token serves every account; rotating it cuts them all off", async () =
   expect(await handleSync(old, report(...MOT), later(1))).toBeNull();
   expect(await handleSync(token, report(...MOT), later(1))).not.toBeNull();
   expect(await listAccounts(user.id, later(1))).toHaveLength(2);
+});
+
+test("only accounts seen in the last 30 days count towards the limit", async () => {
+  const logins = Array.from({ length: MAX_ROBOT_ACCOUNTS }, (_, i) => String(1001 + i));
+  for (const login of logins) await handleSync(token, report(login, "Demo"), now);
+  expect(await handleSync(token, report("2001", "Demo"), now)).toMatchObject({ reason: "TOO_MANY_ACCOUNTS" });
+  // one of them went quiet a month ago: a new account takes its place
+  await db.execute(sql`UPDATE bot_live SET last_seen_at = ${new Date(now.getTime() - ACCOUNT_ACTIVE_MS - 1000)} WHERE login = ${logins[0]}`);
+  expect(await handleSync(token, report("2001", "Demo"), now)).not.toMatchObject({ reason: "TOO_MANY_ACCOUNTS" });
+  expect(await handleSync(token, report("2002", "Demo"), now)).toMatchObject({ reason: "TOO_MANY_ACCOUNTS" });
 });
