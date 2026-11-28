@@ -59,3 +59,20 @@ export async function rewardReferrer(tx: Tx, payerId: string, now: Date): Promis
   await tx.update(u).set({ accessUntil: extendAccess(current, now, REFERRAL_DAYS) }).where(eq(u.id, payer.by));
   return payer.by;
 }
+
+/**
+ * Called inside a refund: if the refunded payment is the one that earned the inviter their days (rewardReferrer stamps
+ * the payer with that payment's paidAt), the payer counts as not yet rewarded again and the inviter's access end moves
+ * back REFERRAL_DAYS, never before now. Returns the inviter's id when it happened.
+ */
+export async function takeBackReferral(tx: Tx, payerId: string, paidAt: Date, now: Date): Promise<string | null> {
+  const u = schema.users;
+  const [payer] = await tx.update(u).set({ referralRewardedAt: null })
+    .where(and(eq(u.id, payerId), eq(u.referralRewardedAt, paidAt))).returning({ by: u.referredBy });
+  if (!payer?.by) return null;
+  const [r] = await tx.execute<{ access_until: Date | string | null }>(sql`SELECT access_until FROM users WHERE id = ${payer.by} FOR UPDATE`).then((x) => x.rows);
+  if (!r?.access_until) return null; // the inviter deleted their account, or has no access end to move
+  const before = new Date(r.access_until).getTime();
+  await tx.update(u).set({ accessUntil: new Date(Math.max(before - REFERRAL_DAYS * 864e5, Math.min(before, now.getTime()))) }).where(eq(u.id, payer.by));
+  return payer.by;
+}

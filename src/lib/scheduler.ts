@@ -18,6 +18,7 @@ import { db, schema } from "./db";
 import { and, count, eq } from "drizzle-orm";
 import { pruneRateLimits } from "./rateLimit";
 import { runExclusive } from "./jobLock";
+import { sweepPayments } from "./payments";
 
 export type Job = "fast" | "hourly" | "calendar";
 /** When each job last ran: fast = the start of its quarter hour (epoch ms), hourly = "YYYY-MM-DDTHH", calendar = "YYYY-MM-DD" (UTC). */
@@ -59,6 +60,7 @@ export async function run(job: Job, now: Date): Promise<void> {
   if (job === "hourly") {
     // sign-in and other attempt counters whose window ended a day ago
     try { await pruneRateLimits(now); } catch (e) { console.error("[scheduler] rate limit prune failed", e); }
+    try { const n = await sweepPayments(now); if (n) console.log(`[scheduler] ${n} late payment(s) activated`); } catch (e) { console.error("[scheduler] payment sweep failed", e); }
   }
   if (!priceKey) return;
   const result = await ingestPrices(new TwelveData(priceKey), { tfs: job === "fast" ? ["15min"] : ["1h", "4h", "1day"], now });

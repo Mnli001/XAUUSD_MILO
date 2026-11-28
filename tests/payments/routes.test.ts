@@ -73,6 +73,21 @@ describe("Wire webhook", () => {
     expect(w.retrieves()).toBe(0);
   });
 
+  it("refund.failed and dispute.won take nothing back: no money went out", async () => {
+    const w = fakeWire();
+    const u = await makeUser("a@x.mn");
+    const p = await startPayment(u.id, "PLUS", new Date(), cfg, "https://site.mn");
+    w.pay();
+    await webhook(signed(succeeded("pi_1")));
+    const paid = await status(u, p.id);
+    expect(paid.status).toBe("PAID");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await webhook(signed({ id: "evt_f", type: "refund.failed", data: { id: "re_1", object: "refund", payment_intent: "pi_1", amount: 50000 } }))).status).toBe(200);
+    expect((await webhook(signed({ id: "evt_w", type: "dispute.won", data: { id: "dp_1", object: "dispute", payment_intent: "pi_1", amount: 50000 } }))).status).toBe(200);
+    warn.mockRestore();
+    expect(await status(u, p.id)).toEqual(paid);
+  });
+
   it("answers 503 until the webhook secret is set, so Wire tries again later", async () => {
     fakeWire();
     vi.unstubAllEnvs();

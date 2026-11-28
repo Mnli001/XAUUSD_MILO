@@ -6,7 +6,7 @@ import { makeUser } from "./helpers/users";
 import { fakeWire } from "./helpers/wireFetch";
 import { referralCodeFor, referralStats, REFERRAL_DAYS } from "@/lib/referral";
 import { registerUser } from "@/lib/actions/register";
-import { startPayment, refreshPayment } from "@/lib/payments";
+import { startPayment, refreshPayment, markRefunded } from "@/lib/payments";
 import type { WireConfig } from "@/lib/wire";
 
 const DAY = 864e5;
@@ -70,6 +70,20 @@ describe("the reward", () => {
     await db.update(schema.users).set({ accessUntil: end }).where(eq(schema.users.id, a.id));
     await pay(f.id);
     expect((await userBy("a@x.mn")).accessUntil!.getTime()).toBe(end.getTime() + REFERRAL_DAYS * DAY);
+  });
+
+  it("refunding the payment that earned the reward takes the inviter's days back and clears the friend's mark", async () => {
+    const { a, f } = await invited();
+    const end = new Date(now.getTime() + 20 * DAY);
+    await db.update(schema.users).set({ accessUntil: end }).where(eq(schema.users.id, a.id));
+    await pay(f.id);
+    const [p] = await db.select().from(schema.payments);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = await markRefunded(p.providerRef!, now, { type: "charge.refunded" });
+    warn.mockRestore();
+    expect(r!.adminNote).toMatch(/referral days taken back/);
+    expect((await userBy("a@x.mn")).accessUntil!.getTime()).toBe(end.getTime());
+    expect((await userBy("f@x.mn")).referralRewardedAt).toBeNull();
   });
 
   it("a friend who registers but never pays earns nothing", async () => {

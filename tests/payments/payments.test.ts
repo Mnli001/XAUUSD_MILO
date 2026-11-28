@@ -6,7 +6,7 @@ import { makeUser } from "../helpers/users";
 import { fakeWire } from "../helpers/wireFetch";
 const requireAdmin = vi.fn(async () => ({ id: "admin", role: "ADMIN" }));
 vi.mock("@/lib/auth", () => ({ requireAdmin: () => requireAdmin() }));
-import { startPayment, refreshPayment, refreshByRef, paymentFor, listPayments, paymentsOf, markRefunded, PAY_TTL_MS } from "@/lib/payments";
+import { startPayment, refreshPayment, refreshByRef, paymentFor, listPayments, paymentsOf, markRefunded, sweepPayments, PAY_TTL_MS } from "@/lib/payments";
 import { deleteAccount } from "@/lib/account";
 import bcrypt from "bcryptjs";
 import type { WireConfig } from "@/lib/wire";
@@ -138,6 +138,20 @@ describe("refreshPayment", () => {
     q.pay();
     await refreshPayment(p.id, now, cfg, { force: true });
     expect((await accessOf(u.id))!.getTime()).toBe(end.getTime() + 365 * DAY);
+  });
+
+  it("the hourly sweep activates an EXPIRED payment Wire reports as succeeded, exactly once", async () => {
+    const q = fakeWire();
+    const u = await makeUser("a@x.mn");
+    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const later = new Date(now.getTime() + PAY_TTL_MS + 1000);
+    expect((await refreshPayment(p.id, later, cfg, { force: true }))!.status).toBe("EXPIRED");
+    q.pay();
+    const hour = new Date(later.getTime() + 3600e3);
+    expect(await sweepPayments(hour, cfg)).toBe(1);
+    expect(await sweepPayments(new Date(hour.getTime() + 3600e3), cfg)).toBe(0); // PAID is final: not asked again
+    expect((await paymentFor(p.id, u.id))!.status).toBe("PAID");
+    expect((await accessOf(u.id))!.getTime()).toBe(hour.getTime() + 30 * DAY);
   });
 
   it("does not ask Wire again within a few seconds unless forced", async () => {
@@ -280,14 +294,17 @@ describe("refunds and chargebacks", () => {
     warn.mockRestore();
     expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 180 * DAY);
   });
-  it("a partial refund is flagged but changes no access", async () => {
+  it("partial refunds are noted but keep the payment PAID and its access, so a later full refund still revokes", async () => {
     const { u, p } = await paidFor();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const r = await markRefunded(p.providerRef!, now, { type: "refund.succeeded", amount: 10000 });
-    warn.mockRestore();
-    expect(r!.status).toBe("REFUNDED");
-    expect(r!.adminNote).toMatch(/partial/);
+    await markRefunded(p.providerRef!, now, { type: "refund.succeeded", amount: 10000 });
+    const r = await markRefunded(p.providerRef!, now, { type: "refund.succeeded", amount: 15000 });
+    expect(r!.status).toBe("PAID");
+    expect(r!.adminNote).toMatch(/10000 of 50000.*15000 of 50000/);
     expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 30 * DAY);
+    expect((await markRefunded(p.providerRef!, now, { type: "charge.refunded" }))!.status).toBe("REFUNDED");
+    warn.mockRestore();
+    expect((await accessOf(u.id))!.getTime()).toBe(now.getTime());
   });
   it("an intent that is not ours is ignored", async () => {
     expect(await markRefunded("pi_unknown", now, { type: "charge.refunded" })).toBeNull();
