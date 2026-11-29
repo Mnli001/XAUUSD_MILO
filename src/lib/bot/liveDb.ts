@@ -15,6 +15,7 @@ import { getAsianOrders } from "../setup/build";
 import { sessionOfUbHour, ubHour } from "../time";
 import { deliver, esc, telegramConfigured } from "../telegram";
 import { translator } from "../i18n";
+import { botProblem } from "./problem";
 
 export const ONLINE_WITHIN_MS = 15_000;
 
@@ -422,6 +423,8 @@ export async function getLiveView(userId: string, now: Date, login?: string) {
     // Kept in bot_live.status with the rest of the report, so no column is needed.
     guard: status?.guard ?? null,
     guardDetail: status?.guardDetail ?? null,
+    // What the health check would tell the member now (lib/bot/health), for the status card's top line.
+    problem: botProblem({ ...live, reason: status?.reason ?? null, guard: status?.guard ?? null }, now),
     deals,
     dealCount: n,
     pnl24h: Number(total ?? 0),
