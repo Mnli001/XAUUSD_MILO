@@ -419,3 +419,13 @@ export const chartDrawings = pgTable("chart_drawings", {
   data: jsonb("data").notNull(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
+
+/** The course: each member's best quiz score per lesson (lib/learn). */
+export const lessonProgress = pgTable("lesson_progress", {
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  lessonId: text("lesson_id").notNull(),
+  best: integer("best").notNull(),
+  total: integer("total").notNull(),
+  passed: boolean("passed").notNull().default(false),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.lessonId] })]);

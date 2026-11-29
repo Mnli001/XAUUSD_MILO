@@ -37,6 +37,7 @@ export function findUntranslated(root: string): Untranslated[] {
   const twins: { file: string; mn: string }[] = [];
   for (const file of walk(root)) {
     const code = readFileSync(file, "utf8");
+    if (/^\/\/ i18n-content: mn-only/m.test(code.slice(0, 400))) continue; // course text written in Mongolian on purpose (lib/learn)
     const lines = code.split("\n");
     const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const names = new Set<string>();

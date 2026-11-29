@@ -253,6 +253,13 @@
       "when": 1795931242513,
       "tag": "0035_quiet_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795944284621,
+      "tag": "0036_lesson_progress",
+      "breakpoints": true
     }
   ]
 }

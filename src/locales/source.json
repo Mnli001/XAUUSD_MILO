@@ -140,6 +140,96 @@
   "file": "src/app/(app)/journal/page.tsx"
  },
  {
+  "h": "febeda78",
+  "en": "Course",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "30635f6c",
+  "en": "Breadcrumb",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "4a0ce6c8",
+  "en": "Chapter {0}",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "970e1348",
+  "en": "Lesson {0}/{1} · ~{2} min read",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "a360e94c",
+  "en": "This chapter is open with a plan.",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "484492b6",
+  "en": "Choose a plan",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "1d4cfe96",
+  "en": "Lessons",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "93a74fde",
+  "en": "All chapters",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "4f7a06a9",
+  "en": "Gold trading from zero, with examples and drawings (lessons are in Mongolian). Each lesson ends with a short quiz; pass it and the lesson gets a ✓.",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "ab43d664",
+  "en": "Continue",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "0ae8097f",
+  "en": "Start",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "92e4aac4",
+  "en": "{0}/{1} lessons done",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "3692dec1",
+  "en": "With a plan",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "1eab5e32",
+  "en": "Plan",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "91ee7fb9",
+  "en": "Coming soon",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "9a0dca6b",
+  "en": "Chapter {0} progress",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "e88dc518",
+  "en": " (done)",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "613435ed",
+  "en": "{0} min",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
   "h": "cbf40866",
   "en": "News",
   "file": "src/app/(app)/news/page.tsx"
@@ -515,11 +605,6 @@
   "file": "src/app/(app)/profile/page.tsx"
  },
  {
-  "h": "1eab5e32",
-  "en": "Plan",
-  "file": "src/app/(app)/profile/page.tsx"
- },
- {
   "h": "b2fb36c1",
   "en": "until {0}",
   "file": "src/app/(app)/profile/page.tsx"
@@ -527,11 +612,6 @@
  {
   "h": "caf608ad",
   "en": "no end date",
-  "file": "src/app/(app)/profile/page.tsx"
- },
- {
-  "h": "484492b6",
-  "en": "Choose a plan",
   "file": "src/app/(app)/profile/page.tsx"
  },
  {
@@ -2990,11 +3070,6 @@
   "file": "src/components/BotPanel.tsx"
  },
  {
-  "h": "0ae8097f",
-  "en": "Start",
-  "file": "src/components/BotPanel.tsx"
- },
- {
   "h": "ef4895d1",
   "en": "Close every open trade at the current price?",
   "file": "src/components/BotPanel.tsx"
@@ -4482,11 +4557,6 @@
  {
   "h": "e10c7bcd",
   "en": "Hide",
-  "file": "src/components/Onboarding.tsx"
- },
- {
-  "h": "e88dc518",
-  "en": " (done)",
   "file": "src/components/Onboarding.tsx"
  },
  {
@@ -6510,11 +6580,6 @@
   "file": "src/components/demo/DemoTables.tsx"
  },
  {
-  "h": "613435ed",
-  "en": "{0} min",
-  "file": "src/components/demo/DemoTables.tsx"
- },
- {
   "h": "dea4afaf",
   "en": "{0}h {1}m",
   "file": "src/components/demo/DemoTables.tsx"
@@ -6878,6 +6943,96 @@
   "h": "e4d7fa44",
   "en": "Bot's loss limit",
   "file": "src/components/demo/common.ts"
+ },
+ {
+  "h": "c91c7e60",
+  "en": "say",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "12931341",
+  "en": "Example",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "c21cf202",
+  "en": "Remember",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "813659c7",
+  "en": "Careful",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "ec65ee90",
+  "en": "Practice",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "d1b3e314",
+  "en": "Quiz",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "a7e587f5",
+  "en": "{0} questions. Get {1}% or more right to finish the lesson.",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "8f1b876c",
+  "en": "Your best",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "a87cc8c3",
+  "en": "Right. ",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "44ec3498",
+  "en": "Wrong. ",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "75fccbc7",
+  "en": "Answer every question, then check.",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "732bdad5",
+  "en": "Checking…",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "0f0da888",
+  "en": "Check my answers",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "78e32de5",
+  "en": "right",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "603fe7da",
+  "en": "Lesson done!",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "250b09ac",
+  "en": "Try again: {0}% needed.",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "8a9b381c",
+  "en": "Next lesson",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "05831de5",
+  "en": "Back to the course",
+  "file": "src/components/learn/Quiz.tsx"
  },
  {
   "h": "89a3a062",
