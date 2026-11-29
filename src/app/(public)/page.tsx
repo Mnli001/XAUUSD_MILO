@@ -19,6 +19,8 @@ import { getTodaySnapshot } from "@/lib/snapshot";
 import { SYMBOL, loadCandles } from "@/lib/ingest/prices";
 import { biasLabelText } from "@/lib/analysis/bias";
 import { SIGNAL_WINDOW, signalWindowLabel } from "@/lib/siteCopy";
+import { publicMonthly, type MonthTotals } from "@/lib/monthly";
+import { MonthlyRecord } from "@/components/MonthlyRecord";
 import { rrRange, signedR } from "@/lib/backtestCurves";
 import { loadCurves } from "@/components/backtestCurves.server";
 import { BacktestResults } from "@/components/BacktestResults";
@@ -80,6 +82,7 @@ export default async function LandingPage() {
   let day: Candle[] = [];
   let record: SignalRow[] = [];
   let live: PublicRecord | null = null;
+  let byMonth: MonthTotals[] = [];
   try {
     const res = await Promise.all([
       getEvents(now, new Date(now.getTime() + 24 * 36e5)),
@@ -87,7 +90,9 @@ export default async function LandingPage() {
       loadCandles(SYMBOL, "15min", 96),
       signalHistory(now, SIGNAL_WINDOW, { delayMs: PUBLIC_DELAY_MS }),
       getPublicRecord(now).catch((err) => { console.warn("[landing] live record:", (err as Error).message); return null; }),
+      publicMonthly(now, PUBLIC_DELAY_MS).catch((err) => { console.warn("[landing] monthly:", (err as Error).message); return [] as MonthTotals[]; }),
     ]);
+    byMonth = res[5];
     events = res[0];
     snap = res[1];
     day = res[2];
@@ -229,6 +234,7 @@ export default async function LandingPage() {
               <>
                 <SignalTotals rows={record} t={t} caption={signalWindowLabel(t)} />
                 <div className="table-card"><SignalHistoryTable rows={record.slice(0, 10)} v={v} now={now} /></div>
+                <MonthlyRecord months={byMonth} v={v} />
               </>
             ) : (
               <p className="max-w-prose text-base leading-relaxed text-zinc-300">{t("Бүртгэл дөнгөж эхэлж байна: эхний дохио хаагдмагц энд ашигтай, алдагдалтайгаараа гарна. Цөөн дохионоос дүгнэлт хийхгүй байхыг зөвлөе.", "The record is just starting: the first signals appear here, won or lost, as soon as they close. Draw no conclusion from a handful.")}</p>

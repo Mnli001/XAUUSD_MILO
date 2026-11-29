@@ -1,4 +1,5 @@
 import * as webpush from "web-push";
+import { quietForUser } from "./quiet";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 
@@ -110,6 +111,7 @@ const isGone = (e: unknown) => {
  * no longer exist are forgotten; other failures are logged and the device is kept for next time.
  */
 export async function sendPush(userId: string, msg: PushMessage, opts: { ttl?: number; urgency?: "high" | "normal" } = {}): Promise<number> {
+  if (await quietForUser(userId).catch(() => false)) return 0; // the user's quiet hours
   const subs = await db.select().from(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.userId, userId));
   if (!subs.length) return 0;
   const payload = JSON.stringify(msg);

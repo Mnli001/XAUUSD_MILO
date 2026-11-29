@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useRef } from "react";
 import { changeNameAction, changePasswordAction, type AdminState } from "@/lib/actions/admin";
-import { deleteAccountAction, savePrefsAction, saveSignalPrefsAction, type SettingsState } from "@/lib/actions/settings";
+import { deleteAccountAction, savePrefsAction, saveQuietHoursAction, saveSignalPrefsAction, type SettingsState } from "@/lib/actions/settings";
 import type { Prefs } from "@/lib/prefs";
 import { LOCALES, LOCALE_NAMES } from "@/lib/i18n";
 import { TIME_ZONES } from "@/lib/prefs";
@@ -138,6 +138,26 @@ export function SignalPrefsForm({ paused, muted, news = false }: { paused: boole
       <label className={`${row} border-t border-zinc-800 pt-2`}><input type="checkbox" name="paused" defaultChecked={paused} className="h-5 w-5 accent-amber-500" />{t("Бүх дохиог түр зогсоох (холбоос хэвээр үлдэнэ)", "Pause all signals (Telegram stays linked)")}</label>
       <Feedback state={state} />
       <button className="btn" disabled={pending}>{t("Хадгалах", "Save")}</button>
+    </form>
+  );
+}
+
+/** Quiet hours: Telegram arrives without a sound and no phone push, from one hour to another of the user's day. */
+export function QuietHoursForm({ from, to }: { from: number | null; to: number | null }) {
+  const { t, zone } = useViewer();
+  const [state, action, pending] = useActionState<SettingsState, FormData>(saveQuietHoursAction, {});
+  const hours = Array.from({ length: 24 }, (_, h) => h);
+  const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
+  return (
+    <form action={action} className="space-y-3 border-t border-zinc-800 pt-3">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-zinc-200"><input type="checkbox" name="quiet" defaultChecked={from !== null} className="h-5 w-5 accent-amber-500" />{t("Чимээгүй цаг", "Quiet hours")}</label>
+      <p className="max-w-prose text-xs leading-relaxed text-zinc-500">{t(`Энэ хугацаанд Telegram мессеж дуугүй ирж, утасны push мэдэгдэл ирэхгүй (${zone}). Дохио алдагдахгүй, Telegram-д хадгалагдана.`, `In these hours Telegram messages arrive without a sound and no phone push is sent (${zone}). No signal is lost: it waits in Telegram.`)}</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div><label className="label" htmlFor="quietFrom">{t("Эхлэх", "From")}</label><select className="input" id="quietFrom" name="from" defaultValue={from ?? 23}>{hours.map((h) => <option key={h} value={h}>{hh(h)}</option>)}</select></div>
+        <div><label className="label" htmlFor="quietTo">{t("Дуусах", "To")}</label><select className="input" id="quietTo" name="to" defaultValue={to ?? 7}>{hours.map((h) => <option key={h} value={h}>{hh(h)}</option>)}</select></div>
+        <button className="btn" disabled={pending}>{t("Хадгалах", "Save")}</button>
+      </div>
+      <Feedback state={state} />
     </form>
   );
 }

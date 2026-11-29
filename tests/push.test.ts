@@ -101,6 +101,22 @@ describe("sending", () => {
     expect(left.map((r) => r.endpoint)).toEqual([sub(1).endpoint]);
   });
 
+  it("sends nothing in the user's quiet hours", async () => {
+    const a = await makeUser("a@x.mn");
+    await savePushSubscription(a.id, sub(1));
+    const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Ulaanbaatar" }).format(new Date()));
+    await db.update(schema.users).set({ quietFrom: h, quietTo: (h + 1) % 24 }).where(eq(schema.users.id, a.id));
+    const original = pushTransport.send;
+    let sent = 0;
+    pushTransport.send = async () => { sent++; };
+    try {
+      expect(await sendPush(a.id, msg)).toBe(0);
+    } finally {
+      pushTransport.send = original;
+    }
+    expect(sent).toBe(0);
+  });
+
   it("keeps a device after a temporary failure", async () => {
     const a = await makeUser("a@x.mn");
     await savePushSubscription(a.id, sub(1));

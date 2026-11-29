@@ -15,11 +15,11 @@ function keyBytes(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 const noSubscribe = () => () => {};
-function useInstall() {
+export function useInstall() {
   const subscribe = useCallback((cb: () => void) => { window.addEventListener(INSTALL_EVENT, cb); return () => window.removeEventListener(INSTALL_EVENT, cb); }, []);
   const prompt = useSyncExternalStore(subscribe, () => window.__xauInstall ?? null, () => null);
   const watchMode = useCallback((cb: () => void) => { const m = window.matchMedia("(display-mode: standalone)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); }, []);

@@ -15,3 +15,14 @@ test("shows the link, copies it, and says what it has earned", async () => {
   await waitFor(() => expect(screen.getByRole("button", { name: "Хуулагдлаа" })).toBeInTheDocument());
   expect(writeText).toHaveBeenCalledWith("https://site.mn/register?ref=ABCD2345");
 });
+
+test("offers one-tap sharing to Telegram and Facebook, and the phone's own share sheet where there is one", async () => {
+  const share = vi.fn(async () => {});
+  Object.assign(navigator, { share });
+  render(<InviteCard link="https://site.mn/register?ref=ABCD2345" days={7} stats={{ invited: 0, paid: 0, daysEarned: 0 }} />);
+  const tg = screen.getByRole("link", { name: /Telegram/ });
+  expect(tg.getAttribute("href")).toBe(`https://t.me/share/url?url=${encodeURIComponent("https://site.mn/register?ref=ABCD2345")}&text=${encodeURIComponent("XAU Analytics: алтны дохио, MT5 робот, Demo trade. Энэ холбоосоор бүртгүүлээрэй.")}`);
+  expect(screen.getByRole("link", { name: /Facebook/ }).getAttribute("href")).toBe(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://site.mn/register?ref=ABCD2345")}`);
+  fireEvent.click(await screen.findByRole("button", { name: "Хуваалцах" }));
+  await waitFor(() => expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: "https://site.mn/register?ref=ABCD2345" })));
+});

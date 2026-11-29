@@ -88,6 +88,7 @@ export function AppNav({ name, isAdmin, avatar = null }: { name: string; isAdmin
       {open && (
         <div role="menu" className="glass-menu absolute bottom-full left-0 z-40 mb-1 w-56 rounded-[18px] p-1.5">
           <Link role="menuitem" href="/profile" className={item}>{t("Profile", "Profile")}</Link>
+          <Link role="menuitem" href="/profile#invite" className={item}>{t("Найзаа урих · +7 хоног", "Invite a friend · +7 days")}</Link>
           {isAdmin && <Link role="menuitem" href="/admin/users" className={`${item} text-amber-300`}>{t("Админ", "Admin")}</Link>}
           <form action={logoutAction}><button role="menuitem" className={`${item} w-full text-left text-zinc-400`}>{t("Гарах", "Sign out")}</button></form>
         </div>

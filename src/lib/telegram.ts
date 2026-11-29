@@ -1,4 +1,5 @@
 import "./i18n.server";
+import { quietForChat } from "./quiet";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull, lte, ne, or } from "drizzle-orm";
 import { db, schema } from "./db";
@@ -84,13 +85,14 @@ const stripHtml = (html: string) => html.replace(/<[^>]+>/g, "").replaceAll("&lt
  * Sends HTML (Telegram's subset). Returns false when no bot is configured. If Telegram cannot parse
  * the markup, the same words go again as plain text rather than not at all.
  */
-export async function sendMessage(chatId: string, html: string): Promise<boolean> {
+export async function sendMessage(chatId: string, html: string, opts: { silent?: boolean } = {}): Promise<boolean> {
   if (!telegramConfigured()) return false;
+  const quiet = opts.silent ? { disable_notification: true } : {};
   try {
-    await call("sendMessage", { chat_id: chatId, text: html, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+    await call("sendMessage", { chat_id: chatId, text: html, parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...quiet });
   } catch (e) {
     if (!(e instanceof TelegramError && e.code === 400 && /parse entities/i.test(e.description))) throw e;
-    await call("sendMessage", { chat_id: chatId, text: stripHtml(html), link_preview_options: { is_disabled: true } });
+    await call("sendMessage", { chat_id: chatId, text: stripHtml(html), link_preview_options: { is_disabled: true }, ...quiet });
   }
   return true;
 }
@@ -99,7 +101,7 @@ export async function sendMessage(chatId: string, html: string): Promise<boolean
  * A picture with an HTML caption (at most 1024 characters). Uploaded as a file, so it needs a multipart body
  * rather than the JSON `call` sends. Retries network errors, 5xx and 429 like `call`.
  */
-export async function sendPhoto(chatId: string, png: Buffer, caption: string): Promise<boolean> {
+export async function sendPhoto(chatId: string, png: Buffer, caption: string, opts: { silent?: boolean } = {}): Promise<boolean> {
   if (!telegramConfigured()) return false;
   for (let attempt = 1; ; attempt++) {
     let err: TelegramError;
@@ -109,6 +111,7 @@ export async function sendPhoto(chatId: string, png: Buffer, caption: string): P
       form.append("caption", caption.slice(0, 1024));
       form.append("parse_mode", "HTML");
       form.append("photo", new Blob([new Uint8Array(png)], { type: "image/png" }), "trade.png");
+      if (opts.silent) form.append("disable_notification", "true");
       const res = await fetch(`https://api.telegram.org/bot${token()}/sendPhoto`, { method: "POST", body: form, signal: AbortSignal.timeout(30_000) });
       const json = (await res.json().catch(() => null)) as ApiReply<unknown> | null;
       if (res.ok && json?.ok) return true;
@@ -149,10 +152,11 @@ export async function sendDocument(chatId: string, data: Buffer, filename: strin
 /** sendPhoto for broadcasts, falling back to the caption as text when the picture cannot go; a blocked chat is unlinked. */
 export async function deliverPhoto(chatId: string, png: Buffer | null, caption: string): Promise<boolean> {
   try {
+    const silent = await quietForChat(chatId).catch(() => false); // the owner's quiet hours: arrives without a sound
     if (png) {
-      try { return await sendPhoto(chatId, png, caption); } catch (e) { if (isChatGone(e)) throw e; console.warn("[telegram] photo failed, sending text"); }
+      try { return await sendPhoto(chatId, png, caption, { silent }); } catch (e) { if (isChatGone(e)) throw e; console.warn("[telegram] photo failed, sending text"); }
     }
-    return await sendMessage(chatId, caption);
+    return await sendMessage(chatId, caption, { silent });
   } catch (e) {
     if (!isChatGone(e)) throw e;
     await forgetChat(chatId);
@@ -176,7 +180,7 @@ export async function forgetChat(chatId: string): Promise<number> {
  */
 export async function deliver(chatId: string, html: string): Promise<boolean> {
   try {
-    return await sendMessage(chatId, html);
+    return await sendMessage(chatId, html, { silent: await quietForChat(chatId).catch(() => false) }); // quiet hours: no sound
   } catch (e) {
     if (!isChatGone(e)) throw e;
     await forgetChat(chatId);

@@ -5,6 +5,7 @@ import { requireUser, signOut } from "../auth";
 import { deleteAccount, saveSignalPrefs } from "../account";
 import { getT, rememberPrefs } from "../prefs.server";
 import { savePrefs } from "../prefsDb";
+import { saveQuietHours } from "../quiet";
 
 export type SettingsState = { error?: string; ok?: string };
 
@@ -28,6 +29,16 @@ export async function saveSignalPrefsAction(_prev: SettingsState, form: FormData
   const t = await getT();
   const r = await saveSignalPrefs(user.id, { paused: form.get("paused") === "on", wanted: form.getAll("setup").map(String), news: form.get("news") === "on" });
   if (r.error) return { error: t("Хадгалж чадсангүй", "Could not save") };
+  revalidatePath("/settings");
+  return { ok: t("Хадгаллаа", "Saved") };
+}
+
+/** Quiet hours: on or off, and from which hour to which (the user's time zone). */
+export async function saveQuietHoursAction(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  const user = await requireUser();
+  const t = await getT();
+  const r = await saveQuietHours(user.id, { on: form.get("quiet") === "on", from: Number(form.get("from")), to: Number(form.get("to")) });
+  if (r.error) return { error: t("Эхлэх, дуусах цаг өөр байх ёстой", "The start and end hours must differ") };
   revalidatePath("/settings");
   return { ok: t("Хадгаллаа", "Saved") };
 }

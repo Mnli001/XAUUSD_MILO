@@ -381,3 +381,16 @@ test("migration 0032 moves the old email-link marker into telegram_linked_via an
   expect(await row(none.id)).toMatchObject({ telegramChatId: null, telegramLinkedVia: null });
   expect(await row(waiting.id)).toMatchObject({ telegramLinkedVia: null, telegramPendingUsername: "bat_trader" });
 });
+
+test("in the owner's quiet hours a message still goes, but without a sound", async () => {
+  const u = await makeUser("quiet@x.mn");
+  await db.execute(sql`UPDATE users SET telegram_chat_id = '901', quiet_from = 0, quiet_to = 23 WHERE id = ${u.id}`);
+  const quietNow = new Date();
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Ulaanbaatar" }).format(quietNow));
+  await db.execute(sql`UPDATE users SET quiet_from = ${h}, quiet_to = ${(h + 1) % 24} WHERE id = ${u.id}`);
+  expect(await deliver("901", "night")).toBe(true);
+  expect(sends().at(-1)?.body.disable_notification).toBe(true);
+  await db.execute(sql`UPDATE users SET quiet_from = NULL, quiet_to = NULL WHERE id = ${u.id}`);
+  expect(await deliver("901", "day")).toBe(true);
+  expect(sends().at(-1)?.body.disable_notification).toBeUndefined();
+});

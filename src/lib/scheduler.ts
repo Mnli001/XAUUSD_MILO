@@ -23,6 +23,7 @@ import { sweepPayments } from "./payments";
 import { startBackupFeed } from "./backupFeed";
 import { beat, reportError, watchFeedMode } from "./monitor";
 import { sendDailyBackup } from "./backup";
+import { sendMonthlyReport } from "./monthly";
 
 export type Job = "fast" | "hourly" | "calendar";
 /** When each job last ran: fast = the start of its quarter hour (epoch ms), hourly = "YYYY-MM-DDTHH", calendar = "YYYY-MM-DD" (UTC). */
@@ -98,6 +99,7 @@ export async function run(job: Job, now: Date): Promise<void> {
     try { const n = await checkConditionAlerts(now); if (n) console.log(`[scheduler] ${n} condition alert(s) fired`); } catch (e) { console.error("[scheduler] condition alerts failed", e); }
     try { const f = await watchFeed(now); if (f) console.log(`[scheduler] price feed ${f}`); } catch (e) { console.error("[scheduler] feed watch failed", e); }
     try { const n = await sendWeeklyReport(now); if (n) console.log(`[scheduler] weekly report sent to ${n}`); } catch (e) { console.error("[scheduler] weekly report failed", e); }
+    try { const n = await sendMonthlyReport(now); if (n) console.log(`[scheduler] monthly report sent to ${n}`); } catch (e) { console.error("[scheduler] monthly report failed", e); }
     // 08:00 Ulaanbaatar on weekdays: the morning brief, once a day (the first 15-minute run after 00:00 UTC, after the daily bar is in)
     try { const n = await sendMorningBrief(now); if (n) console.log(`[scheduler] morning brief sent to ${n}`); } catch (e) { console.error("[scheduler] morning brief failed", e); }
   }

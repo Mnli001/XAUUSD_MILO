@@ -8,7 +8,9 @@ import { PLANS, isPlanId, tugrik } from "@/lib/plans";
 import { choosePlanAction } from "@/lib/actions/payments";
 import { PayStatus } from "@/components/PayStatus";
 import { InvoiceCountdown } from "@/components/Countdown";
-import { telegramConfigured } from "@/lib/telegram";
+import { siteUrl, telegramConfigured } from "@/lib/telegram";
+import { referralCodeFor, referralStats, REFERRAL_DAYS } from "@/lib/referral";
+import { InviteCard } from "@/components/InviteCard";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -32,6 +34,8 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
     try { p = (await refreshPayment(id, new Date(), cfg)) ?? p; } catch (e) { console.error("[wire] page check failed", e); }
   }
   const name = isPlanId(p.plan) ? PLANS[p.plan].name : p.plan;
+  const site = siteUrl();
+  const invite = p.status === "PAID" && site ? { link: `${site}/register?ref=${await referralCodeFor(user.id)}`, stats: await referralStats(user.id) } : null;
   const expired = p.status === "EXPIRED" || (p.status === "PENDING" && p.expiresAt <= new Date());
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -53,7 +57,9 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
           ) : null}
           <Link href="/today" className={telegramConfigured() && !user.telegramChatId ? "btn-ghost mt-4" : "btn mt-5"}>{t("Өнөөдөр хуудас руу", "Go to Today")}</Link>
         </section>
-      ) : expired ? (
+      ) : null}
+      {invite ? <InviteCard link={invite.link} days={REFERRAL_DAYS} stats={invite.stats} /> : null}
+      {p.status === "PAID" ? null : expired ? (
         <section className="card text-center">
           <p className="text-lg font-semibold text-zinc-100">{t("Энэ нэхэмжлэхийн хугацаа дууссан", "This invoice has expired")}</p>
           <p className="mt-2 text-sm text-zinc-400">{t("Төлсөн бол хэдэн минутын дотор автоматаар нээгдэнэ. Төлөөгүй бол шинээр үүсгээрэй.", "If you did pay, access opens by itself within minutes. If not, start a new one.")}</p>

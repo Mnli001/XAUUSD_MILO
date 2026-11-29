@@ -23,6 +23,8 @@ import { MAX_ACTIVE_ALERTS, listPriceAlerts } from "@/lib/priceAlerts";
 import { pushDeviceCount } from "@/lib/push";
 import { MAX_CONDITION_ALERTS, conditionLabel, listConditionAlerts } from "@/lib/conditionAlerts";
 import type { ReactNode } from "react";
+import { onboardingState, onboardingSteps } from "@/lib/onboarding";
+import { Onboarding } from "@/components/Onboarding";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -77,6 +79,7 @@ export default async function TodayPage() {
   const [alertRows, devices, condRows] = paid ? await Promise.all([listPriceAlerts(user.id), pushDeviceCount(user.id), listConditionAlerts(user.id)]) : [[], 0, []];
   const conditions = { rows: condRows.map((c) => ({ id: c.id, label: conditionLabel(c, v), lastFired: c.lastFiredAt ? v.dateTime(c.lastFiredAt) : null })), max: MAX_CONDITION_ALERTS };
   const alerts: AlertRow[] = alertRows.map((a) => ({ id: a.id, level: a.level, direction: a.direction === "above" ? "above" : "below", set: v.dateTime(a.createdAt), fired: a.triggeredAt ? v.dateTime(a.triggeredAt) : null, firedPrice: a.triggeredPrice }));
+  const steps = onboardingSteps(await onboardingState(user, now).catch(() => ({ demoTraded: true, paid, botTried: true })));
   const highSoon = upcoming.filter((e) => e.impact === "HIGH").map((e) => ({ time: e.time, title: e.title, type: e.type }));
   const cells = hourCells(paid && snap.hourly ? snap.hourly : lockedHourRows(), ubHour(now), highSoon, v);
 
@@ -106,6 +109,8 @@ export default async function TodayPage() {
         <div className="min-w-0">{paid ? <DirectionCard bias={snap.bias} v={v} /> : <DirectionCardLocked v={v} />}</div>
         <div className="min-w-0"><NextReleaseCard next={next} stats={next ? reactions.get(next.type) : undefined} v={v} /></div>
       </div>
+
+      <Onboarding steps={steps} />
 
       <SetupsCard setups={paid ? dashSetups ?? [] : null} t={t} />
 

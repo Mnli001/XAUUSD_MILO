@@ -5,7 +5,7 @@ import { prefsOf } from "@/lib/prefsDb";
 import { pendingTelegram, telegramConfigured } from "@/lib/telegram";
 import { hasAccess } from "@/lib/access";
 import { listTrades } from "@/lib/trades";
-import { AppearanceForm, DeleteAccountForm, PasswordForm, SignalPrefsForm, TimeZoneForm } from "@/components/SettingsForms";
+import { AppearanceForm, DeleteAccountForm, PasswordForm, QuietHoursForm, SignalPrefsForm, TimeZoneForm } from "@/components/SettingsForms";
 import { TelegramCard } from "@/components/TelegramCard";
 import { SoundToggle } from "@/components/SoundToggle";
 import { PushCard } from "@/components/PushCard";
@@ -60,6 +60,7 @@ export default async function SettingsPage() {
               <h2 className="card-title">{t("Юуг мэдэгдэх вэ", "What to notify you about")}</h2>
               <p className="mt-1 text-xs text-zinc-500">{t("Telegram болон утасны мэдэгдэлд хоёуланд нь хамаарна.", "Applies to both Telegram and phone notifications.")}</p>
               <SignalPrefsForm paused={user.signalsPaused} muted={user.signalsMuted.split(",").filter(Boolean)} news={user.signalsNews} />
+              <QuietHoursForm from={user.quietFrom} to={user.quietTo} />
             </section>
           )}
         </div>

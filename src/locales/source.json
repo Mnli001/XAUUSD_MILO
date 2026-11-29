@@ -2145,6 +2145,11 @@
   "file": "src/components/AppNav.tsx"
  },
  {
+  "h": "21771861",
+  "en": "Invite a friend · +7 days",
+  "file": "src/components/AppNav.tsx"
+ },
+ {
   "h": "e0ccc31f",
   "en": "Main menu",
   "file": "src/components/AppNav.tsx"
@@ -3625,6 +3630,36 @@
   "file": "src/components/HourStrip.tsx"
  },
  {
+  "h": "d201a5ec",
+  "en": "Install as an app",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "3bf0eb10",
+  "en": "Put XAU Analytics on your phone as an app",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "df5d598c",
+  "en": "It opens from your home screen in one tap, and signals and alerts arrive as notifications.",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "95a8afad",
+  "en": "Safari's Share button (the square with an arrow) → “Add to Home Screen”. On iPhone this is needed for notifications.",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "cd86acc3",
+  "en": "Close",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "7d5ff78d",
+  "en": "XAU Analytics: gold signals, an MT5 robot and Demo trade. Register through this link.",
+  "file": "src/components/InviteCard.tsx"
+ },
+ {
   "h": "6d0cd9e1",
   "en": "Invite a friend",
   "file": "src/components/InviteCard.tsx"
@@ -3637,6 +3672,21 @@
  {
   "h": "fb4d80e0",
   "en": "Invite link",
+  "file": "src/components/InviteCard.tsx"
+ },
+ {
+  "h": "4f856dd8",
+  "en": "Share",
+  "file": "src/components/InviteCard.tsx"
+ },
+ {
+  "h": "61fc1e0b",
+  "en": "Send on Telegram",
+  "file": "src/components/InviteCard.tsx"
+ },
+ {
+  "h": "403c06cf",
+  "en": "Share on Facebook",
   "file": "src/components/InviteCard.tsx"
  },
  {
@@ -4145,6 +4195,36 @@
   "file": "src/components/LotCalculator.tsx"
  },
  {
+  "h": "52b664a8",
+  "en": "Month by month",
+  "file": "src/components/MonthlyRecord.tsx"
+ },
+ {
+  "h": "f0f8d469",
+  "en": "A new row each month, and the report goes out on Telegram. Losing months are not hidden.",
+  "file": "src/components/MonthlyRecord.tsx"
+ },
+ {
+  "h": "8e738acf",
+  "en": "Won",
+  "file": "src/components/MonthlyRecord.tsx"
+ },
+ {
+  "h": "64db285b",
+  "en": "Lost",
+  "file": "src/components/MonthlyRecord.tsx"
+ },
+ {
+  "h": "81f1a861",
+  "en": "losing month",
+  "file": "src/components/MonthlyRecord.tsx"
+ },
+ {
+  "h": "9763fbba",
+  "en": " ({0} open)",
+  "file": "src/components/MonthlyRecord.tsx"
+ },
+ {
   "h": "ec266ec8",
   "en": "Watch",
   "file": "src/components/MyDashboard.tsx"
@@ -4348,6 +4428,71 @@
   "h": "89abb8c0",
   "en": "When the actual came in above or below the forecast (last 3 years):",
   "file": "src/components/NewsList.tsx"
+ },
+ {
+  "h": "cabc8d21",
+  "en": "Open a demo account and make one trade",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "988c8335",
+  "en": "Buy or sell on the live price with play money, and try a stop and a target.",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "79becf8e",
+  "en": "Open Demo trade",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "5e039d3e",
+  "en": "Telegram signals, the MT5 robot and the demo bot all open, the moment you pay by QPay or a bank app.",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "4d07ed80",
+  "en": "See plans",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "94390ed5",
+  "en": "Watch the bot trade your demo account",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "fb551d1c",
+  "en": "The bot opens and closes each signal on your demo account by itself and shows you how it went. Try it before moving to a real account.",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "bc679345",
+  "en": "Turn the bot on",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "c9f7c8b9",
+  "en": "Three steps to start",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "0146f78d",
+  "en": "{0} of 3 done",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "e10c7bcd",
+  "en": "Hide",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "e88dc518",
+  "en": " (done)",
+  "file": "src/components/Onboarding.tsx"
+ },
+ {
+  "h": "e81b4eae",
+  "en": "Opens with a plan.",
+  "file": "src/components/Onboarding.tsx"
  },
  {
   "h": "8afbad3c",
@@ -4555,11 +4700,6 @@
   "file": "src/components/Practice.tsx"
  },
  {
-  "h": "cd86acc3",
-  "en": "Close",
-  "file": "src/components/Practice.tsx"
- },
- {
   "h": "3963dbba",
   "en": "This day's result",
   "file": "src/components/Practice.tsx"
@@ -4747,11 +4887,6 @@
  {
   "h": "f233225f",
   "en": "On iPhone, install it as an app first (steps below) to get notifications.",
-  "file": "src/components/PushCard.tsx"
- },
- {
-  "h": "d201a5ec",
-  "en": "Install as an app",
   "file": "src/components/PushCard.tsx"
  },
  {
@@ -5190,6 +5325,26 @@
   "file": "src/components/SettingsForms.tsx"
  },
  {
+  "h": "721abce4",
+  "en": "Quiet hours",
+  "file": "src/components/SettingsForms.tsx"
+ },
+ {
+  "h": "528601c9",
+  "en": "In these hours Telegram messages arrive without a sound and no phone push is sent ({0}). No signal is lost: it waits in Telegram.",
+  "file": "src/components/SettingsForms.tsx"
+ },
+ {
+  "h": "18743595",
+  "en": "From",
+  "file": "src/components/SettingsForms.tsx"
+ },
+ {
+  "h": "41f59644",
+  "en": "To",
+  "file": "src/components/SettingsForms.tsx"
+ },
+ {
   "h": "76a85421",
   "en": "Delete account",
   "file": "src/components/SettingsForms.tsx"
@@ -5362,11 +5517,6 @@
  {
   "h": "7bd17201",
   "en": "No signals yet. Each one appears here with how it ended.",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "8e738acf",
-  "en": "Won",
   "file": "src/components/SetupParts.tsx"
  },
  {
@@ -6965,6 +7115,11 @@
   "file": "src/lib/actions/settings.ts"
  },
  {
+  "h": "b1818e5c",
+  "en": "The start and end hours must differ",
+  "file": "src/lib/actions/settings.ts"
+ },
+ {
   "h": "fdc6ad67",
   "en": "An admin account cannot be deleted",
   "file": "src/lib/actions/settings.ts"
@@ -8268,6 +8423,41 @@
   "h": "ae21f976",
   "en": "🛑 <b>Error on the site</b>\n<code>{0}</code>\n{1}\nSee the Railway logs for details.",
   "file": "src/lib/monitor.ts"
+ },
+ {
+  "h": "91734f88",
+  "en": "📅 <b>Monthly report · {0}</b>",
+  "file": "src/lib/monthly.ts"
+ },
+ {
+  "h": "4a30dd82",
+  "en": "{0} signals · won {1} · lost {2}{3} · total <b>{4}</b>",
+  "file": "src/lib/monthly.ts"
+ },
+ {
+  "h": "930c6491",
+  "en": "This month lost. Losing months are reported like any other: the system is judged over the long run.",
+  "file": "src/lib/monthly.ts"
+ },
+ {
+  "h": "9acf2aa6",
+  "en": "This month was profitable.",
+  "file": "src/lib/monthly.ts"
+ },
+ {
+  "h": "48bd18a0",
+  "en": "This month ended flat.",
+  "file": "src/lib/monthly.ts"
+ },
+ {
+  "h": "7da8fa6b",
+  "en": "R = the amount risked on one trade. Spread and fees not included. Past results do not guarantee future profit.",
+  "file": "src/lib/monthly.ts"
+ },
+ {
+  "h": "9d5bb267",
+  "en": "Every month on the site",
+  "file": "src/lib/monthly.ts"
  },
  {
   "h": "8cc88cb7",
