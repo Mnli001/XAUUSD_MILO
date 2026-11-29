@@ -38,6 +38,9 @@ const stopReasons = (t: T, file: string | null): Record<string, string> => ({
 export const guardTexts = (t: T): Record<string, string> => ({
   LOSS_DAY: t("Өдрийн алдагдлын хязгаар (5%) хүрсэн: өнөөдөр шинэ арилжаа нээхгүй, нээлттэй позицуудыг хаасан.", "Daily loss limit (5%) reached: no new trades today, and open positions were closed."),
   LOSS_DD: t("Оргилоосоо 15%-ийн уналтад хүрсэн: робот түр зогссон. Дахин эхлүүлэхийн тулд роботын Inputs дээрх ResetLossLock-ийг асаана.", "A 15% fall from the peak was reached: the robot is paused. To resume, switch on ResetLossLock in the robot's Inputs."),
+  PROP_BLOCK: t("Prop firm хязгаарт ойртсон: шинэ арилжаа нээхгүй, нээлттэй арилжаа хэвээр.", "Close to a prop firm limit: no new trades; open trades stay."),
+  PROP_DAY: t("Prop firm-ийн өдрийн хязгаарт хүрсэн: арилжааг хааж, өнөөдөр зогссон. Маргааш өөрөө үргэлжилнэ.", "Prop firm daily limit reached: trades closed and stopped for today. It resumes tomorrow."),
+  PROP_MAX: t("Prop firm-ийн нийт хязгаарт хүрсэн: арилжааг хааж зогссон. Дүрмээ шалгаад дахин эхлүүлнэ үү.", "Prop firm overall limit reached: trades closed and stopped. Check the rules and start again."),
   NETTING: t("Энэ нь netting данс: робот hedging данс шаарддаг. Брокероосоо hedging данс нээнэ үү.", "This is a netting account: the robot needs a hedging account. Open a hedging account with your broker."),
   OPEN_RISK: t("Нээлттэй позицуудын нийт эрсдэл нэг арилжааны эрсдэлийн 3 дахинаас хэтрэх байсан тул шинэ арилжаа нээгээгүй.", "The open positions' total risk would have gone over 3× the per-trade risk, so no new trade was opened."),
 });
