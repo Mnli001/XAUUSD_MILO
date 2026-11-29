@@ -299,20 +299,34 @@ export const conditionAlerts = pgTable("condition_alerts", {
 export type ConditionAlert = typeof conditionAlerts.$inferSelect;
 
 /**
- * A member's own limits for one MT5 account, the way prop firms set them: a daily loss limit and an overall loss
- * limit as % of the account size, and an optional profit target. Checked on every robot report against equity.
+ * A member's own limits for one MT5 account, the way prop firms set them (lib/risk): a daily and an overall loss limit
+ * (% or $), an optional profit target, what each is measured from, and the safety buffer. Checked on every robot report;
+ * the robot gets the limits in its command and enforces them itself too. The *_pct columns hold dollars when the
+ * matching unit is "USD" (named before $ limits existed).
  */
 export const riskRules = pgTable("risk_rules", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   login: text("login").notNull(),
-  accountSize: doublePrecision("account_size").notNull(),
-  dailyLossPct: doublePrecision("daily_loss_pct").notNull(),
-  maxLossPct: doublePrecision("max_loss_pct").notNull(),
-  profitTargetPct: doublePrecision("profit_target_pct"),
+  accountSize: doublePrecision("account_size").notNull(), // the initial balance
+  dailyLoss: doublePrecision("daily_loss_pct").notNull(),
+  dailyUnit: text("daily_unit").notNull().default("PCT"), // "PCT" | "USD"
+  dailyPctOf: text("daily_pct_of").notNull().default("INITIAL"), // a % daily limit is of: "INITIAL" balance | the "DAY"'s start
+  dailyBase: text("daily_base").notNull().default("EQUITY"), // the day's start: "BALANCE" | "EQUITY" | "HIGHER" of the two
+  maxLoss: doublePrecision("max_loss_pct").notNull(),
+  maxUnit: text("max_unit").notNull().default("PCT"),
+  profitTarget: doublePrecision("profit_target_pct"),
+  targetUnit: text("target_unit").notNull().default("PCT"),
+  countOpen: boolean("count_open").notNull().default(true), // measure equity (open trades included), not balance
+  blockAt: doublePrecision("block_at").notNull().default(85), // % of a limit used: no new entries
+  closeAt: doublePrecision("close_at").notNull().default(95), // % of a limit used: close all and stop
+  resetHour: integer("reset_hour").notNull().default(0),
+  resetZone: text("reset_zone").notNull().default("SERVER"), // "SERVER" (the broker's clock) | "CET" (CE(S)T) | "UTC"
+  template: text("template"), // the firm template the values came from, if any
   closeOnBreach: boolean("close_on_breach").notNull().default(true),
-  dayKey: text("day_key").notNull().default(""), // the UTC day dayStartEquity belongs to
+  dayKey: text("day_key").notNull().default(""), // the day dayStart* belong to: its start, UTC unix seconds
   dayStartEquity: doublePrecision("day_start_equity").notNull().default(0),
-  warned: text("warned").notNull().default(""), // notices already sent: "<day>:daily", "max", "target"
+  dayStartBalance: doublePrecision("day_start_balance").notNull().default(0),
+  warned: text("warned").notNull().default(""), // notices already sent: "<event>:<day>", "target"
   breach: text("breach"), // "RISK_MAX", or "RISK_DAILY:<day>"
   updatedAt: ts("updated_at").notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.userId, t.login] })]);

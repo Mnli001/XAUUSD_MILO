@@ -245,3 +245,19 @@ describe("the Bot page: Setup signals only, with one risk setting", () => {
     expect(await handleSync(token, report({ version: 12 }), now)).toMatchObject({ state: "STOPPED", reason: "OLD_ROBOT" });
   });
 });
+
+test("prop firm mode: the limits ride in the command, and the server stops the bot past the close level", async () => {
+  const { saveRiskRule, DEFAULT_RULES } = await import("@/lib/risk");
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "RUNNING", pOn: false });
+  await saveRiskRule(user.id, "51234567", { ...DEFAULT_RULES, accountSize: 10_000, profitTarget: null, template: "ftmo" });
+  const day = Date.UTC(2026, 10, 23) / 1000;
+  const on = (equity: number, o: Record<string, unknown> = {}) => report({ account: { login: "51234567", mode: "DEMO", balance: 10000, equity }, pDay: day, pDayBal: 10000, pDayEq: 10000, ...o });
+  expect(await handleSync(userToken, on(9_700), now)).toMatchObject({ state: "RUNNING", pOn: true, pDaily: 500, pMax: 1000, pSize: 10_000, pBlock: 85, pClose: 95, pCloseAll: true });
+  // past 95% of the $500 daily limit: the usual Stop, closing the trades
+  expect(await handleSync(userToken, on(9_520), now)).toMatchObject({ state: "STOPPED", closeAll: true, pOn: true });
+  expect(await getLive(user.id)).toMatchObject({ state: "STOPPED", stopReason: "RISK_DAILY" });
+  // an older robot (no day fields) still gets the same check
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report({ account: { login: "51234567", mode: "DEMO", balance: 10000, equity: 9_500 }, version: 16 }), now)).toMatchObject({ state: "STOPPED" });
+});

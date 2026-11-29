@@ -132,6 +132,22 @@ export type Command = {
   oMaxAge: number; // seconds an order stays valid after its bar closed (ENTRY_FRESH_MS)
   oSlipR: number; // no entry once price has run this share of the risk past the entry toward the target
   jFrom?: number; // robot v3.90+: report closed trades after this time (UTC unix seconds) for the journal
+} & Partial<PropFields>;
+
+/** pOff: the robot keeps its day on the broker server's clock. */
+export const PROP_OFF_SERVER = 9999;
+/**
+ * The member's prop-firm limits (lib/risk), robot v3.96+ (protocol 17; older robots ignore them). Absent from a
+ * command when the server could not check: the robot keeps the last ones it had. Money in the account currency.
+ * pDaily: the daily limit in $ (0 when it is pDailyPct of the day's start); pBase: the day's start is its 0 balance,
+ * 1 equity, 2 the higher; pSize: the initial balance, pMax: the overall limit in $ below it; pOpen: open trades count
+ * (equity) or not (balance); pBlock / pClose: % of a limit at which nothing new opens / everything is closed (when
+ * pCloseAll) and the robot stops; pHour: the day's reset hour on the clock pOff minutes ahead of UTC (PROP_OFF_SERVER:
+ * the broker server's clock).
+ */
+export type PropFields = {
+  pOn: boolean; pDaily: number; pDailyPct: number; pBase: number; pSize: number; pMax: number; pOpen: boolean;
+  pBlock: number; pClose: number; pHour: number; pOff: number; pCloseAll: boolean;
 };
 
 /** The first robot file that knows each tool. Older files would run it as the scalper. */
@@ -231,6 +247,12 @@ export const reportSchema = z.object({
   // robot refuses to trade. guardDetail holds the numbers. Older robots send neither; the code is also sent as block.
   guard: z.string().max(20).optional(),
   guardDetail: z.string().max(MAX_REASON_CHARS).transform((s) => s.slice(0, 120)).optional(),
+  // Robot v3.96 and newer, with prop limits on: its trading day (start, UTC unix seconds) and that day's starting
+  // balance and equity, which the server's check then uses. Its guard is then also PROP_BLOCK (nothing new opens),
+  // PROP_DAY or PROP_MAX (closed and stopped on the daily / overall limit).
+  pDay: num.optional(),
+  pDayBal: num.optional(),
+  pDayEq: num.optional(),
   // Robot v3.90 and newer: the account's closed trades after the command's jFrom, by hand or any robot, for the journal.
   journal: z.array(z.object({
     ticket: z.string().max(40), position: z.string().max(40).optional(), symbol: z.string().min(1).max(40), side,

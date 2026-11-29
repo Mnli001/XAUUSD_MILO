@@ -5230,33 +5230,78 @@
   "file": "src/components/RevenueView.tsx"
  },
  {
-  "h": "e26f152d",
-  "en": "Risk manager",
+  "h": "ff75083f",
+  "en": "Prop firm mode",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "deee5a66",
-  "en": "Set a daily and an overall loss limit like a prop firm. At 80% you are warned, at 100% the robot stops. Measured on the account's equity (open trades included).",
+  "h": "6b3d7548",
+  "en": "Set your challenge's daily and overall loss limits. The robot enforces them itself: at the safety level it opens nothing new, at the close level it closes everything and stops. The site checks every report as well.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "dac1e498",
-  "en": "Today's loss limit was reached: the robot stays off until tomorrow.",
+  "h": "6c52305d",
+  "en": "The daily limit was reached: the robot stays off until the next day.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "eb438770",
-  "en": "The overall loss limit was reached: the robot stays off until you update the rules.",
+  "h": "90bc8ab3",
+  "en": "The overall limit was reached: the robot stays off until you update the rules.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "97e60a97",
-  "en": "Today's loss",
+  "h": "ed08ec33",
+  "en": "Daily limit: {0}% used",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "18228c41",
-  "en": "Overall loss",
+  "h": "6aa78fca",
+  "en": "Overall limit: {0}%",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8e3f532e",
+  "en": "{0} to the profit target",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "bed3b702",
+  "en": "Profit target reached",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "43cafb88",
+  "en": "Templates",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "9525b78e",
+  "en": "Custom",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "a88cdb91",
+  "en": "Firms change their rules: check your firm's current rules and adjust the numbers.",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "2d74d935",
+  "en": "Checked on {0}",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "e8180073",
+  "en": " (some values unverified)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "1bcf29d8",
+  "en": "source",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8e24a318",
+  "en": "Initial balance ($)",
   "file": "src/components/RiskCard.tsx"
  },
  {
@@ -5265,38 +5310,108 @@
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "e8511c37",
-  "en": "Presets",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "fe228a66",
-  "en": "Account size ($)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "94419c07",
-  "en": "Daily limit (%)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "f593dd53",
-  "en": "Overall limit (%)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "7c381352",
-  "en": "Profit target (%)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
   "h": "49c5d8f9",
   "en": "optional",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "7cdef1af",
-  "en": "Close the robot's open trades when a limit is reached",
+  "h": "f9d19e46",
+  "en": "Target unit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "6cb9ada9",
+  "en": "Daily limit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "04d5b8a1",
+  "en": "Daily limit unit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "c59abc99",
+  "en": "Overall limit (from the initial balance)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "237acbe5",
+  "en": "Overall limit unit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "6db5e0c6",
+  "en": "The day is measured from",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "ae465e80",
+  "en": "the day's starting balance",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "891e1437",
+  "en": "the day's starting equity",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "a5fe2e4a",
+  "en": "whichever is larger (balance or equity)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8c9b2d03",
+  "en": "The daily % is of",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "1790a01c",
+  "en": "the initial balance",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "84d91de4",
+  "en": "the day's start",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8f7690cb",
+  "en": "The day resets at",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "bb5f80fd",
+  "en": "Clock",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "a694318c",
+  "en": "broker server time",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "99082b52",
+  "en": "Safety buffer (% of a limit)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "b9c9cf87",
+  "en": "Stop new trades at",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "21b67f44",
+  "en": "Close all and stop at",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "3789cda7",
+  "en": "Include open trades (measure on equity)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "be8a82a3",
+  "en": "Close the robot's open trades at the close level",
   "file": "src/components/RiskCard.tsx"
  },
  {
@@ -7215,8 +7330,8 @@
   "file": "src/lib/actions/register.ts"
  },
  {
-  "h": "39387bcb",
-  "en": "The risk manager comes with a plan.",
+  "h": "aa665fee",
+  "en": "Prop firm mode comes with a plan.",
   "file": "src/lib/actions/risk.ts"
  },
  {
@@ -7230,23 +7345,33 @@
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "6c9300ef",
-  "en": "Enter the account size as a number above 0.",
+  "h": "1d5b4baf",
+  "en": "Enter the initial balance as a number above 0.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "54c91a13",
-  "en": "The daily limit must be 0–50%.",
+  "h": "c74301eb",
+  "en": "The daily limit must be 0–50%, or dollars below the initial balance.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "213fbe9f",
-  "en": "The overall limit must be 0–100% and not below the daily limit.",
+  "h": "630af432",
+  "en": "The overall limit must be 0–100% (or dollars) and not below the daily limit.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "6f1c8f34",
-  "en": "The profit target must be a percent above 0.",
+  "h": "7c626d06",
+  "en": "The profit target must be above 0.",
+  "file": "src/lib/actions/risk.ts"
+ },
+ {
+  "h": "921dc2ea",
+  "en": "The safety buffer must be 0–100%, with the close level not below the stop-new-trades level.",
+  "file": "src/lib/actions/risk.ts"
+ },
+ {
+  "h": "23886d57",
+  "en": "Choose when the day resets.",
   "file": "src/lib/actions/risk.ts"
  },
  {
@@ -7885,6 +8010,41 @@
   "file": "src/lib/backup.ts"
  },
  {
+  "h": "7ad7315a",
+  "en": "Your robot has a problem",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "6fb0c095",
+  "en": "Your robot is back to normal",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "93b323bb",
+  "en": "<b>This signal was skipped</b> because {0}",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "cb7d9f00",
+  "en": "⚠️ <b>Many robots went offline at once</b>\n{0}/{1} robots have not synced for over 5 minutes. The site or its connection may be down, so members were not told.",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "00e3a6e0",
+  "en": "✅ Robots are syncing again.",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "323a5356",
+  "en": "the robot did not open the trade within 30 minutes",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "9bf68ed1",
+  "en": "The robot said",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
   "h": "03e78c5c",
   "en": "Enter the risk percent",
   "file": "src/lib/bot/live.ts"
@@ -7923,6 +8083,26 @@
   "h": "eb1eced9",
   "en": "The robot closed a trade",
   "file": "src/lib/bot/liveDb.ts"
+ },
+ {
+  "h": "df2d116b",
+  "en": "MT5 is off or its internet is down — turn MT5 back on",
+  "file": "src/lib/bot/problem.ts"
+ },
+ {
+  "h": "0ab42f83",
+  "en": "Algo Trading is off in MT5 or the broker has closed trading — switch on the Algo Trading button at the top of MT5",
+  "file": "src/lib/bot/problem.ts"
+ },
+ {
+  "h": "ad57127e",
+  "en": "a loss limit was reached and the robot opens no new trades — see the Robot page for details",
+  "file": "src/lib/bot/problem.ts"
+ },
+ {
+  "h": "402e9470",
+  "en": "the robot file is old — download the new XauBot.ex5 from the Robot page, replace it and press Start",
+  "file": "src/lib/bot/problem.ts"
  },
  {
   "h": "94aec663",
@@ -8690,43 +8870,68 @@
   "file": "src/lib/renewal.ts"
  },
  {
-  "h": "037f1e88",
-  "en": "⚠️ <b>Past 80% of today's loss limit</b>",
+  "h": "061300ec",
+  "en": "Today −{0} of {1} ({2}%).",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "a2d3a45f",
-  "en": "Today −{0} of {1}. At the limit the robot stops for the day.",
+  "h": "292f89c0",
+  "en": "Overall −{0} of {1} ({2}%).",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "4d73a433",
-  "en": "⚠️ <b>Past 80% of the overall loss limit</b>",
+  "h": "f6f5be5b",
+  "en": "At {0}% the robot opens no new trades.",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "84593b0a",
-  "en": "Overall −{0} of {1}.",
+  "h": "b0c56601",
+  "en": "⚠️ <b>{0}% of today's loss limit used</b>",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "f3d4df21",
-  "en": "⛔ <b>Today's loss limit reached</b>",
+  "h": "81a70e38",
+  "en": "⚠️ <b>{0}% of the overall loss limit used</b>",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "e74da0c8",
-  "en": "Today −{0}. The robot has stopped for the day{1}. It can run again tomorrow.",
+  "h": "01b2d6c6",
+  "en": "🟠 <b>{0}% of today's loss limit: no new trades</b>",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "3081ed9f",
-  "en": "⛔ <b>Overall loss limit reached</b>",
+  "h": "cc496a93",
+  "en": "Open trades are kept. New trades resume tomorrow.",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "c4535d53",
-  "en": "Overall −{0}. The robot has stopped{1}. It stays off until you update the rules.",
+  "h": "6555e307",
+  "en": "🟠 <b>{0}% of the overall loss limit: no new trades</b>",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "1544c3f8",
+  "en": "Open trades are kept.",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "87c8e220",
+  "en": "⛔ <b>Daily limit: the robot has stopped</b>",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "a233bfe4",
+  "en": "The robot has stopped for the day{0}. It can run again tomorrow.",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "f54c1168",
+  "en": "⛔ <b>Overall limit: the robot has stopped</b>",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "d23a767f",
+  "en": "The robot has stopped{0}. It stays off until you update the rules.",
   "file": "src/lib/risk.ts"
  },
  {

@@ -260,6 +260,13 @@
       "when": 1795944284621,
       "tag": "0036_lesson_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795956748638,
+      "tag": "0037_prop_firm_mode",
+      "breakpoints": true
     }
   ]
 }

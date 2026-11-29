@@ -318,7 +318,8 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   let { state, closeAll, stopReason } = live;
   let stoppedAt = live.stoppedAt;
   // The member's own loss limits (risk manager): past one the bot stops, and closes its trades if they asked.
-  const risk = await applyRisk(owner.id, live.login, { equity: r.account.equity }, now).catch((e) => { console.error("[risk] check failed", e); return { stop: false, closeAll: false } as RiskVerdict; });
+  const risk = await applyRisk(owner.id, live.login, { balance: r.account.balance, equity: r.account.equity, day: r.pDay, dayBalance: r.pDayBal, dayEquity: r.pDayEq, guard: r.guard }, now)
+    .catch((e) => { console.error("[risk] check failed", e); return { stop: false, closeAll: false } as RiskVerdict; });
   if (risk.stop && state === "RUNNING") { state = "STOPPED"; stopReason = risk.reason ?? "RISK"; stoppedAt = now; }
   if (risk.closeAll) closeAll = true;
   if (r.positions.length === 0) closeAll = false; // nothing left to close
@@ -352,7 +353,8 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
       eq(bl.userId, owner.id), eq(bl.login, live.login), eq(bl.state, live.state), eq(bl.closeAll, live.closeAll), sql`${bl.runId} IS NOT DISTINCT FROM ${live.runId}`,
     ));
   }
-  return jFrom ? { ...cmd, jFrom } : cmd;
+  const out = risk.fields ? { ...cmd, ...risk.fields } : cmd; // the robot enforces the same limits itself
+  return jFrom ? { ...out, jFrom } : out;
 }
 
 type Status = Omit<Report, "deals">;
