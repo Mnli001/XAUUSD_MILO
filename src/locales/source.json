@@ -3635,23 +3635,28 @@
   "file": "src/components/InstallBanner.tsx"
  },
  {
-  "h": "3bf0eb10",
-  "en": "Put XAU Analytics on your phone as an app",
-  "file": "src/components/InstallBanner.tsx"
- },
- {
-  "h": "df5d598c",
-  "en": "It opens from your home screen in one tap, and signals and alerts arrive as notifications.",
-  "file": "src/components/InstallBanner.tsx"
- },
- {
-  "h": "95a8afad",
-  "en": "Safari's Share button (the square with an arrow) → “Add to Home Screen”. On iPhone this is needed for notifications.",
-  "file": "src/components/InstallBanner.tsx"
- },
- {
   "h": "cd86acc3",
   "en": "Close",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "0d837542",
+  "en": "Tap",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "6190576e",
+  "en": "on the right of the address bar.",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "8ef53f59",
+  "en": "at the bottom of Safari.",
+  "file": "src/components/InstallBanner.tsx"
+ },
+ {
+  "h": "2ca03299",
+  "en": "“Add to Home Screen” → “Add”.",
   "file": "src/components/InstallBanner.tsx"
  },
  {

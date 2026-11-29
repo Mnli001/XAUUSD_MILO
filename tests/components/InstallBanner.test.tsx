@@ -24,11 +24,23 @@ test("on an Android phone that can install, it offers the app and asks the brows
   expect(prompt).toHaveBeenCalled();
 });
 
-test("on iPhone it explains the Share → Add to Home Screen steps", () => {
+test("on iPhone the same button opens two short steps for Safari", () => {
   media(true);
-  ua("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+  ua("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1");
   render(<InstallBanner />);
-  expect(screen.getByRole("region")).toHaveTextContent("Нүүр дэлгэцэнд нэмэх");
+  expect(screen.getByRole("region")).not.toHaveTextContent("Нүүр дэлгэцэнд нэмэх");
+  fireEvent.click(screen.getByRole("button", { name: "Апп болгон суулгах" }));
+  const steps = screen.getByRole("list");
+  expect(steps).toHaveTextContent("доод талын");
+  expect(steps).toHaveTextContent("Нүүр дэлгэцэнд нэмэх");
+});
+
+test("in Chrome on iPhone the steps point at the share button in the address bar", () => {
+  media(true);
+  ua("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/131.0 Mobile/15E148 Safari/604.1");
+  render(<InstallBanner />);
+  fireEvent.click(screen.getByRole("button", { name: "Апп болгон суулгах" }));
+  expect(screen.getByRole("list")).toHaveTextContent("Хаягийн мөрний");
 });
 
 test("closing it keeps it away, and it never shows on a computer or inside the installed app", () => {
