@@ -7,14 +7,14 @@ vi.mock("next/navigation", () => ({ usePathname: () => path }));
 vi.mock("@/lib/actions/session", () => ({ logoutAction: async () => {} }));
 import { AppNav, currentHref } from "@/components/AppNav";
 
-const ALL = ["Өнөөдөр", "Дохио", "Чарт", "Мэдээ", "Робот", "Дохионы түүх", "Макро", "Demo trade", "Журнал", "Гүйцэтгэл", "Багц", "Нэр томьёо", "Тохиргоо", "Profile"];
+const ALL = ["Өнөөдөр", "Дохио", "Чарт", "Demo trade", "Робот", "Дохионы түүх", "Мэдээ", "Макро", "Журнал", "Гүйцэтгэл", "Багц", "Нэр томьёо", "Тохиргоо", "Profile"];
 
 test("the section you are in is marked as current, in both the rail and the phone tab bar", () => {
-  path = "/news";
+  path = "/demo";
   render(<AppNav name="Ану" isAdmin={false} />);
   for (const label of ["Үндсэн цэс", "Доод цэс"]) {
     const nav = screen.getByRole("navigation", { name: label });
-    expect(within(nav).getByRole("link", { name: "Мэдээ" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Demo trade" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Өнөөдөр" })).not.toHaveAttribute("aria-current");
   }
 });
@@ -74,7 +74,7 @@ test("the phone tab bar holds five tabs; Performance lives in the menu", () => {
   path = "/today";
   render(<AppNav name="Ану" isAdmin={false} />);
   const bar = screen.getByRole("navigation", { name: "Доод цэс" });
-  expect(within(bar).getAllByRole("link").map((a) => a.textContent)).toEqual(["Өнөөдөр", "Дохио", "Чарт", "Мэдээ", "Робот"]);
+  expect(within(bar).getAllByRole("link").map((a) => a.textContent)).toEqual(["Өнөөдөр", "Дохио", "Чарт", "Demo trade", "Робот"]);
   fireEvent.click(screen.getByRole("button", { name: "Цэс" }));
   expect(within(screen.getByRole("navigation", { name: "Бүх хуудас" })).getByRole("link", { name: "Гүйцэтгэл" })).toHaveAttribute("href", "/performance");
 });
