@@ -5,7 +5,7 @@ import { CHART_TF_MS, bucketStart, type ChartTf } from "./chartTf";
 export const TF_MS: Record<Timeframe, number> = { "15min": 15 * 6e4, "1h": 36e5, "4h": 4 * 36e5, "1day": 864e5 };
 
 /** What every page is given: the newest price, where it came from, and whether it is moving right now. */
-export type Quote = { price: number; bid: number | null; ask: number | null; at: number; live: boolean; source: "mt5" | "candles" };
+export type Quote = { price: number; bid: number | null; ask: number | null; at: number; live: boolean; source: "mt5" | "backup" | "candles" };
 
 /**
  * Stored candles with a newer price folded in: the bar still forming is stretched to the price, or a

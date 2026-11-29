@@ -20,6 +20,9 @@ import { and, count, eq } from "drizzle-orm";
 import { pruneRateLimits } from "./rateLimit";
 import { runExclusive } from "./jobLock";
 import { sweepPayments } from "./payments";
+import { startBackupFeed } from "./backupFeed";
+import { beat, reportError, watchFeedMode } from "./monitor";
+import { sendDailyBackup } from "./backup";
 
 export type Job = "fast" | "hourly" | "calendar";
 /** When each job last ran: fast = the start of its quarter hour (epoch ms), hourly = "YYYY-MM-DDTHH", calendar = "YYYY-MM-DD" (UTC). */
@@ -63,6 +66,11 @@ export async function run(job: Job, now: Date): Promise<void> {
     if (fredKey) console.log("[scheduler] calendar", JSON.stringify(await ingestCalendar(new FredCalendar(fredKey), now)));
     // the dollar, real yields and gold futures positioning, for the drivers page (a short window once history is in)
     try { console.log("[scheduler] macro", JSON.stringify(await ingestMacro(fredKey, now, (await hasMacroData()) ? 30 : 400))); } catch (e) { console.error("[scheduler] macro failed", e); }
+    // the day's database backup, to the admins on Telegram (08:00 Ulaanbaatar); BACKUP=off turns it off
+    if (process.env.BACKUP !== "off") {
+      try { const n = await sendDailyBackup(now); console.log(`[scheduler] backup sent to ${n} admin(s)`); if (!n) void reportError(new Error("backup made but no admin with Telegram received it"), "daily backup"); }
+      catch (e) { console.error("[scheduler] backup failed", e); void reportError(e, "daily backup"); }
+    }
     return;
   }
   if (job === "hourly") {
@@ -142,13 +150,17 @@ export function startScheduler(): void {
         if (job === "fast") state.fast = quarterOf(now);
         else if (job === "hourly") state.hourly = now.toISOString().slice(0, 13);
         else state.calendar = now.toISOString().slice(0, 10);
-        try { await runJob(job, now); } catch (e) { console.error(`[scheduler] ${job} error`, e); }
+        try { await runJob(job, now); } catch (e) { console.error(`[scheduler] ${job} error`, e); void reportError(e, `scheduler ${job}`); }
       }
+      // proof of life for /api/health, and a note to the admins when the live price source changes
+      try { await beat(new Date()); } catch (e) { console.error("[scheduler] beat failed", e); }
+      try { const m = await watchFeedMode(new Date()); if (m) console.log(`[scheduler] live price now from ${m}`); } catch (e) { console.error("[scheduler] feed mode watch failed", e); }
     } finally {
       busy = false;
     }
   };
   console.log("[scheduler] started");
+  startBackupFeed(); // the live price from a second source while MT5 is offline
   // history first, so the regular jobs do not compete with it for the provider's rate limit
   // one instance loads the history; another one starting meanwhile goes straight to its ticks
   runExclusive("bootstrap", null, bootstrap)

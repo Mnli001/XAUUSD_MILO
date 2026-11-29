@@ -1,3 +1,10 @@
+/** Server errors (pages, API routes, actions) go to the admins on Telegram as well as the log; see lib/monitor.ts. */
+export async function onRequestError(err: unknown, request: { path: string; method: string }) {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { reportError } = await import("./lib/monitor");
+  await reportError(err, `${request.method} ${request.path.split("?")[0]}`);
+}
+
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   // People can now write to the bot before anyone has pressed a button on the site, so the bot must

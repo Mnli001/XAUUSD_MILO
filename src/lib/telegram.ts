@@ -122,6 +122,30 @@ export async function sendPhoto(chatId: string, png: Buffer, caption: string): P
   }
 }
 
+/** A file (a backup, say) with an HTML caption, uploaded as multipart like sendPhoto, with the same retries. */
+export async function sendDocument(chatId: string, data: Buffer, filename: string, caption: string): Promise<boolean> {
+  if (!telegramConfigured()) return false;
+  for (let attempt = 1; ; attempt++) {
+    let err: TelegramError;
+    try {
+      const form = new FormData();
+      form.append("chat_id", chatId);
+      form.append("caption", caption.slice(0, 1024));
+      form.append("parse_mode", "HTML");
+      form.append("document", new Blob([new Uint8Array(data)], { type: "application/octet-stream" }), filename);
+      const res = await fetch(`https://api.telegram.org/bot${token()}/sendDocument`, { method: "POST", body: form, signal: AbortSignal.timeout(120_000) });
+      const json = (await res.json().catch(() => null)) as ApiReply<unknown> | null;
+      if (res.ok && json?.ok) return true;
+      err = new TelegramError("sendDocument", json?.error_code ?? res.status, json?.description ?? res.statusText, json?.parameters?.retry_after);
+    } catch (e) {
+      err = new TelegramError("sendDocument", 0, e instanceof Error ? e.name : "network error");
+    }
+    const retryable = err.code === 0 || err.code === 429 || err.code >= 500;
+    if (!retryable || attempt >= telegramTiming.attempts) throw err;
+    await telegramTiming.sleep(err.code === 429 ? (err.retryAfter ?? 1) * 1000 : 1000 * attempt);
+  }
+}
+
 /** sendPhoto for broadcasts, falling back to the caption as text when the picture cannot go; a blocked chat is unlinked. */
 export async function deliverPhoto(chatId: string, png: Buffer | null, caption: string): Promise<boolean> {
   try {

@@ -3980,6 +3980,16 @@
   "file": "src/components/LegalDoc.tsx"
  },
  {
+  "h": "652b9c39",
+  "en": "MT5 is offline, so the price comes from a backup source every few seconds",
+  "file": "src/components/LiveQuote.tsx"
+ },
+ {
+  "h": "c0803ee1",
+  "en": "Live · backup source",
+  "file": "src/components/LiveQuote.tsx"
+ },
+ {
   "h": "284f33b7",
   "en": "The price is refreshed from MT5 every second or two",
   "file": "src/components/LiveQuote.tsx"
@@ -7560,6 +7570,11 @@
   "file": "src/lib/analysis/reasoning.ts"
  },
  {
+  "h": "4fb063ca",
+  "en": "💾 <b>Daily database backup</b> · {0}\n{1} tables · {2} rows · {3}{4}\nTo restore: <code>npx tsx scripts/restore.ts {5}</code>",
+  "file": "src/lib/backup.ts"
+ },
+ {
   "h": "03e78c5c",
   "en": "Enter the risk percent",
   "file": "src/lib/bot/live.ts"
@@ -8233,6 +8248,26 @@
   "h": "16042d4e",
   "en": "Your {0} trades lost {1} while the other side made money. Be pickier with {2}.",
   "file": "src/lib/journalStats.ts"
+ },
+ {
+  "h": "e54d95bf",
+  "en": "⚠️ <b>The MT5 live price stopped</b>\nPrices now come from the backup source. Demo trade, the web bot and price alerts carry on. MT5 takes over again as soon as it is back.",
+  "file": "src/lib/monitor.ts"
+ },
+ {
+  "h": "589aeffb",
+  "en": "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade and the web bot are paused; the chart and signals carry on from candles.",
+  "file": "src/lib/monitor.ts"
+ },
+ {
+  "h": "203a1ca1",
+  "en": "✅ The MT5 live price is back.",
+  "file": "src/lib/monitor.ts"
+ },
+ {
+  "h": "ae21f976",
+  "en": "🛑 <b>Error on the site</b>\n<code>{0}</code>\n{1}\nSee the Railway logs for details.",
+  "file": "src/lib/monitor.ts"
  },
  {
   "h": "8cc88cb7",

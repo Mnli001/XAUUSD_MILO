@@ -1,5 +1,5 @@
 import { db, schema } from "@/lib/db";
-import { getQuote, getLiveTick, isGold, recordTick, withLive, FEED_FRESH_MS } from "@/lib/feed";
+import { getQuote, getLiveTick, isGold, recordTick, recordBackupTick, feedMode, withLive, FEED_FRESH_MS } from "@/lib/feed";
 import { upsertCandles, SYMBOL } from "@/lib/ingest/prices";
 import { handleSync, rotateToken } from "@/lib/bot/liveDb";
 import { resetDb } from "./helpers/db";
@@ -60,4 +60,35 @@ test("only the owner's robot feeds the site's price", async () => {
   const adminToken = await rotateToken(admin.id);
   expect(await handleSync(adminToken, report(4205.5), now)).not.toBeNull();
   expect(await getQuote(now)).toMatchObject({ price: 4205.5, live: true, source: "mt5" });
+});
+
+describe("the backup price, for when MT5 is offline", () => {
+  const backup = (bid: number, ask: number, source = "backup:swissquote") => ({ bid, ask, source });
+  test("is kept when there is no live MT5 price, and the quote says it came from the backup", async () => {
+    expect(await recordBackupTick(backup(4200.2, 4200.5), now)).toBe(true);
+    expect(await getLiveTick(now)).toMatchObject({ bid: 4200.2, ask: 4200.5, source: "backup:swissquote" });
+    expect(await getQuote(now)).toMatchObject({ price: 4200.2, live: true, source: "backup" });
+  });
+  test("never replaces a fresh MT5 price, and MT5 takes over again the moment it is back", async () => {
+    await recordTick({ symbol: "XAUUSD", bid: 4201, ask: 4201.3 }, now);
+    expect(await recordBackupTick(backup(4199, 4199.3), new Date(now.getTime() + 2000))).toBe(false);
+    expect(await getLiveTick(new Date(now.getTime() + 2000))).toMatchObject({ bid: 4201, source: "MT5" });
+    const later = new Date(now.getTime() + FEED_FRESH_MS + 1000);
+    expect(await recordBackupTick(backup(4205, 4205.3), later)).toBe(true); // MT5 went quiet
+    expect(await getQuote(later)).toMatchObject({ price: 4205, source: "backup" });
+    await recordTick({ symbol: "XAUUSD", bid: 4206, ask: 4206.2 }, new Date(later.getTime() + 1000));
+    expect(await getQuote(new Date(later.getTime() + 1000))).toMatchObject({ price: 4206, source: "mt5" });
+  });
+  test("refuses a price that cannot be real", async () => {
+    expect(await recordBackupTick(backup(4200, 4199), now)).toBe(false);
+    expect(await recordBackupTick(backup(0, 0), now)).toBe(false);
+    expect(await db.select().from(schema.liveTicks)).toHaveLength(0);
+  });
+  test("the feed mode: MT5, the backup, or nothing", async () => {
+    expect(await feedMode(now)).toBe("down");
+    await recordBackupTick(backup(4200, 4200.3), now);
+    expect(await feedMode(now)).toBe("backup");
+    await recordTick({ symbol: "XAUUSD", bid: 4201, ask: 4201.3 }, now);
+    expect(await feedMode(now)).toBe("mt5");
+  });
 });

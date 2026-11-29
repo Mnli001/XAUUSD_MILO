@@ -25,6 +25,11 @@ export function LiveBadge({ className = "" }: { className?: string }) {
   const { t } = useViewer();
   const q = useQuote();
   if (!q) return null;
+  if (q.live && q.source === "backup") return (
+    <span className={`glass-pill text-amber-300 ${className}`} title={t("MT5 одоо холбогдоогүй тул үнэ нөөц эх үүсвэрээс хэдэн секунд тутам ирж байна", "MT5 is offline, so the price comes from a backup source every few seconds")}>
+      <span aria-hidden className="live-dot" />{t("Шууд · нөөц эх үүсвэр", "Live · backup source")}
+    </span>
+  );
   return q.live ? (
     <span className={`glass-pill text-emerald-400 ${className}`} title={t("Үнэ MT5-аас 1–2 секунд тутам шинэчлэгдэж байна", "The price is refreshed from MT5 every second or two")}>
       <span aria-hidden className="live-dot" />{t("Шууд · MT5", "Live · MT5")}
