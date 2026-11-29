@@ -8560,13 +8560,13 @@
   "file": "src/lib/journalStats.ts"
  },
  {
-  "h": "e54d95bf",
-  "en": "⚠️ <b>The MT5 live price stopped</b>\nPrices now come from the backup source. Demo trade, the web bot and price alerts carry on. MT5 takes over again as soon as it is back.",
+  "h": "cd73e98c",
+  "en": "⚠️ <b>The MT5 feed stopped</b>\nThe live price now comes from the backup source, so Demo trade, the web bot and price alerts carry on. New candles come only from the MT5 feed robot, so new chart candles and setup signals pause until it is back. Check MT5 and XauFeed on the VPS.",
   "file": "src/lib/monitor.ts"
  },
  {
-  "h": "589aeffb",
-  "en": "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade and the web bot are paused; the chart and signals carry on from candles.",
+  "h": "7d4cf6f0",
+  "en": "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade, the web bot, new candles and setup signals are all paused. Check MT5 and XauFeed on the VPS.",
   "file": "src/lib/monitor.ts"
  },
  {

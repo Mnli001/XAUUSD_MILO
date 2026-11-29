@@ -33,8 +33,8 @@ export const FEED_SETTLE_MS = 2 * 60_000;
 type Mode = "mt5" | "backup" | "down" | "closed";
 
 const modeText: Record<Exclude<Mode, "closed">, (t: T) => string> = {
-  backup: (t) => t("⚠️ <b>MT5-ын live үнэ тасарлаа</b>\nОдоо нөөц эх үүсвэрээс үнэ авч байна. Demo trade, web bot, үнийн сэрэмжлүүлэг хэвийн үргэлжилж байна. MT5 эргээд холбогдмогц автоматаар буцна.", "⚠️ <b>The MT5 live price stopped</b>\nPrices now come from the backup source. Demo trade, the web bot and price alerts carry on. MT5 takes over again as soon as it is back."),
-  down: (t) => t("🛑 <b>Live үнэ бүрэн тасарлаа</b>\nMT5 ч, нөөц эх үүсвэр ч үнэ өгөхгүй байна. Demo trade, web bot зогссон. Chart, дохио лааны үнээр үргэлжилнэ.", "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade and the web bot are paused; the chart and signals carry on from candles."),
+  backup: (t) => t("⚠️ <b>MT5 feed тасарлаа</b>\nLive үнийг нөөц эх үүсвэрээс авч байгаа тул Demo trade, web bot, үнийн сэрэмжлүүлэг үргэлжилж байна. Харин шинэ лаа зөвхөн MT5 feed роботоос ирдэг тул chart-ын шинэ лаа, setup дохио MT5 эргэж ирэх хүртэл зогсоно. VPS дээрх MT5, XauFeed-ийг шалгана уу.", "⚠️ <b>The MT5 feed stopped</b>\nThe live price now comes from the backup source, so Demo trade, the web bot and price alerts carry on. New candles come only from the MT5 feed robot, so new chart candles and setup signals pause until it is back. Check MT5 and XauFeed on the VPS."),
+  down: (t) => t("🛑 <b>Live үнэ бүрэн тасарлаа</b>\nMT5 ч, нөөц эх үүсвэр ч үнэ өгөхгүй байна. Demo trade, web bot, шинэ лаа, setup дохио бүгд зогссон. VPS дээрх MT5, XauFeed-ийг шалгана уу.", "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade, the web bot, new candles and setup signals are all paused. Check MT5 and XauFeed on the VPS."),
   mt5: (t) => t("✅ MT5-ын live үнэ дахин ирж байна.", "✅ The MT5 live price is back."),
 };
 
