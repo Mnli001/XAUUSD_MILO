@@ -1455,13 +1455,8 @@
   "file": "src/app/admin/bot/backtest/page.tsx"
  },
  {
-  "h": "f65e5b70",
-  "en": "Not enough historical data to test. Run",
-  "file": "src/app/admin/bot/backtest/page.tsx"
- },
- {
-  "h": "9367b6bd",
-  "en": "first.",
+  "h": "2c261f92",
+  "en": "Not enough historical data to test. The MT5 feed robot (XauFeed) sends the candle history when it first starts.",
   "file": "src/app/admin/bot/backtest/page.tsx"
  },
  {
@@ -9390,8 +9385,8 @@
   "file": "src/lib/users.ts"
  },
  {
-  "h": "e4fa0814",
-  "en": "⚠️ <b>Prices are late</b>\nThe last 15-minute candle closed {0}. No signals can fire until prices return. Check the Twelve Data key and limits.",
+  "h": "fcf7cffe",
+  "en": "⚠️ <b>Prices are late</b>\nThe last 15-minute candle closed {0}. No signals can fire until prices return. The MT5 feed robot (XauFeed) is late: check that MT5 on the VPS is running and the robot is connected.",
   "file": "src/lib/watch.ts"
  },
  {

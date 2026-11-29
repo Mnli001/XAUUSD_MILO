@@ -1,7 +1,7 @@
 /**
  * Fills a LOCAL database with synthetic preview data so every page can be seen without API keys:
  * random-walk candles, a year of release dates, and sample trades for the admin. npm run demo
- * Refuses to run against anything but localhost. Real data replaces it on the next backfill.
+ * Refuses to run against anything but localhost. Real data replaces it when the MT5 feed robot sends candles.
  */
 import { eq } from "drizzle-orm";
 import { db, schema, closeDb } from "../src/lib/db";

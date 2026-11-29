@@ -58,7 +58,6 @@ describe("scheduler", () => {
   });
 
   it("the hourly job prunes old rate-limit counters", async () => {
-    vi.stubEnv("TWELVEDATA_API_KEY", "");
     vi.stubEnv("FRED_API_KEY", "");
     const now = new Date("2026-11-27T10:01:00Z");
     await db.execute(sql`DELETE FROM rate_limits WHERE key LIKE 'joblock-test:%'`);

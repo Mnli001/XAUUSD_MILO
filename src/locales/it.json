@@ -827,7 +827,6 @@
  "d35ec4c9": "aperto",
  "5ade6fc5": "Nessun dato importante nei prossimi 3 giorni.",
  "f2d1d8fd": "<b>Dati importanti · prossimi 3 giorni</b> ({0})",
- "e4fa0814": "⚠️ <b>Quotazioni in ritardo</b>\nL'ultima candela da 15 minuti ha chiuso {0}. Finché le quotazioni non tornano, nessun segnale può scattare. Controlla la chiave e i limiti di Twelve Data.",
  "0d9e71ae": "✅ Le quotazioni arrivano di nuovo.",
  "648e2a2f": "📊 <b>Report settimanale · XAUUSD</b>",
  "b7186ad1": "Nessun segnale la settimana scorsa (nei giorni in cui le condizioni non ci sono, il sistema resta fuori).",

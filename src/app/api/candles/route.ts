@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if (!isChartTf(tf)) return NextResponse.json({ error: "bad tf" }, { status: 400 });
   const limit = Math.min(Math.max(Number(q.get("limit")) || 500, 1), 1000);
   try {
-    const candles = await loadChartCandles(tf, limit, new Date());
+    const candles = await loadChartCandles(tf, limit);
     return NextResponse.json({ candles: candles.map((c) => ({ ...c, time: c.time.getTime() })) }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.warn(`[candles] ${tf} unavailable: ${(e as Error).message}`);

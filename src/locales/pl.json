@@ -827,7 +827,6 @@
  "d35ec4c9": "otwarta",
  "5ade6fc5": "Brak ważnych publikacji w najbliższych 3 dniach.",
  "f2d1d8fd": "<b>Ważne publikacje · najbliższe 3 dni</b> ({0})",
- "e4fa0814": "⚠️ <b>Notowania opóźnione</b>\nOstatnia 15-minutowa świeca zamknęła się {0}. Dopóki notowania nie wrócą, żaden sygnał nie może się uruchomić. Sprawdź klucz i limity Twelve Data.",
  "0d9e71ae": "✅ Notowania znów napływają.",
  "648e2a2f": "📊 <b>Raport tygodniowy · XAUUSD</b>",
  "b7186ad1": "W zeszłym tygodniu brak sygnałów (w dni, gdy warunki nie są spełnione, system pozostaje z boku).",

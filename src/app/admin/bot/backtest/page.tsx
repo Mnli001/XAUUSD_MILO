@@ -77,7 +77,7 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
           </section>
 
           {r.from === null ? (
-            <div className="card text-sm text-zinc-400">{t("Шалгах хангалттай түүхэн дата алга. Эхлээд", "Not enough historical data to test. Run")} <code>npm run backfill</code> {t("ажиллуулна уу.", "first.")}</div>
+            <div className="card text-sm text-zinc-400">{t("Шалгах хангалттай түүхэн дата алга. MT5 feed робот (XauFeed) анх асахдаа лааны түүхийг илгээнэ.", "Not enough historical data to test. The MT5 feed robot (XauFeed) sends the candle history when it first starts.")}</div>
           ) : (
             <>
               <Figures className="grid-cols-2 md:grid-cols-4" items={[

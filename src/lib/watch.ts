@@ -53,7 +53,7 @@ const drop = (key: string) => db.delete(schema.appState).where(eq(schema.appStat
 
 const admins = () => db.select().from(schema.users).where(and(eq(schema.users.role, "ADMIN"), isNotNull(schema.users.telegramChatId)));
 
-/** Tells the admins once when 15-minute candles stop arriving on a trading day, and once more when they are back. */
+/** Tells the admins once when 15-minute candles from the MT5 feed robot stop arriving on a trading day, and once more when they are back. */
 export async function watchFeed(now: Date, send: (chat: string, html: string) => Promise<boolean> = deliver): Promise<"late" | "back" | null> {
   const [last] = await loadCandles(SYMBOL, "15min", 1);
   const lateBy = last ? now.getTime() - (last.time.getTime() + M15) : Infinity;
@@ -63,7 +63,7 @@ export async function watchFeed(now: Date, send: (chat: string, html: string) =>
     if (!(await claim("feed_alert", now.toISOString(), now))) return null;
     for (const a of await admins()) {
       const { t } = viewer(prefsOf(a));
-      await send(a.telegramChatId!, t(`⚠️ <b>Үнийн дата хоцорч байна</b>\nСүүлийн 15 минутын лаа ${esc(relativeText(-lateBy, t))} хаагдсан. Энэ хооронд дохио гарахгүй. Twelve Data түлхүүр, лимитийг шалгана уу.`, `⚠️ <b>Prices are late</b>\nThe last 15-minute candle closed ${esc(relativeText(-lateBy, t))}. No signals can fire until prices return. Check the Twelve Data key and limits.`)).catch(() => false);
+      await send(a.telegramChatId!, t(`⚠️ <b>Үнийн дата хоцорч байна</b>\nСүүлийн 15 минутын лаа ${esc(relativeText(-lateBy, t))} хаагдсан. Энэ хооронд дохио гарахгүй. MT5 feed робот (XauFeed) хоцорч байна: VPS дээрх MT5 асаалттай, робот холбогдсон эсэхийг шалгана уу.`, `⚠️ <b>Prices are late</b>\nThe last 15-minute candle closed ${esc(relativeText(-lateBy, t))}. No signals can fire until prices return. The MT5 feed robot (XauFeed) is late: check that MT5 on the VPS is running and the robot is connected.`)).catch(() => false);
     }
     return "late";
   }

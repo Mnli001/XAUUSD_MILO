@@ -827,7 +827,6 @@
  "d35ec4c9": "ouvert",
  "5ade6fc5": "Aucune annonce importante dans les 3 prochains jours.",
  "f2d1d8fd": "<b>Annonces importantes · 3 prochains jours</b> ({0})",
- "e4fa0814": "⚠️ <b>Cours en retard</b>\nLa dernière bougie de 15 minutes a clôturé {0}. Tant que les cours ne reviennent pas, aucun signal ne peut se déclencher. Vérifiez la clé et les limites de Twelve Data.",
  "0d9e71ae": "✅ Les cours arrivent de nouveau.",
  "648e2a2f": "📊 <b>Rapport hebdomadaire · XAUUSD</b>",
  "b7186ad1": "Aucun signal la semaine dernière (les jours où les conditions ne sont pas réunies, le système reste à l'écart).",

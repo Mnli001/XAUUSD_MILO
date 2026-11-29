@@ -827,7 +827,6 @@
  "d35ec4c9": "terbuka",
  "5ade6fc5": "Tidak ada rilis penting dalam 3 hari ke depan.",
  "f2d1d8fd": "<b>Rilis penting · 3 hari ke depan</b> ({0})",
- "e4fa0814": "⚠️ <b>Harga tertunda</b>\nCandle 15 menit terakhir ditutup {0}. Sampai harga masuk lagi, sinyal tidak bisa terpicu. Periksa kunci dan batas Twelve Data.",
  "0d9e71ae": "✅ Harga sudah masuk lagi.",
  "648e2a2f": "📊 <b>Laporan mingguan · XAUUSD</b>",
  "b7186ad1": "Tidak ada sinyal minggu lalu (pada hari-hari ketika syarat tidak terpenuhi, sistem tidak masuk).",

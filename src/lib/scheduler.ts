@@ -1,10 +1,6 @@
-import { TwelveData } from "./data/twelveData";
 import { FredCalendar } from "./data/fredCalendar";
-import { ingestPrices } from "./ingest/prices";
-import type { Timeframe } from "./analysis/indicators";
 import { ingestCalendar } from "./ingest/calendar";
-import { runBackfill, needsBackfill } from "./ingest/backfill";
-import { recomputeSnapshot, SYMBOL } from "./ingest/prices";
+import { SYMBOL } from "./ingest/prices";
 import { ensureAdmin } from "./users";
 import { runTelegramJobs } from "./signals";
 import { sendWeeklyReport, watchFeed } from "./watch";
@@ -16,7 +12,7 @@ import { hasMacroData } from "./drivers";
 import { fillActuals, recordMoves } from "./ingest/actuals";
 import { loadCandles as loadStored } from "./ingest/prices";
 import { db, schema } from "./db";
-import { and, count, eq } from "drizzle-orm";
+import { count } from "drizzle-orm";
 import { pruneRateLimits } from "./rateLimit";
 import { runExclusive } from "./jobLock";
 import { sweepPayments } from "./payments";
@@ -30,7 +26,7 @@ export type Job = "fast" | "hourly" | "calendar";
 export type SchedulerState = { fast: number | null; hourly: string | null; calendar: string | null };
 
 const QUARTER_MS = 15 * 60 * 1000;
-/** Prices are read this long after each quarter hour, when the bar that just closed is final at the provider. */
+/** The 15-minute job runs this long after each quarter hour; the feed robot has sent the bar that just closed by then. */
 export const FAST_OFFSET_MS = 60 * 1000;
 
 /** The quarter hour whose closed bar a run at `now` reads (its start, epoch ms). */
@@ -38,8 +34,8 @@ export const quarterOf = (now: Date) => Math.floor((now.getTime() - FAST_OFFSET_
 
 /**
  * Which jobs should start now, in the order they must run. The 15-minute job runs once per quarter hour, from one
- * minute after it (:01, :16, :31, :46), so it reads bars that have closed instead of copies of bars still forming.
- * The hourly job (1h candles and housekeeping) runs from the same minute. Budget on the free price plan: 96 + 72 a day.
+ * minute after it (:01, :16, :31, :46), so the bar that just closed is in. The hourly job (housekeeping, release
+ * figures) runs from the same minute. Candles come from the MT5 feed robot (/api/feed/candles), not from these jobs.
  */
 export function dueJobs(now: Date, s: SchedulerState): Job[] {
   const iso = now.toISOString();
@@ -51,17 +47,8 @@ export function dueJobs(now: Date, s: SchedulerState): Job[] {
   return due;
 }
 
-/**
- * The candles a job fetches. The 4-hour and daily ones come with the first 15-minute run of each hour, in the same job
- * that reads the setups right after, so a 4-hour or daily bar that closed on the hour is stored before they are read
- * even when another instance runs the hourly job. The same requests as before: three an hour beyond the 15-minute ones.
- */
-export const pricesFor = (job: "fast" | "hourly", now: Date): Timeframe[] =>
-  job === "hourly" ? ["1h"] : new Date(quarterOf(now)).getUTCMinutes() === 0 ? ["15min", "4h", "1day"] : ["15min"];
-
 /** One job's work. Exported for tests; the scheduler calls it through runJob, under the job's lock. */
 export async function run(job: Job, now: Date): Promise<void> {
-  const priceKey = process.env.TWELVEDATA_API_KEY;
   const fredKey = process.env.FRED_API_KEY;
   if (job === "calendar") {
     if (fredKey) console.log("[scheduler] calendar", JSON.stringify(await ingestCalendar(new FredCalendar(fredKey), now)));
@@ -79,17 +66,15 @@ export async function run(job: Job, now: Date): Promise<void> {
     try { await pruneRateLimits(now); } catch (e) { console.error("[scheduler] rate limit prune failed", e); }
     try { const n = await sweepPayments(now); if (n) console.log(`[scheduler] ${n} late payment(s) activated`); } catch (e) { console.error("[scheduler] payment sweep failed", e); }
   }
-  if (!priceKey) return;
-  const result = await ingestPrices(new TwelveData(priceKey), { tfs: pricesFor(job, now), now });
-  if (!result.ok) console.warn(`[scheduler] ${job} failed: ${result.error}`);
   if (job === "hourly") {
     // release figures from FRED once they are out, and gold's move after each release
     try { const n = await fillActuals(fredKey, now); if (n) console.log(`[scheduler] ${n} release figure(s) filled`); } catch (e) { console.error("[scheduler] actuals failed", e); }
     try { await recordMoves(now); } catch (e) { console.error("[scheduler] release moves failed", e); }
   }
-  // fresh 15-minute candles may have completed a setup, and a release may be coming: tell the people who asked to be told
+  // the bar that just closed may have completed a setup (the feed endpoint already ran this; here as a backstop),
+  // and a release may be coming: tell the people who asked to be told
   if (job === "fast") {
-    const { signals, news } = await runTelegramJobs(now, result.ok);
+    const { signals, news } = await runTelegramJobs(now, true);
     if (signals || news) console.log(`[scheduler] signals: ${signals} new, news alerts: ${news}`);
     // price alerts on the bar that just closed, so they still fire when no robot is sending live prices
     try {
@@ -105,19 +90,14 @@ export async function run(job: Job, now: Date): Promise<void> {
   }
 }
 
-/** First start on an empty database: create the admin, load the price history and three years of release dates. */
+/** First start: create the admin, and on an empty calendar three years of release dates. Price history comes from the feed robot. */
 export async function bootstrap(): Promise<void> {
   const admin = await ensureAdmin(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
   console.log(`[bootstrap] admin: ${admin}`);
-  const priceKey = process.env.TWELVEDATA_API_KEY;
-  const [{ c }] = await db.select({ c: count() }).from(schema.candles).where(and(eq(schema.candles.symbol, SYMBOL), eq(schema.candles.timeframe, "15min")));
-  if (!priceKey || !needsBackfill(c)) return;
-  console.log("[bootstrap] loading price history, this takes about five minutes");
-  const { failed } = await runBackfill(new TwelveData(priceKey), { log: (l) => console.log(`[bootstrap] ${l}`) });
-  await recomputeSnapshot(SYMBOL, new Date());
   const fredKey = process.env.FRED_API_KEY;
-  if (fredKey) console.log("[bootstrap] calendar", JSON.stringify(await ingestCalendar(new FredCalendar(fredKey), new Date(), 1100)));
-  console.log(failed.length ? `[bootstrap] finished, missing: ${failed.join(", ")}` : "[bootstrap] finished");
+  const [{ c }] = await db.select({ c: count() }).from(schema.economicEvents);
+  if (!fredKey || c > 0) return;
+  console.log("[bootstrap] calendar", JSON.stringify(await ingestCalendar(new FredCalendar(fredKey), new Date(), 1100)));
 }
 
 /** The slot a job runs for at `now`, as SchedulerState records it. */
@@ -163,8 +143,7 @@ export function startScheduler(): void {
   };
   console.log("[scheduler] started");
   startBackupFeed(); // the live price from a second source while MT5 is offline
-  // history first, so the regular jobs do not compete with it for the provider's rate limit
-  // one instance loads the history; another one starting meanwhile goes straight to its ticks
+  // one instance does the first-start work; another one starting meanwhile goes straight to its ticks
   runExclusive("bootstrap", null, bootstrap)
     .then((o) => { if (o === "busy") console.log("[bootstrap] running on another instance"); })
     .catch((e) => console.error("[bootstrap] error", e))

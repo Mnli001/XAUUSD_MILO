@@ -827,7 +827,6 @@
  "d35ec4c9": "offen",
  "5ade6fc5": "Keine wichtigen Veröffentlichungen in den nächsten 3 Tagen.",
  "f2d1d8fd": "<b>Wichtige Veröffentlichungen · nächste 3 Tage</b> ({0})",
- "e4fa0814": "⚠️ <b>Kurse verzögert</b>\nDie letzte 15-Minuten-Kerze schloss {0}. Bis die Kurse zurück sind, können keine Signale ausgelöst werden. Prüfe Schlüssel und Limits von Twelve Data.",
  "0d9e71ae": "✅ Die Kurse kommen wieder an.",
  "648e2a2f": "📊 <b>Wochenbericht · XAUUSD</b>",
  "b7186ad1": "Letzte Woche keine Signale (an Tagen, an denen die Bedingungen nicht erfüllt sind, bleibt das System draußen).",

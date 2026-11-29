@@ -68,7 +68,7 @@ describe("stored alerts", () => {
     await upsertCandles(SYMBOL, "1day", [{ time: new Date(start), open: 3590, high: 3610, low: 3580, close: 3600 }]);
     const m15 = [...bars([3600, 3605, 3608], start + 24 * H, M15), { time: new Date(start + 24 * H + 3 * M15), open: 3608, high: 3614, low: 3607, close: 3612 }, { time: new Date(start + 24 * H + 4 * M15), open: 3612, high: 3613, low: 3611, close: 3612 }];
     await upsertCandles(SYMBOL, "15min", m15);
-    const now = new Date(start + 24 * H + 5 * M15 + 60e3);
+    const now = new Date(start + 24 * H + 4 * M15 + 60e3); // the 4th bar closed, the 5th still forming
     expect(await checkConditionAlerts(now, deps)).toBe(1);
     expect(await checkConditionAlerts(new Date(now.getTime() + 60e3), deps)).toBe(0); // same bar
     expect(sent).toHaveLength(1);
@@ -84,7 +84,7 @@ describe("stored alerts", () => {
     await createConditionAlert(u.id, { kind: "prev_high_break", timeframe: "15min", value: null }, new Date(start + 24 * H));
     await upsertCandles(SYMBOL, "1day", [{ time: new Date(start), open: 3590, high: 3610, low: 3580, close: 3600 }]);
     await upsertCandles(SYMBOL, "15min", [...bars([3600, 3608], start + 24 * H, M15), { time: new Date(start + 24 * H + 2 * M15), open: 3608, high: 3614, low: 3607, close: 3612 }, { time: new Date(start + 24 * H + 3 * M15), open: 3612, high: 3613, low: 3611, close: 3612 }]);
-    expect(await checkConditionAlerts(new Date(start + 24 * H + 4 * M15 + 60e3), deps)).toBe(0);
+    expect(await checkConditionAlerts(new Date(start + 24 * H + 3 * M15 + 60e3), deps)).toBe(0);
     expect(sent).toHaveLength(0);
   });
 });

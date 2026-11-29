@@ -25,15 +25,14 @@ const bar = (t: number, o: number, h: number, l: number, c: number): Candle => (
 
 describe("closed bars", () => {
   const t0 = Date.UTC(2026, 10, 24, 9, 0);
-  it("the newest stored bar is never final, even once its close time has passed: it may be a copy fetched while it formed", () => {
+  it("a stored bar is final once its close time has passed (the feed robot stores closed bars only)", () => {
     const c = [bar(t0, 1, 2, 0, 1), bar(t0 + M15, 1, 2, 0, 1), bar(t0 + 2 * M15, 1, 2, 0, 1)];
-    // 09:46: the 09:30 bar's close time has passed, but no newer bar is stored, so it was fetched before it closed
-    expect(finalCandles(c, "15min", new Date(t0 + 3 * M15 + 6e4)).map((x) => x.time.getTime())).toEqual([t0, t0 + M15]);
-    // a bar still inside its own time is not final either, newer bar or not
+    // 09:46: the 09:30 bar closed at 09:45, so all three are final
+    expect(finalCandles(c, "15min", new Date(t0 + 3 * M15 + 6e4)).map((x) => x.time.getTime())).toEqual([t0, t0 + M15, t0 + 2 * M15]);
+    // a bar still inside its own time is not final
     expect(finalCandles(c, "15min", new Date(t0 + M15 + 6e4)).map((x) => x.time.getTime())).toEqual([t0]);
     const h4 = [bar(Date.UTC(2026, 10, 24, 0), 1, 2, 0, 1), bar(Date.UTC(2026, 10, 24, 4), 1, 2, 0, 1)];
-    // 08:00: the 04:00 bar's time is over, but the hourly job has not stored the 08:00 bar yet
-    expect(finalCandles(h4, "4h", new Date(Date.UTC(2026, 10, 24, 8, 1)))).toHaveLength(1);
+    expect(finalCandles(h4, "4h", new Date(Date.UTC(2026, 10, 24, 8, 1)))).toHaveLength(2);
   });
 });
 

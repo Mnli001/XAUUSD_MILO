@@ -16,7 +16,8 @@ describe("bucketStart", () => {
     expect(bucketStart(Date.parse("2026-11-26T10:45:00Z"), "30min")).toBe(Date.parse("2026-11-26T10:30:00Z"));
     expect(bucketStart(Date.parse("2026-11-26T10:00:00Z"), "30min")).toBe(Date.parse("2026-11-26T10:00:00Z"));
     expect(bucketStart(Date.parse("2026-11-26T00:00:00Z"), "1week")).toBe(Date.parse("2026-11-23T00:00:00Z")); // Thursday -> Monday
-    expect(bucketStart(Date.parse("2026-11-29T23:00:00Z"), "1week")).toBe(Date.parse("2026-11-23T00:00:00Z")); // Sunday -> the Monday before
+    expect(bucketStart(Date.parse("2026-11-29T20:00:00Z"), "1week")).toBe(Date.parse("2026-11-23T00:00:00Z")); // Sunday -> the Monday before
+    expect(bucketStart(Date.parse("2026-11-29T22:00:00Z"), "1week")).toBe(Date.parse("2026-11-30T00:00:00Z")); // a broker Monday bar opening Sunday 22:00 UTC -> its own week
     expect(bucketStart(Date.parse("2026-11-30T00:00:00Z"), "1week")).toBe(Date.parse("2026-11-30T00:00:00Z"));
   });
 });

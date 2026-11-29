@@ -827,7 +827,6 @@
  "d35ec4c9": "abierta",
  "5ade6fc5": "No hay publicaciones importantes en los próximos 3 días.",
  "f2d1d8fd": "<b>Publicaciones importantes · próximos 3 días</b> ({0})",
- "e4fa0814": "⚠️ <b>Los precios van con retraso</b>\nLa última vela de 15 minutos cerró {0}. No se pueden lanzar señales hasta que vuelvan los precios. Revisa la clave y los límites de Twelve Data.",
  "0d9e71ae": "✅ Los precios vuelven a llegar.",
  "648e2a2f": "📊 <b>Informe semanal · XAUUSD</b>",
  "b7186ad1": "Sin señales la semana pasada (el sistema no entra los días en que no se cumplen sus condiciones).",

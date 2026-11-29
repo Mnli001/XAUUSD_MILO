@@ -9,17 +9,20 @@ export const CHART_TF_LABEL: Record<ChartTf, string> = { "1min": "M1", "5min": "
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 export const CHART_TF_MS: Record<ChartTf, number> = { "1min": MIN, "5min": 5 * MIN, "15min": 15 * MIN, "30min": 30 * MIN, "1h": HOUR, "4h": 4 * HOUR, "1day": DAY, "1week": 7 * DAY };
 
-/** Where each timeframe comes from: stored as is, built from a stored one, or asked from the provider. */
-export const SOURCE: Record<ChartTf, { stored: Timeframe } | { from: Timeframe } | { provider: true }> = {
-  "1min": { provider: true }, "5min": { provider: true },
+/** Where each timeframe comes from: stored as is (from the MT5 feed robot), or built from a stored one. */
+export const SOURCE: Record<ChartTf, { stored: Timeframe | "1min" | "5min" } | { from: Timeframe }> = {
+  "1min": { stored: "1min" }, "5min": { stored: "5min" },
   "15min": { stored: "15min" }, "30min": { from: "15min" }, "1h": { stored: "1h" }, "4h": { stored: "4h" },
   "1day": { stored: "1day" }, "1week": { from: "1day" },
 };
 
-/** The opening time (UTC ms) of the bar a moment belongs to. Weeks open on Monday 00:00 UTC, as in MT5. */
+/**
+ * The opening time (UTC ms) of the bar a moment belongs to. Weeks open on Monday 00:00 UTC, as in MT5; a broker's
+ * Monday bar opens Sunday 21:00–22:00 UTC, so the last three hours of Sunday count to the week ahead.
+ */
 export function bucketStart(ms: number, tf: ChartTf): number {
   if (tf === "1week") {
-    const day = Math.floor(ms / DAY) * DAY;
+    const day = Math.floor((ms + 3 * HOUR) / DAY) * DAY;
     const weekday = (new Date(day).getUTCDay() + 6) % 7; // Monday 0 … Sunday 6
     return day - weekday * DAY;
   }
