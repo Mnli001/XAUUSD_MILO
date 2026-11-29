@@ -65,7 +65,7 @@ describe("robot orders", () => {
   it("the robot file is the new version and knows the order list", () => {
     const src = readFileSync("mt5/XauBot.mq5", "utf8");
     expect(src).toContain(`#define ROBOT_VERSION ${ROBOT_FILE_VERSION}`);
-    expect(src).toContain('#property version   "3.95"');
+    expect(src).toContain('#property version   "3.96"');
     // v3.93: the file bridge. AUTO falls back to files on 4014 (and stays on them while a WebRequest retry fails) and
     // retries WebRequest every 10 minutes; the same report goes out and the answer is read by the same code; replies
     // older than the last request are not taken. v3.94: one folder per chart (login_magic_symbol).
@@ -89,7 +89,7 @@ describe("robot orders", () => {
       'GvSet("kd", (double)gKDay);', 'GvSet("kl", 1.0);', 'GvSet("kp", gKPeak);',
       "if(!dayLock && KillDailyLossPct > 0 && gKDayBal > 0 && dayLoss >= dayLimit)",
       "if(!ddLock && KillDrawdownPct > 0 && gKPeak > 0 && ddPct >= KillDrawdownPct)",
-      "if((ddLock || dayLock) && !gClosing && CountPositions() + CountOrders() > 0)",
+      "if((ddLock || dayLock || ((propDay || propMax) && gPCloseAll)) && !gClosing && CountPositions() + CountOrders() > 0)",
       'if(gGuard != "") return(GateBlock(gGuard, gGuardDetail));',
       "if(unit > 0 && open + add > MaxOpenRiskX * unit + 1e-6)",
       '",\\"guard\\":\\"" + gGuard + "\\",\\"guardDetail\\":\\""',
@@ -272,5 +272,20 @@ describe("replay and readings", () => {
   it("the broker record says plainly what it is", () => {
     expect(BROKER_RECORD).toMatchObject({ kind: "research", checkedOn: "2026-11-26", note: expect.stringContaining("without the news filter") });
     expect(BROKER_RECORD.noteText.en).toContain("not live trades");
+  });
+});
+
+describe("robot v3.96: prop firm limits", () => {
+  const src = readFileSync("mt5/XauBot.mq5", "utf8");
+  it("reads the limits only when the web sends them, and keeps its day on the firm's reset hour", () => {
+    expect(src).toContain('if(JRaw(body, "pOn") != "")');
+    expect(src).toContain("long zo = (gPOff == PROP_OFF_SERVER) ? so : (long)gPOff * 60;");
+    expect(src).toContain("#define PROP_OFF_SERVER 9999");
+  });
+  it("blocks entries at the buffer, closes at the close level, and reports its day start", () => {
+    expect(src).toContain('propBlock = (gPBlock > 0 && (gPDayUse >= gPBlock || gPMaxUse >= gPBlock));');
+    expect(src).toContain("if((ddLock || dayLock || ((propDay || propMax) && gPCloseAll)) && !gClosing");
+    expect(src).toContain('else if(propBlock) { gGuard = "PROP_BLOCK";');
+    expect(src).toContain('",\\"pDay\\":"');
   });
 });

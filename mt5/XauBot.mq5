@@ -5,7 +5,7 @@
 //| АНХААР: Scalper арга шалгагдаагүй. Ашиг баталгаагүй.             |
 //+------------------------------------------------------------------+
 #property copyright "XAU Analytics"
-#property version   "3.95"
+#property version   "3.96"
 #property description "Web-controlled robot: scalper, basket and Asian breakout, each behind an entry filter (trend, session, news, volatility, spread, daily limits). Unproven. Demo by default; real accounts need AllowRealAccount AND the switch on the web."
 
 #include <Trade\Trade.mqh>
@@ -113,7 +113,14 @@ string gMode = "SCALPER";          // SCALPER: нэг нэгээр орно · B
 
 #define MINLOT_MAX_RISK_PCT 5.0     // v3.95: доод лотын эрсдэл дансны энэ %-иас ихгүй бол сайтын дохиог заавал авна
 #define SMALL_ACCOUNT_X 1.2          // v3.94: илгээх лотын эрсдэл ≤ энэ × зорилтот эрсдэл (SizeTrade)
-#define ROBOT_VERSION 16             // вэб энэ дугаараар роботын файл шинэ эсэхийг мэднэ (6: орох шүүлтүүр, 14: сешн бүрийн захиалга, SL/TP үнээр, 15: trend-ийн хэмжээ, 16: журнал)
+#define ROBOT_VERSION 17             // вэб энэ дугаараар роботын файл шинэ эсэхийг мэднэ (6: орох шүүлтүүр, 14: сешн бүрийн захиалга, SL/TP үнээр, 15: trend-ийн хэмжээ, 16: журнал, 17: prop firm хязгаар)
+// v3.96: prop firm горим. Вэб тушаалдаа гишүүний challenge-ийн хязгаарыг илгээнэ (pOn, pDaily/pDailyPct, pBase, pSize, pMax,
+//        pOpen, pBlock, pClose, pHour, pOff, pCloseAll; ирээгүй бол сүүлийнхийг хэвээр). LossGuard-ийн өдөр тэр үед фирмийн
+//        шинэчлэгдэх цагаар (pHour, pOff = UTC-ээс түрүүлэх минут; 9999 = брокерын серверийн цаг) эхэлнэ; өдрийн эхний
+//        баланс, equity-г хадгална. Хязгаарын pBlock%-д шинээр орохгүй (PROP_BLOCK), pClose%-д роботын арилжааг хааж
+//        (pCloseAll бол) зогсоно (PROP_DAY: өдрийн, PROP_MAX: нийт). Тайлан: pDay (өдрийн эхлэл, UTC), pDayBal, pDayEq.
+//        Хуучин сервер эдгээрийг илгээхгүй: KillDailyLossPct / KillDrawdownPct хэвээр ажиллана.
+#define PROP_OFF_SERVER 9999
 // v3.94: вэбээс үл хамаарах хамгаалалт, бүх хэрэгсэлд (live):
 //        · өдрийн алдагдал (KillDailyLossPct, брокерын өдрийн эхний балансаас) ба оргилоос уналт (KillDrawdownPct) хүрвэл роботын
 //          арилжааг хааж, шинээр орохгүй; төлөв GlobalVariable-д (данс+magic+symbol) хадгалагдана, дахин ачаалсан ч хэвээр.
@@ -149,6 +156,12 @@ double   gKOps = 0.0;                // эхэлснээс хойших мөнг
 double   gKOpsTk = -1.0;             // ops-д тоолсон сүүлийн deal ticket
 datetime gKOpsAt = 0;                // ops-ийг сүүлд тоолсон цаг
 datetime gKSweepAt = 0;              // хаагдсан арилжааны GlobalVariable-ийг цэвэрлэсэн цаг
+// v3.96: prop firm хязгаар (вэбээс)
+bool     gPOn = false, gPOpen = true, gPCloseAll = false;
+double   gPDaily = 0.0, gPDailyPct = 0.0, gPSize = 0.0, gPMax = 0.0, gPBlock = 0.0, gPClose = 0.0;
+int      gPBase = 0, gPHour = 0, gPOff = PROP_OFF_SERVER;
+double   gKDayEq = -1.0;             // өдрийн эхний equity (шинэчлэгдэх мөчид харсан; өдрийн дунд эхэлсэн бол өдрийн эхний баланс)
+double   gPDayUse = 0.0, gPMaxUse = 0.0;   // хязгаар бүрийн ашигласан %
 // v3.92: жижиг данс: доод лотын эрсдэл зорилтоос 2.5 дахинаас их бол сешний захиалгаар орохгүй (SMALL_ACCOUNT). Протокол хэвээр.
 // v3.90: вэбийн журнал. Сервер jFrom (UTC unix секунд) илгээнэ: тэр цагаас хойш хаагдсан арилжааг 50-иар илгээнэ.
 long     gJFrom = 0;               // 0 = сервер журнал асуугаагүй (хуучин сервер)
@@ -857,6 +870,20 @@ void GuardLoad(const double eq, const datetime now)
    if(gKPeak <= 0) { gKPeak = eq - gKOps; GvSet("kp", gKPeak); }
   }
 
+// Брокерын серверийн цаг UTC-ээс хэдэн секунд түрүүлэх (15 минутаар бөөрөнхийлсөн)
+long ServerOffsetSec() { return((long)MathRound((double)(TimeTradeServer() - TimeGMT()) / 900.0) * 900); }
+
+// Өдрийн эхлэл (серверийн цагаар). v3.96: prop горимд фирмийн шинэчлэгдэх цаг (pHour) сонгосон цагийн бүсээр (pOff).
+datetime KDayStart(const datetime now)
+  {
+   if(!gPOn) return(now - (datetime)((long)now % 86400));        // брокерын өдөр (серверийн 00:00)
+   long so = ServerOffsetSec();
+   long zo = (gPOff == PROP_OFF_SERVER) ? so : (long)gPOff * 60;
+   long z  = (long)now - so + zo - (long)gPHour * 3600;            // тэр бүсийн цаг, шинэчлэгдэх цагаар шилжүүлсэн
+   long d  = z - (z % 86400);
+   return((datetime)(d + (long)gPHour * 3600 - zo + so));
+  }
+
 void LossGuard()
   {
    if(gTester || AccountInfoInteger(ACCOUNT_LOGIN) == 0) return;
@@ -864,9 +891,15 @@ void LossGuard()
    if(eq <= 0) return;                                             // данс холбогдоогүй байна
    datetime now = TimeTradeServer();
    if(!gKLoaded) GuardLoad(eq, now);
-   datetime day = now - (datetime)((long)now % 86400);             // брокерын өдөр (серверийн 00:00)
+   datetime day = KDayStart(now);
    bool newDay = (day != gKDay);
-   if(newDay) gKDay = day;
+   if(newDay)
+     {
+      bool live = (gKDay != 0);                                    // ажиллаж байхад өдөр солигдлоо: одоогийн equity бол өдрийн эхнийх
+      gKDay = day;
+      if((long)GvGet("pd", 0.0) == (long)day) gKDayEq = GvGet("pe", -1.0);
+      else { gKDayEq = live ? eq : -1.0; GvSet("pd", (double)day); GvSet("pe", gKDayEq); }
+     }
    if(newDay || now - gKScanAt >= 10 || MathAbs(bal - gKLastBal) > 1e-6)
      {
       gKScanAt = now;
@@ -896,12 +929,37 @@ void LossGuard()
       Print(L("XauBot: оргилоос уналтын хязгаар (", "XauBot: drawdown limit ("), Num(KillDrawdownPct, 1), L("%) хүрлээ: -", "%) reached: -"), Num(ddPct, 1),
             L("%. Роботын арилжааг хааж, шинээр орохгүй. Дахин эхлүүлэх бол ResetLossLock = true.", "%. Closing the robot's trades; no new entries. To start again set ResetLossLock = true."));
      }
+   // v3.96: prop firm хязгаар (вэбээс): өдрийн эхлэлээс ба эхний балансаас, equity эсвэл балансаар
+   if(gKDayEq < 0 && gKDayBal > 0) { gKDayEq = gKDayBal; GvSet("pe", gKDayEq); }   // өдрийн дунд эхэлсэн: тэр өдрийн эхний equity-г мэдэхгүй
+   bool propDay = false, propMax = false, propBlock = false;
+   if(gPOn && gKDayBal > 0)
+     {
+      double cur  = gPOpen ? eq : bal;
+      double base = (gPBase == 0) ? gKDayBal : ((gPBase == 1) ? gKDayEq : MathMax(gKDayBal, gKDayEq));
+      double dLim = (gPDaily > 0) ? gPDaily : gPDailyPct / 100.0 * base;
+      gPDayUse = (dLim > 0) ? MathMax(0.0, base - cur) / dLim * 100.0 : 0.0;
+      gPMaxUse = (gPMax > 0) ? MathMax(0.0, gPSize - cur) / gPMax * 100.0 : 0.0;
+      propDay  = ((long)GvGet("pk", 0.0) == (long)gKDay);
+      if(!propDay && gPClose > 0 && gPDayUse >= gPClose)
+        {
+         propDay = true;
+         GvSet("pk", (double)gKDay);
+         Print(L("XauBot: prop өдрийн хязгаарын ", "XauBot: prop daily limit at "), Num(gPDayUse, 0), L("% хүрлээ. Шинээр орохгүй, дараагийн өдөр хүртэл зогсоно.", "%. No new entries until the next day."));
+        }
+      propMax   = (gPClose > 0 && gPMaxUse >= gPClose);
+      propBlock = (gPBlock > 0 && (gPDayUse >= gPBlock || gPMaxUse >= gPBlock));
+     }
+   else { gPDayUse = 0.0; gPMaxUse = 0.0; }
+   string propDetail = Num(gPDayUse, 0) + "% / " + Num(gPMaxUse, 0) + "%";
    bool netting = (AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING);
-   if(ddLock)        { gGuard = "LOSS_DD";  gGuardDetail = "-" + Num(ddPct, 1) + "% / " + Num(KillDrawdownPct, 1) + "%"; }
-   else if(dayLock)  { gGuard = "LOSS_DAY"; gGuardDetail = "-" + Num(MathMax(0.0, dayLoss), 2) + " / " + Num(dayLimit, 2); }
-   else if(netting)  { gGuard = "NETTING";  gGuardDetail = ""; }
-   else              { gGuard = "";         gGuardDetail = ""; }
-   if((ddLock || dayLock) && !gClosing && CountPositions() + CountOrders() > 0)
+   if(ddLock)         { gGuard = "LOSS_DD";    gGuardDetail = "-" + Num(ddPct, 1) + "% / " + Num(KillDrawdownPct, 1) + "%"; }
+   else if(propMax)   { gGuard = "PROP_MAX";   gGuardDetail = propDetail; }
+   else if(propDay)   { gGuard = "PROP_DAY";   gGuardDetail = propDetail; }
+   else if(dayLock)   { gGuard = "LOSS_DAY";   gGuardDetail = "-" + Num(MathMax(0.0, dayLoss), 2) + " / " + Num(dayLimit, 2); }
+   else if(propBlock) { gGuard = "PROP_BLOCK"; gGuardDetail = propDetail; }
+   else if(netting)   { gGuard = "NETTING";    gGuardDetail = ""; }
+   else               { gGuard = "";           gGuardDetail = ""; }
+   if((ddLock || dayLock || ((propDay || propMax) && gPCloseAll)) && !gClosing && CountPositions() + CountOrders() > 0)
      {
       gClosing = true;                                             // RetryClose дуустал нь дахин оролдоно
       CloseAllMine();
@@ -912,6 +970,9 @@ string GuardText()
   {
    if(gGuard == "LOSS_DAY") return(L("Өдрийн алдагдлын хязгаар хүрсэн: роботын арилжааг хаасан, дараагийн брокерын өдөр хүртэл шинээр орохгүй", "Daily loss limit reached: the robot's trades were closed, no new entries until the next broker day"));
    if(gGuard == "LOSS_DD")  return(L("Оргилоос уналтын хязгаар хүрсэн: роботын арилжааг хаасан, шинээр орохгүй (ResetLossLock = true-ээр дахин эхэлнэ)", "Drawdown limit reached: the robot's trades were closed, no new entries (ResetLossLock = true starts again)"));
+   if(gGuard == "PROP_MAX")   return(L("Prop нийт хязгаарын хаах түвшин хүрсэн: шинээр орохгүй", "Prop overall limit at its close level: no new entries"));
+   if(gGuard == "PROP_DAY")   return(L("Prop өдрийн хязгаарын хаах түвшин хүрсэн: дараагийн өдөр хүртэл шинээр орохгүй", "Prop daily limit at its close level: no new entries until the next day"));
+   if(gGuard == "PROP_BLOCK") return(L("Prop хязгаарын аюулгүйн түвшин хүрсэн: шинэ арилжаа нээхгүй, нээлттэйг нь хэвээр үлдээнэ", "Prop limit at its safety level: no new trades, open ones are kept"));
    if(gGuard == "NETTING")  return(L("Netting данс: робот арилжаа бүрийг тусад нь удирддаг тул hedging данс шаардлагатай, арилжаа хийхгүй", "Netting account: the robot manages each trade on its own, so it needs a hedging account and places no trades"));
    return("");
   }
@@ -3150,6 +3211,8 @@ void Sync()
                  ",\"gateOn\":" + (gGateOn ? "true" : "false") + ",\"block\":\"" + gBlock + "\",\"blockDetail\":\"" + JsonText(gBlockDetail, 100) + "\",\"tradesToday\":" + (string)gTradesToday +
                  ",\"dayPnl\":" + Num(gDayPnl, 2) + ",\"dailyLossHit\":" + (gDailyLossHit ? "true" : "false") +
                  ",\"guard\":\"" + gGuard + "\",\"guardDetail\":\"" + JsonText(gGuardDetail, 100) + "\"";   // v3.94: вэбээс үл хамаарах хамгаалалт
+   if(gPOn && gKDay > 0)                                           // v3.96: prop горимын өдрийн эхлэл (UTC), эхний баланс, equity
+      json += ",\"pDay\":" + (string)((long)gKDay - ServerOffsetSec()) + ",\"pDayBal\":" + Num(gKDayBal, 2) + ",\"pDayEq\":" + Num(MathMax(0.0, gKDayEq), 2);
    string journal = JournalJson();
    if(journal != "") json += ",\"journal\":[" + journal + "]";
    json += "}";
@@ -3247,6 +3310,21 @@ void Sync()
       gSiteRR        = MathMax(0.2, MathMin(10.0, JNum(body, "sRR") > 0 ? JNum(body, "sRR") : 2.0));
       gStatsAt       = 0;
      }
+   if(JRaw(body, "pOn") != "")                                  // v3.96: prop firm хязгаар; ирээгүй бол сүүлийнхийг хэвээр
+     {
+      gPOn       = JBool(body, "pOn");
+      gPDaily    = MathMax(0.0, JNum(body, "pDaily"));
+      gPDailyPct = MathMax(0.0, JNum(body, "pDailyPct"));
+      gPBase     = (int)MathMax(0.0, MathMin(2.0, JNum(body, "pBase")));
+      gPSize     = MathMax(0.0, JNum(body, "pSize"));
+      gPMax      = MathMax(0.0, JNum(body, "pMax"));
+      gPOpen     = JBool(body, "pOpen");
+      gPBlock    = MathMax(0.0, MathMin(100.0, JNum(body, "pBlock")));
+      gPClose    = MathMax(0.0, MathMin(100.0, JNum(body, "pClose")));
+      gPHour     = (int)MathMax(0.0, MathMin(23.0, JNum(body, "pHour")));
+      gPOff      = (int)JNum(body, "pOff");
+      gPCloseAll = JBool(body, "pCloseAll");
+     }
    if(Language == LANG_WEB)
      {
       string lang = JStr(body, "lang");                        // вэбийн Тохиргоо дахь хэл
@@ -3292,6 +3370,7 @@ void ShowStatus()
    s += L("Хэрэгсэл: ", "Tool: ") + (gMode == "BASKET" ? L("Багц", "Basket") : (gMode == "ASIAN" ? L("Азийн breakout", "Asian breakout") : (gMode == "READING" ? L("Дүгнэлт", "Reading") : (gMode == "DAY" ? "Day trader" : "Scalper")))) + "\n";
    s += L("Дохио: ", "Signal: ") + gSignal + " — " + gReason + "\n";
    s += GateLine() + "\n";
+   if(gPOn) s += L("Prop: өдрийн хязгаар ", "Prop: daily limit ") + Num(gPDayUse, 0) + L("% ашиглагдсан · нийт ", "% used · overall ") + Num(gPMaxUse, 0) + "% (" + Num(gPBlock, 0) + "% / " + Num(gPClose, 0) + "%)\n";
    if(gGuard != "") s += "!!! " + GuardText() + (gGuardDetail != "" ? " (" + gGuardDetail + ")" : "") + "\n";   // v3.94
    if(gGateOn) s += L("Өнөөдөр: ", "Today: ") + (string)gTradesToday + (gGMaxTrades > 0 ? " / " + (string)gGMaxTrades : "") + L(" оролт · ", " entries · ") + Num(gDayPnl, 2) + (gDailyLossHit ? L(" · АЛДАГДЛЫН ХЯЗГААР", " · LOSS STOP") : "") + "\n";
    s += L("Нээлттэй: ", "Open: ") + (string)CountPositions() + " / " + (string)gMaxPos + L(" · лот ", " · lots ") + Num(gLots, 2);
