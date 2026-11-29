@@ -6,7 +6,7 @@ import { getT, getViewer } from "@/lib/prefs.server";
 import { paywallFor } from "@/lib/paywall.server";
 import { PlansCard } from "@/components/Paywall";
 import { choosePlanAction } from "@/lib/actions/payments";
-import { minRobotVersion } from "@/lib/bot/live";
+import { minRobotVersion, ROBOT_FILE_LABEL } from "@/lib/bot/live";
 import { BROKER_RECORD, describe } from "@/lib/setup/build";
 import { SESSION_RULES } from "@/lib/setup/sessionRules";
 import { ruleLine, type BrokerRecord } from "@/lib/siteCopy";
@@ -60,7 +60,7 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
       {paid && view ? (
         <>
           {/* One flow: connect (until the robot has reported), status and Start/Stop, risk, trades, then what the system does. */}
-          <BotPanel key={view.account} initial={JSON.parse(JSON.stringify(view))} origin={origin} syncUrl={site ? `${site}/api/bot/sync` : ""} robot={{ need: minRobotVersion("ASIAN") }} setup={setupText(v)} installer={!!siteUrl()} />
+          <BotPanel key={view.account} initial={JSON.parse(JSON.stringify(view))} origin={origin} syncUrl={site ? `${site}/api/bot/sync` : ""} robot={{ need: minRobotVersion("ASIAN"), file: ROBOT_FILE_LABEL }} setup={setupText(v)} installer={!!siteUrl()} />
           {risk && <RiskCard view={risk} presets={PRESETS} />}
         </>
       ) : (

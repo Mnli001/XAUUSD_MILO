@@ -12,7 +12,7 @@ import { ConnectSteps, CopyField, EX5_HREF, INSTALLER_HREF } from "./BotConnect"
 import { MINLOT_MAX_RISK_PCT, SETUP_STOP, smallAccount } from "@/lib/lot";
 
 /** The robot file the Setup signals need (minRobotVersion("ASIAN") on the server, which the browser cannot load). */
-export type RobotNeeds = { need: number };
+export type RobotNeeds = { need: number; file?: string }; // file: the label of the robot file the site serves now
 /** The Setup signals' text, built on the server from SESSION_RULES and the Setup page's describe(). */
 export type SetupToolText = { lines: string[]; record: BrokerRecord | null };
 
@@ -171,7 +171,7 @@ export const POLL_SLOW_MS = 30_000;
 export function BotPanel({ initial, origin, syncUrl, robot, setup, installer = true }: { initial: View; origin: string; syncUrl: string; robot: RobotNeeds; setup: SetupToolText; installer?: boolean }) {
   const who = useViewer();
   const { t, zone } = who;
-  const needFile = robotFileLabel(robot.need);
+  const needFile = robot.file ? `v${robot.file}` : robotFileLabel(robot.need); // name the file people will download, not the oldest one that works
   const STOP_REASON = stopReasons(t, needFile), BLOCK = plainBlocks(t);
   const [v, setV] = useState<View>(initial);
   const [stale, setStale] = useState(false);
