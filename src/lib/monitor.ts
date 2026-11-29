@@ -15,7 +15,7 @@ import { marketOpen } from "./watch";
 type Send = (chat: string, html: string) => Promise<boolean>;
 type T = (mn: string, en: string) => string;
 
-async function toAdmins(text: (t: T) => string, send: Send): Promise<number> {
+export async function toAdmins(text: (t: T) => string, send: Send): Promise<number> {
   const admins = await db.select().from(schema.users).where(and(eq(schema.users.role, "ADMIN"), isNotNull(schema.users.telegramChatId)));
   let n = 0;
   for (const a of admins) if (await send(a.telegramChatId!, text(viewer(prefsOf(a)).t)).catch(() => false)) n++;
