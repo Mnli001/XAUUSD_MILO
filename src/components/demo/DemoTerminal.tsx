@@ -17,6 +17,9 @@ import { reasonText } from "./common";
 import { signedUsd, toneOf, usd } from "@/lib/format";
 import { DemoAccountTab } from "./DemoAccountTab";
 import { DemoGuide, DemoMissions } from "./DemoLearn";
+import { DemoBot } from "./DemoBot";
+import { YouVsBot } from "./YouVsBot";
+import { accountNo } from "@/lib/demo/view";
 import { DemoOpenForm } from "./DemoOpenForm";
 import { HistoryTable, PendingTable, PositionsTable } from "./DemoTables";
 import { OrderTicket } from "./OrderTicket";
@@ -25,13 +28,14 @@ type Tab = "positions" | "pending" | "history" | "stats" | "account";
 export type DemoContext = { bias: { label: string; buyerPct: number } | null; next: { title: string; at: number } | null };
 
 /** The demo trading terminal: account figures, the live chart, the order ticket, and the trades. */
-export function DemoTerminal({ accounts, initial, levels, context }: { accounts: { id: string; name: string }[]; initial: string; levels: Levels | null; context: DemoContext }) {
+export function DemoTerminal({ accounts, initial, levels, context, paid }: { accounts: { id: string; name: string; number: number }[]; initial: string; levels: Levels | null; context: DemoContext; paid: boolean }) {
   const v = useViewer();
   const { t } = v;
   const router = useRouter();
   const [accountId, setAccountId] = useState(initial);
   const [view, setView] = useState<DemoView | null>(null);
   const [tab, setTab] = useState<Tab>("positions");
+  const [who, setWho] = useState<"ALL" | "MANUAL" | "BOT">("ALL"); // whose closed trades the history and stats show
   const [opening, setOpening] = useState(false);
   const [picked, setPicked] = useState<{ price: number; n: number } | null>(null);
   const [plan, setPlan] = useState<{ side: "BUY" | "SELL"; entry: number; sl: number; tp: number; n: number } | null>(null);
@@ -80,7 +84,9 @@ export function DemoTerminal({ accounts, initial, levels, context }: { accounts:
     ...(o.sl !== null ? [{ price: o.sl, title: "SL", tone: "muted" as const }] : []),
     ...(o.tp !== null ? [{ price: o.tp, title: "TP", tone: "muted" as const }] : []),
   ]), [view]);
-  const rows: JRow[] = useMemo(() => (view?.history ?? []).map((h) => ({ symbol: "XAUUSD", side: h.side, lots: h.lots, openPrice: h.openPrice!, closePrice: h.closePrice!, openTime: new Date(h.openedAt ?? h.closedAt!), closeTime: new Date(h.closedAt!), profit: h.profit ?? 0, magic: "0" })), [view]);
+  const shown = useMemo(() => (view?.history ?? []).filter((h) => who === "ALL" || h.source === who), [view, who]);
+  const hasBot = (view?.history ?? []).some((h) => h.source === "BOT") || (view?.positions ?? []).some((h) => h.source === "BOT");
+  const rows: JRow[] = useMemo(() => shown.map((h) => ({ symbol: "XAUUSD", side: h.side, lots: h.lots, openPrice: h.openPrice!, closePrice: h.closePrice!, openTime: new Date(h.openedAt ?? h.closedAt!), closeTime: new Date(h.closedAt!), profit: h.profit ?? 0, magic: h.source === "BOT" ? "bot" : "0" })), [shown]);
   const onPick = useCallback((p: number) => setPicked((x) => ({ price: p, n: (x?.n ?? 0) + 1 })), []);
   const onPlan = useCallback((p: Plan) => { setPlan((x) => ({ ...p, n: (x?.n ?? 0) + 1 })); toast(t("Төлөвлөгөө захиалгын хэсэгт орлоо. Lot-оо шалгаад илгээнэ үү.", "The plan is in the order ticket. Check the lots and send it.")); }, [t, toast]);
 
@@ -109,10 +115,11 @@ export function DemoTerminal({ accounts, initial, levels, context }: { accounts:
           <label className="sr-only" htmlFor="demo-acct">{t("Demo данс", "Demo account")}</label>
           <select id="demo-acct" className="input w-auto min-w-40 font-semibold" value={accountId}
             onChange={(e) => { if (e.target.value === "+") return setOpening(true); setAccountId(e.target.value); router.replace(`/demo?a=${e.target.value}`); }}>
-            {accounts.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            {accounts.map((x) => <option key={x.id} value={x.id}>{x.name} · {accountNo(x.number)}</option>)}
             {accounts.length < 3 && <option value="+">{t("+ Шинэ данс нээх", "+ Open a new account")}</option>}
           </select>
-          <span className="rounded-md bg-amber-400/15 px-2 py-1 text-xs font-bold text-amber-300">DEMO · 1:{a.leverage}</span>
+          <span className="rounded-md bg-amber-400/15 px-2 py-1 text-xs font-bold text-amber-300 tabular-nums">DEMO {accountNo(a.number)} · 1:{a.leverage}</span>
+          {a.bot.on && <span className="rounded-md bg-emerald-500/15 px-2 py-1 text-xs font-bold text-emerald-300">{t("Bot ажиллаж байна", "Bot running")}</span>}
           <LiveBadge />
           <span className={`ml-auto text-sm tabular-nums ${toneOf(gain)}`}>{t("Эхэлснээс хойш", "Since the start")} {signedUsd(gain)} ({((gain / a.startBalance) * 100).toFixed(2)}%)</span>
         </div>
@@ -140,6 +147,8 @@ export function DemoTerminal({ accounts, initial, levels, context }: { accounts:
         </div>
         <div className="space-y-4 sm:space-y-5">
           <OrderTicket view={{ ...view, state: st }} price={price} now={quote?.at ?? view.price?.at ?? 0} nextHigh={context.next?.at ?? null} picked={picked} plan={plan} onDone={onDone} />
+          <DemoBot view={view} price={price} paid={paid} canOpenAnother={accounts.length < 3} onDone={onDone}
+            onOpenedForBot={(id) => { router.push(`/demo?a=${id}`); router.refresh(); }} />
           {a.beginner && <DemoMissions missions={view.missions} />}
         </div>
       </div>
@@ -155,7 +164,13 @@ export function DemoTerminal({ accounts, initial, levels, context }: { accounts:
         <div role="tabpanel">
           {tab === "positions" && <PositionsTable view={view} price={price} onDone={onDone} />}
           {tab === "pending" && <PendingTable view={view} price={price} onDone={onDone} />}
-          {tab === "history" && <HistoryTable view={view} />}
+          {(tab === "history" || tab === "stats") && (hasBot ? <div role="group" aria-label={t("Хэний арилжаа", "Whose trades")} className="flex gap-2 px-4 pt-3">
+            {(["ALL", "MANUAL", "BOT"] as const).map((k) => <button key={k} type="button" aria-pressed={who === k} onClick={() => setWho(k)}
+              className={`min-h-9 rounded-full border px-3.5 text-sm font-semibold ${who === k ? "border-amber-400 bg-amber-400/10 text-amber-100" : "border-zinc-700 text-zinc-400 hover:text-zinc-200"}`}>
+              {k === "ALL" ? t("Бүгд", "All") : k === "MANUAL" ? t("Гараар", "By hand") : "Bot"}</button>)}
+          </div> : null)}
+          {tab === "history" && <HistoryTable view={{ ...view, history: shown }} />}
+          {tab === "stats" && hasBot && <YouVsBot history={view.history} />}
           {tab === "stats" && (rows.length >= 3
             ? <div className="space-y-4 p-4"><JournalSummary rows={rows} s={journalStats(rows, v)} v={v} /></div>
             : <p className="px-4 py-6 text-sm text-zinc-500">{t("Статистик 3 болон түүнээс дээш хаасан арилжаанаас эхэлж гарна. Хэдий чинээ олон арилжаа хийнэ, төдий чинээ бодит дүгнэлт гарна.", "Stats start from 3 closed trades. The more trades, the more the figures mean.")}</p>)}

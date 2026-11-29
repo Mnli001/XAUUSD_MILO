@@ -5,7 +5,7 @@ import { OrderTicket } from "@/components/demo/OrderTicket";
 import type { DemoView } from "@/lib/demo/view";
 
 const view = (beginner = true): DemoView => ({
-  account: { id: "acc", name: "Demo 1", leverage: 100, balance: 10_000, startBalance: 10_000, beginner, createdAt: 0 },
+  account: { id: "acc", number: 104527, name: "Demo 1", leverage: 100, balance: 10_000, startBalance: 10_000, beginner, createdAt: 0, bot: { on: false, riskPct: 1, startedAt: null, guard: null, status: null, statusAt: null } },
   state: { balance: 10_000, floating: 0, equity: 10_000, margin: 0, free: 10_000, level: null },
   positions: [], pending: [], history: [], cash: [], missions: [], price: { bid: 4000, ask: 4000.3, at: 0 },
 });

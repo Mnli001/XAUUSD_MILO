@@ -3,7 +3,7 @@ import { useState } from "react";
 import { closePriceFor, pnl, roundLots } from "@/lib/demo/engine";
 import type { DemoOrderView, DemoView } from "@/lib/demo/view";
 import { useViewer } from "../PrefsProvider";
-import { demoAction, errorText, num, px, reasonText } from "./common";
+import { demoAction, errorText, num, px, reasonText, ruleName } from "./common";
 import { signedUsd, toneOf } from "@/lib/format";
 
 type Price = { bid: number; ask: number } | null;
@@ -36,7 +36,8 @@ function Exits({ o, accountId, onDone, onCancel }: { o: DemoOrderView; accountId
 }
 
 export function PositionsTable({ view, price, onDone }: { view: DemoView; price: Price; onDone: Done }) {
-  const { t } = useViewer();
+  const v = useViewer();
+  const { t } = v;
   const [edit, setEdit] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +67,7 @@ export function PositionsTable({ view, price, onDone }: { view: DemoView; price:
             const half = roundLots(o.lots / 2);
             return [
               <tr key={o.id} className="border-t border-zinc-800/70">
-                <td className={`${td} font-semibold ${o.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}>{o.side}</td>
+                <td className={`${td} font-semibold ${o.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}>{o.side}{o.source === "BOT" && <span className="ml-1.5 rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-bold text-sky-300">Bot</span>}</td>
                 <td className={td}>{o.lots.toFixed(2)}</td>
                 <td className={td}>{px(o.openPrice!)}</td>
                 <td className={td}>{now !== null ? px(now) : "—"}</td>
@@ -82,7 +83,7 @@ export function PositionsTable({ view, price, onDone }: { view: DemoView; price:
                 </td>
               </tr>,
               edit === o.id && <tr key={`${o.id}-e`}><td colSpan={8} className="px-3"><Exits o={o} accountId={id} onDone={(v, m) => { setEdit(null); onDone(v, m); }} onCancel={() => setEdit(null)} /></td></tr>,
-              o.note && <tr key={`${o.id}-n`}><td colSpan={8} className="px-3 pb-2 text-xs text-zinc-500">“{o.note}”</td></tr>,
+              (o.note || o.source === "BOT") && <tr key={`${o.id}-n`}><td colSpan={8} className="px-3 pb-2 text-xs text-zinc-500">{o.source === "BOT" ? `${ruleName(o.rule, t)}${o.exitAt ? t(` · SL, TP-ийн аль нь ч хүрэхгүй бол ${v.dateTime(new Date(o.exitAt))}-д хаагдана`, ` · closes at ${v.dateTime(new Date(o.exitAt))} if neither stop nor target is hit`) : ""}` : `“${o.note}”`}</td></tr>,
             ];
           })}
         </tbody>
@@ -145,14 +146,14 @@ export function HistoryTable({ view }: { view: DemoView }) {
           {view.history.slice(0, 100).map((o) => [
             <tr key={o.id} className="border-t border-zinc-800/70">
               <td className={`${td} text-zinc-400`}>{v.dateTime(new Date(o.closedAt!))}</td>
-              <td className={`${td} font-semibold ${o.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}>{o.side}</td>
+              <td className={`${td} font-semibold ${o.side === "BUY" ? "text-emerald-400" : "text-red-400"}`}>{o.side}{o.source === "BOT" && <span className="ml-1.5 rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-bold text-sky-300">Bot</span>}</td>
               <td className={td}>{o.lots.toFixed(2)}</td>
               <td className={td}>{px(o.openPrice!)} → {px(o.closePrice!)}</td>
               <td className={td}><span className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${o.closeReason === "TP" ? "bg-emerald-500/15 text-emerald-300" : o.closeReason === "SL" || o.closeReason === "STOPOUT" ? "bg-red-500/15 text-red-300" : "bg-zinc-700/60 text-zinc-300"}`}>{reasonText(o.closeReason, t)}</span></td>
               <td className={`${td} text-zinc-400`}>{o.openedAt ? held(o.closedAt! - o.openedAt, t) : "—"}</td>
               <td className={`${td} text-right font-semibold ${toneOf(o.profit ?? 0)}`}>{signedUsd(o.profit ?? 0)}</td>
             </tr>,
-            o.note && <tr key={`${o.id}-n`}><td colSpan={7} className="px-3 pb-2 text-xs text-zinc-500">“{o.note}”</td></tr>,
+            (o.note || o.source === "BOT") && <tr key={`${o.id}-n`}><td colSpan={7} className="px-3 pb-2 text-xs text-zinc-500">{o.source === "BOT" ? ruleName(o.rule, t) : `“${o.note}”`}</td></tr>,
           ])}
         </tbody>
       </table>

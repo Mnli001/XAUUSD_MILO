@@ -54,7 +54,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   return (
     <div className="reveal space-y-4 sm:space-y-5">
       {head}
-      <DemoTerminal key={current.id} accounts={accounts.map((x) => ({ id: x.id, name: x.name }))} initial={current.id} levels={paid ? snap.levels : null}
+      <DemoTerminal key={current.id} accounts={accounts.map((x) => ({ id: x.id, name: x.name, number: x.number }))} paid={paid} initial={current.id} levels={paid ? snap.levels : null}
         context={{ bias: paid && snap.bias ? { label: biasLabelText(snap.bias.label, t), buyerPct: snap.bias.buyerPct } : null, next: next ? { title: eventTitle(next, t), at: next.time.getTime() } : null }} />
     </div>
   );

@@ -6,6 +6,7 @@ import {
 } from "@/lib/demo/demo";
 import { demoView, livePrice } from "@/lib/demo/server";
 import { accountView } from "@/lib/demo/view";
+import { startDemoBot, stopDemoBot } from "@/lib/demo/botDb";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,8 @@ const body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("cash"), account: z.string(), kind: z.enum(["DEPOSIT", "WITHDRAW", "RESET"]), amount: z.number() }),
   z.object({ action: z.literal("settings"), account: z.string(), name: z.string().max(80), beginner: z.boolean() }),
   z.object({ action: z.literal("delete"), account: z.string() }),
+  z.object({ action: z.literal("botStart"), account: z.string(), riskPct: z.number() }),
+  z.object({ action: z.literal("botStop"), account: z.string() }),
 ]);
 
 /** Every change to a demo account. Answers with the error code, or with the account as it is now. */
@@ -47,6 +50,8 @@ export async function POST(req: Request) {
     case "cash": error = (await adjustDemoBalance(user.id, b.account, b.kind, b.amount, p, now)).error; break;
     case "settings": if (!(await renameDemoAccount(user.id, b.account, b.name, b.beginner))) error = "name"; break;
     case "delete": return NextResponse.json({ deleted: await deleteDemoAccount(user.id, b.account) });
+    case "botStart": error = (await startDemoBot(user.id, b.account, b.riskPct, p, now)).error; break;
+    case "botStop": if (!(await stopDemoBot(user.id, b.account))) error = "account"; break;
   }
   if (error) return NextResponse.json({ error }, { status: 422 });
   return NextResponse.json({ ...info, view: await demoView(user.id, b.account, now) });

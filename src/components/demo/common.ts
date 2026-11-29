@@ -31,10 +31,19 @@ export function errorText(code: string | undefined, t: T): string {
     case "balance": return t("Эхлэх мөнгө $10-аас $10,000,000 хооронд байна.", "The starting balance goes from $10 to $10,000,000.");
     case "leverage": return t("Leverage-ээ сонгоно уу.", "Choose a leverage.");
     case "max": return t("Дээд тал нь 3 demo данс нээж болно.", "You can have up to 3 demo accounts.");
+    case "paid": return t("Demo дээрх bot зөвхөн багцтай гишүүнд нээлттэй.", "The demo bot is for members with a plan.");
+    case "risk": return t("Bot-ын эрсдэл балансын 0.1–5% байна.", "The bot's risk is 0.1–5% of the balance.");
     case "network": return t("Холболт тасарлаа. Дахин оролдоно уу.", "The connection dropped. Try again.");
     default: return t("Олдсонгүй. Хуудсаа дахин ачаална уу.", "Not found. Reload the page.");
   }
 }
 
 export const reasonText = (r: string | null, t: T) =>
-  r === "SL" ? "SL" : r === "TP" ? "TP" : r === "STOPOUT" ? "Stop-out" : r === "MARGIN" ? t("Margin хүрэлцээгүй", "No margin") : t("Гараар", "By hand");
+  r === "SL" ? "SL" : r === "TP" ? "TP" : r === "STOPOUT" ? "Stop-out" : r === "MARGIN" ? t("Margin хүрэлцээгүй", "No margin")
+    : r === "TIME" ? t("Дүрмийн хаах цаг", "Rule's closing time") : r === "BOT_LIMIT" ? t("Bot-ын алдагдлын хязгаар", "Bot's loss limit") : t("Гараар", "By hand");
+
+/** The Setup rule a bot trade came from, by name (lib/setup/sessionRules). */
+export const ruleName = (rule: string | null, t: T) =>
+  rule === "asian-breakout" ? t("Азийн хүрээний breakout", "Asian range breakout")
+    : rule === "ny-open-breakout" ? t("Нью-Йоркийн нээлтийн breakout", "New York opening breakout")
+    : rule === "ny-late-breakout" ? t("Нью-Йоркийн хоёр дахь цагийн breakout", "New York second-hour breakout") : "Setup";

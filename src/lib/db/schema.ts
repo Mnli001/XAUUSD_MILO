@@ -1,4 +1,5 @@
-import { pgTable, pgEnum, boolean, text, timestamp, doublePrecision, integer, jsonb, primaryKey, index, uniqueIndex, customType } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, pgEnum, boolean, text, timestamp, doublePrecision, integer, bigint, jsonb, primaryKey, index, uniqueIndex, customType } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
@@ -351,13 +352,23 @@ export type JournalTrade = typeof journalTrades.$inferSelect;
 export const demoAccounts = pgTable("demo_accounts", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  number: integer("number").notNull().unique().default(sql`nextval('demo_account_number_seq')`), // shown as D-104527, like a broker's demo login
   name: text("name").notNull(),
   leverage: integer("leverage").notNull(),
   balance: doublePrecision("balance").notNull(),
   startBalance: doublePrecision("start_balance").notNull(),
   beginner: boolean("beginner").notNull().default(true), // shows the guide and the warnings
+  // The web bot (lib/demo/bot.ts): the site's Setup signals traded on this account the way the MT5 robot trades them.
+  botOn: boolean("bot_on").notNull().default(false),
+  botRiskPct: doublePrecision("bot_risk_pct").notNull().default(1),
+  botStartedAt: ts("bot_started_at"),
+  botPeak: doublePrecision("bot_peak"), // the highest equity since the bot started: its drawdown stop reads from here
+  botGuard: text("bot_guard"), // why it is not entering: LOSS_DAY (until the next UTC day) | LOSS_DD | NO_ACCESS
+  botGuardAt: ts("bot_guard_at"),
+  botStatus: text("bot_status"), // what it did or why it held back on the last signal, as a code (see lib/demo/bot.ts)
+  botStatusAt: ts("bot_status_at"),
   createdAt: ts("created_at").notNull().defaultNow(),
-}, (t) => [index("demo_accounts_user").on(t.userId)]);
+}, (t) => [index("demo_accounts_user").on(t.userId), index("demo_accounts_bot").on(t.botOn)]);
 export type DemoAccount = typeof demoAccounts.$inferSelect;
 
 /**
@@ -382,8 +393,12 @@ export const demoOrders = pgTable("demo_orders", {
   closeReason: text("close_reason"), // MANUAL | SL | TP | STOPOUT | MARGIN (a pending order that could not be paid for)
   profit: doublePrecision("profit"),
   note: text("note"), // why the member took it
+  source: text("source").notNull().default("MANUAL"), // MANUAL | BOT
+  botOrderId: bigint("bot_order_id", { mode: "number" }), // the Setup signal's order id (lib/setup/build AsianOrder.id): taken once per account
+  rule: text("rule"), // the Setup rule the bot traded (lib/setup/sessionRules SessionId)
+  exitAt: ts("exit_at"), // the rule's own closing time
   createdAt: ts("created_at").notNull().defaultNow(),
-}, (t) => [index("demo_orders_account").on(t.accountId, t.status), index("demo_orders_status").on(t.status)]);
+}, (t) => [index("demo_orders_account").on(t.accountId, t.status), index("demo_orders_status").on(t.status), uniqueIndex("demo_orders_bot_once").on(t.accountId, t.botOrderId)]);
 export type DemoOrder = typeof demoOrders.$inferSelect;
 
 /** Money put in or taken out of a demo account, and restarts. */

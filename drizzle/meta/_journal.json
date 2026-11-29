@@ -239,6 +239,13 @@
       "when": 1795888847467,
       "tag": "0033_drop_weekend_candles",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795925410883,
+      "tag": "0034_demo_bot",
+      "breakpoints": true
     }
   ]
 }

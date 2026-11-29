@@ -53,7 +53,7 @@ const held = (rows: DemoOrder[]) => rows.map((r) => ({ id: r.id, side: side(r.si
  * Closes an open position (or `lots` of it) at `price`, once: a position someone else closed a moment earlier is
  * left alone. The result goes to the balance in the same transaction.
  */
-async function closeAt(id: string, p: Price, reason: string, now: Date, lots?: number): Promise<DemoOrder | null> {
+export async function closeOpenPosition(id: string, p: Price, reason: string, now: Date, lots?: number): Promise<DemoOrder | null> {
   return db.transaction(async (tx) => {
     const [pos] = await tx.select().from(o).where(and(eq(o.id, id), eq(o.status, "OPEN"))).for("update");
     if (!pos) return null;
@@ -106,8 +106,11 @@ async function runChecks(p: Price, now: Date, accountId?: string): Promise<{ fil
   for (const h of hits) {
     const c = closePriceFor(side(h.side), p);
     const reason = h.sl !== null && (h.side === "BUY" ? c <= h.sl : c >= h.sl) ? "SL" : "TP";
-    if (await closeAt(h.id, p, reason, now)) closed++;
+    if (await closeOpenPosition(h.id, p, reason, now)) closed++;
   }
+  // A Setup trade the bot took closes at its rule's own time if neither stop nor target came first (as the robot does).
+  const due = await db.select({ id: o.id }).from(o).where(and(eq(o.status, "OPEN"), ...scope, sql`${o.exitAt} IS NOT NULL AND ${o.exitAt} <= ${now}`));
+  for (const d of due) if (await closeOpenPosition(d.id, p, "TIME", now)) closed++;
   // Stop-out: accounts holding positions whose margin level is under 50%.
   const open = await db.select().from(o).where(and(eq(o.status, "OPEN"), ...scope));
   const byAccount = new Map<string, DemoOrder[]>();
@@ -116,23 +119,36 @@ async function runChecks(p: Price, now: Date, accountId?: string): Promise<{ fil
     const accts = await db.select().from(a).where(inArray(a.id, [...byAccount.keys()]));
     for (const acct of accts) {
       for (const id of stopOutVictims(acct.balance, acct.leverage, held(byAccount.get(acct.id)!), p)) {
-        if (await closeAt(id, p, "STOPOUT", now)) closed++;
+        if (await closeOpenPosition(id, p, "STOPOUT", now)) closed++;
       }
     }
   }
   return { filled, closed };
 }
 
-let lastRun = 0;
+let lastRun = 0, lastBots = 0;
 let running = false;
-/** The live price's work on every demo account; called with each tick, at most once every two seconds. */
+/** How often the web bot looks at the Setup signals (they change once per 15-minute candle; a signal lives 30 minutes). */
+export const BOT_EVERY_MS = 5000;
+/**
+ * The live price's work on every demo account; called with each tick, at most once every two seconds: pending orders,
+ * stops, targets, closing times, stop-outs, then (every five seconds) the web bot.
+ */
 export async function processDemoTick(p: Price, now: Date, opts: { throttle?: boolean } = {}) {
   if (opts.throttle) {
     if (running || now.getTime() - lastRun < 2000) return null;
     lastRun = now.getTime();
   }
   running = true;
-  try { return await runChecks(p, now); } finally { running = false; }
+  try {
+    const r = await runChecks(p, now);
+    if (opts.throttle && now.getTime() - lastBots >= BOT_EVERY_MS) {
+      lastBots = now.getTime();
+      const { runDemoBots } = await import("./botDb");
+      await runDemoBots(p, now).catch((e) => console.error("[demo-bot] run failed", e));
+    }
+    return r;
+  } finally { running = false; }
 }
 
 export type PlaceInput = OrderInput & { note?: string | null };
@@ -180,7 +196,7 @@ export async function closeDemoPosition(userId: string, orderId: string, p: Pric
   if (!pos) return { error: "order" };
   if (!p) return { error: "closed" };
   if (lots !== undefined && (!validLots(lots) || lots > pos.lots + 1e-9)) return { error: "lots" };
-  const closed = await closeAt(orderId, p, "MANUAL", now, lots);
+  const closed = await closeOpenPosition(orderId, p, "MANUAL", now, lots);
   return closed ? { closed } : { error: "order" };
 }
 
@@ -192,7 +208,7 @@ export async function cancelDemoOrder(userId: string, orderId: string): Promise<
 export async function closeAllDemo(userId: string, accountId: string, p: Price | null, now: Date): Promise<number> {
   if (!p || !(await ownAccount(userId, accountId))) return 0;
   let n = 0;
-  for (const pos of await openOf(accountId)) if (await closeAt(pos.id, p, "MANUAL", now)) n++;
+  for (const pos of await openOf(accountId)) if (await closeOpenPosition(pos.id, p, "MANUAL", now)) n++;
   return n;
 }
 

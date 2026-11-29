@@ -250,11 +250,6 @@
   "file": "src/app/(app)/performance/page.tsx"
  },
  {
-  "h": "e1e7b894",
-  "en": "Count",
-  "file": "src/app/(app)/performance/page.tsx"
- },
- {
   "h": "f2bf7d3b",
   "en": "Statistics worked out automatically from the trades your MT5 robot closed. Nothing to type in. They do not promise future profit.",
   "file": "src/app/(app)/performance/page.tsx"
@@ -360,21 +355,6 @@
   "file": "src/app/(app)/performance/page.tsx"
  },
  {
-  "h": "c8ae37b8",
-  "en": "By session",
-  "file": "src/app/(app)/performance/page.tsx"
- },
- {
-  "h": "5895017a",
-  "en": "By weekday",
-  "file": "src/app/(app)/performance/page.tsx"
- },
- {
-  "h": "879d9c8a",
-  "en": "By opening hour",
-  "file": "src/app/(app)/performance/page.tsx"
- },
- {
   "h": "9e8593c7",
   "en": "Only closed trades are counted, at the profit or loss the robot reported from MT5. The opening hour is the one the robot recorded, else the closing hour. Profit factor is not shown when there are no losing trades.",
   "file": "src/app/(app)/performance/page.tsx"
@@ -405,8 +385,8 @@
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
-  "h": "b29d3bcd",
-  "en": "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand stays open without a plan.",
+  "h": "1f64bece",
+  "en": "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand and Demo trade stay open without a plan.",
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
@@ -425,8 +405,8 @@
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
-  "h": "495c28b3",
-  "en": "Real trading results (live)",
+  "h": "915fc15c",
+  "en": "Live robot account",
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
@@ -900,226 +880,6 @@
   "file": "src/app/(app)/today/page.tsx"
  },
  {
-  "h": "7e88fbf4",
-  "en": "Run the robot 24/7 on a VPS",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "b05c41c4",
-  "en": "Plain steps to rent a cheap Windows VPS and keep MT5 and XauBot running day and night.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "68fdb4a3",
-  "en": "Rent a Windows VPS",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "643d8735",
-  "en": "A VPS is a rented computer that stays on in a data centre. The robot keeps working even when your own computer is off.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "430820e3",
-  "en": "System: Windows Server 2019 or 2022.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "7e61326c",
-  "en": "Size: 1–2 vCPU, 2 GB RAM, 30 GB+ disk. Enough for one MT5.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "46a342d4",
-  "en": "Price: about $5–10 a month. Search for \"Forex VPS\" or \"Windows VPS\".",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "e57c3cdc",
-  "en": "Location: close to your broker's server (often London or Europe). Some brokers give a free VPS above a certain deposit, so ask yours.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "1cbd626a",
-  "en": "Connect to the VPS",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "4ebaca9f",
-  "en": "After renting you get an IP address, a user name (often Administrator) and a password.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "70f66b8e",
-  "en": "From a Windows PC: open ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "e3da518b",
-  "en": " (mstsc) from the Start menu and enter the IP.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "fc21eaa3",
-  "en": "From a phone: install Microsoft's ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "b80ef1cd",
-  "en": " app (formerly Remote Desktop) and add the IP.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "fecd3d87",
-  "en": "From a Mac: the same Windows App from the App Store.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "5bb72ef2",
-  "en": "Install MT5 and sign in to your account",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "4290bbbb",
-  "en": "In the VPS's browser, download MetaTrader 5 from your broker's site and install it. In MT5 open ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "2071ffdb",
-  "en": " and sign in to your trading account (tick the option to save the password). With a small balance, use a cent account.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "c9815b92",
-  "en": "Copy XauBot in and connect it",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "0415998a",
-  "en": "In the VPS's browser, sign in to this site and open the ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "4d77fe3e",
-  "en": "Robot page",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "93ab4a78",
-  "en": ". Follow its 3 steps: put XauBot.ex5 into ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "f18acc6c",
-  "en": ", allow the site's address under ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "25ce6421",
-  "en": ", then enter your token and start it on an XAUUSD chart. The ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "c27ce5eb",
-  "en": " button in the toolbar must be green.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "2b9ecb0e",
-  "en": "Keep it running",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "7d831f6e",
-  "en": "When you leave Remote Desktop, close the window with X. ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "91f2636a",
-  "en": "Do not sign out",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "15e528a7",
-  "en": ": that closes MT5.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "188506ae",
-  "en": "Add MT5 to Windows Startup so it opens by itself after a restart: press ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "e96ae395",
-  "en": " → ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "bd9c2efd",
-  "en": " and copy the MT5 shortcut into that folder.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "e2d68974",
-  "en": "Windows Update can restart the VPS. Connect once a week and check that MT5 is open and Algo Trading is green.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "1b278a24",
-  "en": "Close the charts you do not need in MT5 to save memory.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "b36a5f7a",
-  "en": "Watch it from your phone",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "42c1a2d4",
-  "en": "Signals and results arrive on Telegram. Whether the robot is online, its risk, and start or stop are on the ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "1bb09815",
-  "en": ", from your phone too. Sign in to the same account in the MT5 phone app to see the trades the robot opened (the phone app cannot run the robot itself).",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "478503eb",
-  "en": "Guide",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "c8762e6e",
-  "en": "The robot runs inside your MT5, so MT5 must always be on. The easiest way is a ~$5–10 a month Windows VPS. It takes 20–30 minutes to set up.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "0963155d",
-  "en": "Only a phone?",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "03b9d679",
-  "en": "You can trade the Telegram signals by hand: the entry, stop and target are all in the message. Only the robot needs a Windows PC or VPS.",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "0efc6573",
-  "en": "Step {0}: ",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "eec9c34e",
-  "en": "Register free",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
-  "h": "ca897d29",
-  "en": "Common questions",
-  "file": "src/app/(public)/guide/vps/page.tsx"
- },
- {
   "h": "744be623",
   "en": "Sign in",
   "file": "src/app/(public)/login/page.tsx"
@@ -1155,8 +915,8 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "5abe39ee",
-  "en": "XauBot sizes the lot from the risk you chose and opens and closes the trade with its stop and target. MT5 must be running on your computer or a VPS for that; a signal that comes while it is off is skipped.",
+  "h": "588be25c",
+  "en": "XauBot sizes the lot from the risk you chose (scaled 0.75–1.25× by trend strength, halved when a trade the same way is already open) and opens and closes the trade with its stop and target. MT5 must be running on your computer for that; a signal that comes while it is off is skipped.",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1175,13 +935,8 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "cead0be6",
-  "en": "Signals arrive on Telegram on your phone, which is enough to trade them by hand. For the robot, MT5 must stay running on a Windows PC or a Windows VPS (the MT5 phone app cannot run robots). A ~$5–10 a month VPS is enough: ",
-  "file": "src/app/(public)/page.tsx"
- },
- {
-  "h": "74726720",
-  "en": "VPS guide",
+  "h": "0f7fea28",
+  "en": "Signals arrive on Telegram on your phone, which is enough to trade them by hand. For the robot, MT5 must stay running on your Windows computer (the MT5 phone app cannot run robots). No extra fees or services are needed.",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1210,8 +965,8 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "f38a742f",
-  "en": "Yes. About half the trades hit their stop, and there are losing months and years ({0}: {1}). Every trade has a stop and risks a fixed share of the account, so no single trade costs much. You choose the risk: lower risk means smaller profit and smaller falls.",
+  "h": "c136e88a",
+  "en": "Yes. About half the trades hit their stop, and there are losing months and years ({0}: {1}). Every trade has a stop and risks about the share of the account you chose (scaled 0.75–1.25× by trend strength, halved when a trade the same way is already open), so no single trade costs much. You choose the risk: lower risk means smaller profit and smaller falls.",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1280,6 +1035,11 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
+  "h": "eec9c34e",
+  "en": "Register free",
+  "file": "src/app/(public)/page.tsx"
+ },
+ {
   "h": "41660392",
   "en": "The market right now",
   "file": "src/app/(public)/page.tsx"
@@ -1295,8 +1055,8 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "88ab6574",
-  "en": "Live · real trading record",
+  "h": "670c0014",
+  "en": "Live · XauBot's own account",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1462,6 +1222,11 @@
  {
   "h": "1ce522a2",
   "en": "Questions",
+  "file": "src/app/(public)/page.tsx"
+ },
+ {
+  "h": "ca897d29",
+  "en": "Common questions",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -2655,13 +2420,18 @@
   "file": "src/components/BacktestFacts.tsx"
  },
  {
-  "h": "42454824",
-  "en": "to",
+  "h": "2361a2f5",
+  "en": "a year on average",
   "file": "src/components/BacktestFacts.tsx"
  },
  {
-  "h": "a9b18073",
-  "en": "{0} · {1}% risk per trade · {2} · largest fall −{3}%",
+  "h": "6a1f0fa3",
+  "en": "Largest fall −{0}%",
+  "file": "src/components/BacktestFacts.tsx"
+ },
+ {
+  "h": "a045443b",
+  "en": "{0} → {1} ({2}) · {3} · {4}% risk per trade",
   "file": "src/components/BacktestFacts.tsx"
  },
  {
@@ -3020,8 +2790,8 @@
   "file": "src/components/BotPanel.tsx"
  },
  {
-  "h": "dbce338d",
-  "en": "the account is too small: even the smallest lot risks over {0}× your choice, so the robot skipped the trade (it never rounds a lot up). Use a cent account",
+  "h": "fdd9d150",
+  "en": "the account is too small: even the smallest lot risks over {0}% of the account, so the robot skipped the trade. Use a cent account",
   "file": "src/components/BotPanel.tsx"
  },
  {
@@ -3045,8 +2815,8 @@
   "file": "src/components/BotPanel.tsx"
  },
  {
-  "h": "bde6b84e",
-  "en": "The robot never rounds a lot up: when even the smallest lot would risk over {0}× your choice, it skips that trade.",
+  "h": "7384bbd1",
+  "en": "The robot takes every site signal, at the smallest lot when needed. It skips only when even the smallest lot would risk over {0}% of the account.",
   "file": "src/components/BotPanel.tsx"
  },
  {
@@ -3150,8 +2920,8 @@
   "file": "src/components/BotPanel.tsx"
  },
  {
-  "h": "f73534cc",
-  "en": "Open MT5 on your Windows computer or VPS and sign in to your account. Then:",
+  "h": "77559204",
+  "en": "Open MT5 on your Windows computer and sign in to your account. Then:",
   "file": "src/components/BotPanel.tsx"
  },
  {
@@ -3222,6 +2992,11 @@
  {
   "h": "0ae8097f",
   "en": "Start",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
+  "h": "ef4895d1",
+  "en": "Close every open trade at the current price?",
   "file": "src/components/BotPanel.tsx"
  },
  {
@@ -3625,11 +3400,6 @@
   "file": "src/components/Disclaimer.tsx"
  },
  {
-  "h": "44ee752d",
-  "en": "Run the robot 24/7 (VPS)",
-  "file": "src/components/Disclaimer.tsx"
- },
- {
   "h": "0d7fcdc9",
   "en": "Not enough data to measure its link with gold.",
   "file": "src/components/DriversView.tsx"
@@ -3985,6 +3755,21 @@
   "file": "src/components/JournalView.tsx"
  },
  {
+  "h": "c8ae37b8",
+  "en": "By session",
+  "file": "src/components/JournalView.tsx"
+ },
+ {
+  "h": "5895017a",
+  "en": "By weekday",
+  "file": "src/components/JournalView.tsx"
+ },
+ {
+  "h": "1bc79857",
+  "en": "By opening hour ({0})",
+  "file": "src/components/JournalView.tsx"
+ },
+ {
   "h": "4f1f0daa",
   "en": "Totals",
   "file": "src/components/JournalView.tsx"
@@ -4022,11 +3807,6 @@
  {
   "h": "c30e85ac",
   "en": "What stands out",
-  "file": "src/components/JournalView.tsx"
- },
- {
-  "h": "1bc79857",
-  "en": "By opening hour ({0})",
   "file": "src/components/JournalView.tsx"
  },
  {
@@ -4137,6 +3917,16 @@
  {
   "h": "6d624270",
   "en": "All accounts",
+  "file": "src/components/JournalView.tsx"
+ },
+ {
+  "h": "c986571e",
+  "en": "No trades match this filter",
+  "file": "src/components/JournalView.tsx"
+ },
+ {
+  "h": "5b525019",
+  "en": "Show every trade",
   "file": "src/components/JournalView.tsx"
  },
  {
@@ -4670,13 +4460,8 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "772d8d46",
-  "en": "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down. The hand-written journal is open without a plan too.",
-  "file": "src/components/PlanFeatures.tsx"
- },
- {
-  "h": "1ceb6523",
-  "en": "Open a demo account and trade at the live price: market and pending orders, stops and targets, margin. Plus bar replay.",
+  "h": "59a7b4a9",
+  "en": "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down. The hand-written journal and Demo trade at the live price are open without a plan too.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
@@ -6120,6 +5905,166 @@
   "file": "src/components/demo/DemoAccountTab.tsx"
  },
  {
+  "h": "55af13cf",
+  "en": "Asia {0}–{1}, New York {2}–{3} ({4})",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "3e34fb35",
+  "en": "{0}: {1} entered.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "058d3669",
+  "en": "Stopped. Its open trades carry on with their stop, target and closing time.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "67cc598f",
+  "en": "Daily loss limit ({0}%) reached: the bot's trades were closed, no new entries until {1} tomorrow.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "ece43422",
+  "en": "It fell {0}% from its peak, so the bot stopped. Starting it again counts the peak afresh.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "30e62b74",
+  "en": "The plan ended, so the bot stopped.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "5b3613d9",
+  "en": "the signal is over 30 minutes old",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "ca93229e",
+  "en": "the price is already past the stop",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "ba11edf7",
+  "en": "the price already ran {0}R past the entry (over 0.3R)",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "f8d7d114",
+  "en": "the stop or target is too close",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "c170a158",
+  "en": "the rule's closing time has passed",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "ae069e0c",
+  "en": "the bot already holds {0} trades",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "0a224216",
+  "en": "the account is too small: even 0.01 lot risks over 5% of it",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "b9a3df06",
+  "en": "not enough free margin",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "503bd805",
+  "en": "this signal was taken",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "2d3a2748",
+  "en": "{0} {1}: not taken, {2}.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "b042fd81",
+  "en": "Waiting for the next Setup signal ({0}).",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "59204c0f",
+  "en": "It trades the site's Setup signals (the Asian and New York breakouts) by the MT5 robot's own rules: the setup's stop, target and closing time; no entry once a signal is 30 minutes old or the price has run over 0.3R; up to {0} at once; a second trade the same way at half size; it stops at {1}% lost in a day or {2}% down from its peak. Your own trades are left alone.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "6581e416",
+  "en": "Running the bot on a demo account comes with a plan. With one, it starts here with one press.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "d4a315e7",
+  "en": "See the plans",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "3da89ac3",
+  "en": "Bot: {0} open, {1} closed · net ",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "f3bc754e",
+  "en": "Risk per trade (% of balance)",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "96824944",
+  "en": "Other percent",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "92a4cf51",
+  "en": "The MT5 robot starts at 1%. Allowed: {0}–{1}%.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "988ad970",
+  "en": "The bot stopped",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "6e1cc53f",
+  "en": "Stop the bot",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "cc7d4850",
+  "en": "The bot started",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "eafef121",
+  "en": "Start the bot on this account",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "5ef5fdf5",
+  "en": "This account has your own trades. To compare you and the bot cleanly, run the bot on an account of its own.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "19594887",
+  "en": "Open a separate account and start the bot",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "e9e65f43",
+  "en": " · closes {0}",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "f81327db",
+  "en": "While the live price is not coming in (weekends, or the feed is down) the bot waits too. You do not need to keep the site open.",
+  "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
   "h": "f50effc8",
   "en": "A first trade with a stop loss",
   "file": "src/components/demo/DemoLearn.tsx"
@@ -6375,6 +6320,11 @@
   "file": "src/components/demo/DemoTables.tsx"
  },
  {
+  "h": "46af924d",
+  "en": " · closes at {0} if neither stop nor target is hit",
+  "file": "src/components/demo/DemoTables.tsx"
+ },
+ {
   "h": "21e223c4",
   "en": "No pending orders. A Limit or Stop order opens on its own when the price reaches its level.",
   "file": "src/components/demo/DemoTables.tsx"
@@ -6422,6 +6372,11 @@
  {
   "h": "99494ae8",
   "en": "+ Open a new account",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "95238bc9",
+  "en": "Bot running",
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
@@ -6477,6 +6432,11 @@
  {
   "h": "0fec8e8c",
   "en": "Stats",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "42c14bba",
+  "en": "Whose trades",
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
@@ -6640,6 +6600,31 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
+  "h": "aa0d2e4f",
+  "en": "You and the bot",
+  "file": "src/components/demo/YouVsBot.tsx"
+ },
+ {
+  "h": "b5bdd13c",
+  "en": "You",
+  "file": "src/components/demo/YouVsBot.tsx"
+ },
+ {
+  "h": "b50e9c40",
+  "en": "Closed trades",
+  "file": "src/components/demo/YouVsBot.tsx"
+ },
+ {
+  "h": "895722df",
+  "en": "The bot is ahead. Compare its entry times and reasons with yours in the history.",
+  "file": "src/components/demo/YouVsBot.tsx"
+ },
+ {
+  "h": "c0e6524f",
+  "en": "You are ahead of the bot. Look in your notes for what you do differently.",
+  "file": "src/components/demo/YouVsBot.tsx"
+ },
+ {
   "h": "82ba4cec",
   "en": "The market is closed or the live price is not coming in. Try again when it is.",
   "file": "src/components/demo/common.ts"
@@ -6700,6 +6685,16 @@
   "file": "src/components/demo/common.ts"
  },
  {
+  "h": "c466600a",
+  "en": "The demo bot is for members with a plan.",
+  "file": "src/components/demo/common.ts"
+ },
+ {
+  "h": "74bca466",
+  "en": "The bot's risk is 0.1–5% of the balance.",
+  "file": "src/components/demo/common.ts"
+ },
+ {
   "h": "c2d69681",
   "en": "The connection dropped. Try again.",
   "file": "src/components/demo/common.ts"
@@ -6712,6 +6707,16 @@
  {
   "h": "7e36cd18",
   "en": "No margin",
+  "file": "src/components/demo/common.ts"
+ },
+ {
+  "h": "d33e6983",
+  "en": "Rule's closing time",
+  "file": "src/components/demo/common.ts"
+ },
+ {
+  "h": "e4d7fa44",
+  "en": "Bot's loss limit",
   "file": "src/components/demo/common.ts"
  },
  {
@@ -7555,71 +7560,6 @@
   "file": "src/lib/analysis/reasoning.ts"
  },
  {
-  "h": "2ac74c10",
-  "en": "Lots must be a number above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "0fd5d827",
-  "en": "Number of trades must be a whole number",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "3a2c4a18",
-  "en": "At least 1 trade",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "183c2228",
-  "en": "At most 200 trades",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "36aea2fa",
-  "en": "Stop must be above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "58812b07",
-  "en": "Target must be above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "d0f593e7",
-  "en": "Profit target must be above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "4c32b272",
-  "en": "Loss limit must be above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "a4bfb474",
-  "en": "At most {0} trades",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "8952117b",
-  "en": "The closing profit ($) must be above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "ee7690e6",
-  "en": "Enter the closing profit ($)",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "02836672",
-  "en": "The closing loss ($) must be above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "15305917",
-  "en": "Enter the closing loss ($)",
-  "file": "src/lib/bot/live.ts"
- },
- {
   "h": "03e78c5c",
   "en": "Enter the risk percent",
   "file": "src/lib/bot/live.ts"
@@ -7642,91 +7582,6 @@
  {
   "h": "6ea0a9a1",
   "en": "Choose how to size a trade",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "2e3deb06",
-  "en": "The start hour must be 0–23",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "839aed03",
-  "en": "The end hour must be 0–23",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "701af448",
-  "en": "Minutes before news must be a whole number, 0–240",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "cdb0901f",
-  "en": "Minutes after news must be a whole number, 0–240",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "8da504c7",
-  "en": "The lowest ATR must be $0–100",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "4b5e34fc",
-  "en": "The highest ATR must be $0–200",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "e5549d8c",
-  "en": "The spread cap must be 0–100% of ATR",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "e1d40720",
-  "en": "The RSI cap must be 0 (off) or 55–95",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "94d61b83",
-  "en": "The stretch cap must be 0–20 ATR",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "0d5d4433",
-  "en": "Entries a day must be a whole number, 0–100",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "f60da2a1",
-  "en": "Methods that must agree: 0 (off) to 14",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "7d66a4f5",
-  "en": "The day trader's margin must be a whole number, 0–10",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "5e08f5e8",
-  "en": "The risk amount must be a number above 0",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "71d2fbbe",
-  "en": "The daily loss stop must be 0–50% of balance",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "8642eec8",
-  "en": "Enter the dollars to risk per trade",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "db9571ec",
-  "en": "Risk must be 0–50% of balance",
-  "file": "src/lib/bot/live.ts"
- },
- {
-  "h": "9aa66ea3",
-  "en": "The lowest ATR must be below the highest",
   "file": "src/lib/bot/live.ts"
  },
  {
