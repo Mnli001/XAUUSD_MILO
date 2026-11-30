@@ -56,7 +56,14 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
         <>
           {/* One flow: connect (until the robot has reported), status and Start/Stop, risk, trades, then what the system does. */}
           <BotPanel key={view.account} initial={JSON.parse(JSON.stringify(view))} origin={origin} syncUrl={site ? `${site}/api/bot/sync` : ""} robot={{ need: minRobotVersion("ASIAN"), file: ROBOT_FILE_LABEL }} setup={setupText(v)} installer={!!siteUrl()} />
-          {risk && (can(user, "propFirm", now) ? <RiskCard view={risk} templates={TEMPLATES} /> : <PlansStrip t={t} need="PRO" tier={tier} what={t("Prop firm горим (алдагдлын хязгаар, зорилго) Pro багцаар нээгдэнэ", "Prop firm mode (loss limits and the target) opens with the Pro plan")} />)}
+          {risk && (can(user, "propFirm", now) ? <RiskCard view={risk} templates={TEMPLATES} />
+            : risk.rule ? (
+              // limits set while on Pro keep guarding the robot; without Pro they can be removed but not changed
+              <>
+                <PlansStrip t={t} need="PRO" tier={tier} what={t("Prop firm хязгаар тань ажилласаар байна. Өөрчлөхөд Pro багц хэрэгтэй, арилгаж болно", "Your prop firm limits still apply. Changing them needs the Pro plan; you can remove them")} />
+                <RiskCard view={risk} templates={TEMPLATES} />
+              </>
+            ) : <PlansStrip t={t} need="PRO" tier={tier} what={t("Prop firm горим (алдагдлын хязгаар, зорилго) Pro багцаар нээгдэнэ", "Prop firm mode (loss limits and the target) opens with the Pro plan")} />)}
         </>
       ) : (
         <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} need={need} tier={tier} />

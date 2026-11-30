@@ -11,10 +11,12 @@ const num = (v: FormDataEntryValue | null) => { const s = String(v ?? "").replac
 export async function saveRiskAction(_prev: RiskState, form: FormData): Promise<RiskState> {
   const user = await requireUser();
   const t = await getT();
-  if (!can(user, "propFirm", new Date())) return { error: t("Prop firm горим Pro багцтай хэрэглэгчдэд.", "Prop firm mode comes with the Pro plan.") };
   const login = String(form.get("login") ?? "");
+  // Removing limits is open to everyone: a member who left Pro keeps the limits set before, and must be able to
+  // take them off, or a breached overall limit would keep their robot off for good.
+  if (login && form.get("remove") === "1") { await deleteRiskRule(user.id, login); revalidatePath("/bot"); return { ok: t("Хязгааруудыг арилгалаа.", "Limits removed.") }; }
+  if (!can(user, "propFirm", new Date())) return { error: t("Prop firm горим Pro багцтай хэрэглэгчдэд.", "Prop firm mode comes with the Pro plan.") };
   if (!login) return { error: t("Эхлээд MT5-аа холбоно уу.", "Connect your MT5 first.") };
-  if (form.get("remove") === "1") { await deleteRiskRule(user.id, login); revalidatePath("/bot"); return { ok: t("Хязгааруудыг арилгалаа.", "Limits removed.") }; }
   const str = (k: string) => String(form.get(k) ?? "");
   const r = await saveRiskRule(user.id, login, {
     accountSize: num(form.get("accountSize")) ?? NaN,

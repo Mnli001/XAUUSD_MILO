@@ -35,6 +35,11 @@
   "file": "src/app/(app)/bot/page.tsx"
  },
  {
+  "h": "000f6758",
+  "en": "Your prop firm limits still apply. Changing them needs the Pro plan; you can remove them",
+  "file": "src/app/(app)/bot/page.tsx"
+ },
+ {
   "h": "1bdc4c68",
   "en": "Prop firm mode (loss limits and the target) opens with the Pro plan",
   "file": "src/app/(app)/bot/page.tsx"
@@ -5375,6 +5380,11 @@
   "file": "src/components/RiskCard.tsx"
  },
  {
+  "h": "a206ad47",
+  "en": "Prop firm mode needs the new robot: download the new XauBot.ex5 above, replace it and press Start.",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
   "h": "6c52305d",
   "en": "The daily limit was reached: the robot stays off until the next day.",
   "file": "src/components/RiskCard.tsx"
@@ -7460,6 +7470,11 @@
   "file": "src/lib/actions/register.ts"
  },
  {
+  "h": "0eef7971",
+  "en": "Limits removed.",
+  "file": "src/lib/actions/risk.ts"
+ },
+ {
   "h": "004826a1",
   "en": "Prop firm mode comes with the Pro plan.",
   "file": "src/lib/actions/risk.ts"
@@ -7467,11 +7482,6 @@
  {
   "h": "ac83ec3c",
   "en": "Connect your MT5 first.",
-  "file": "src/lib/actions/risk.ts"
- },
- {
-  "h": "0eef7971",
-  "en": "Limits removed.",
   "file": "src/lib/actions/risk.ts"
  },
  {
