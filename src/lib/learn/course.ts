@@ -1,6 +1,7 @@
 // i18n-content: mn-only — the course is written for Mongolian beginners; its lessons, titles and drawings are not translated.
 import type { Chapter, Lesson } from "./types";
 import { CH1 } from "./ch1";
+import { CH2 } from "./ch2";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -11,11 +12,7 @@ export const PASS_PCT = 80;
  */
 export const COURSE: Chapter[] = [
   CH1,
-  {
-    n: 2, title: "Алтны зах зээл", paid: false, lessons: [],
-    lede: "Алт гэж юу вэ, яагаад үнэ нь өсөж буурдаг вэ, хэзээ арилжаалагддаг вэ.",
-    planned: ["Алт гэж юу вэ, яагаад арилжаалдаг вэ", "Алтны үнийг юу хөдөлгөдөг вэ", "Арилжааны цаг ба сешнүүд", "Аль цагт хөдөлгөөн их байдаг вэ"],
-  },
+  CH2,
   {
     n: 3, title: "Брокер ба MT5", paid: false, lessons: [],
     lede: "Брокер сонгох, MT5 суулгах, анхны арилжаагаа нээх.",

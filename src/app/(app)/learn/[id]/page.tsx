@@ -8,6 +8,7 @@ import { submitQuizAction } from "@/lib/actions/learn";
 import { LessonBlocks } from "@/components/learn/LessonBlocks";
 import { Quiz } from "@/components/learn/Quiz";
 import { getViewer } from "@/lib/prefs.server";
+import { BackLink } from "@/components/learn/BackLink";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -30,9 +31,8 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   return (
     <article className="reveal mx-auto max-w-3xl space-y-6 sm:space-y-8">
       <header>
-        <nav aria-label={t("Байршил", "Breadcrumb")} className="text-sm text-zinc-500">
-          <Link href="/learn" className="hover:text-zinc-300">{t("Сургалт", "Course")}</Link> <span aria-hidden>›</span> {t(`${chapter.n}-р бүлэг`, `Chapter ${chapter.n}`)}: {chapter.title}
-        </nav>
+        <BackLink href="/learn" label={t("Бүх бүлэг", "All chapters")} />
+        <p className="mt-2 text-sm text-zinc-500">{t(`${chapter.n}-р бүлэг`, `Chapter ${chapter.n}`)}: {chapter.title}</p>
         <h1 className="mt-2 text-[28px] font-semibold leading-tight text-zinc-50 sm:text-[34px]">{lesson.title}</h1>
         <p className="mt-2 text-sm text-zinc-500 tabular-nums">{t(`Хичээл ${pos}/${chapter.lessons.length} · ~${lesson.minutes} минут унших`, `Lesson ${pos}/${chapter.lessons.length} · ~${lesson.minutes} min read`)}</p>
       </header>

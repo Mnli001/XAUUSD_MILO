@@ -246,7 +246,162 @@ function MarginLevel() {
   </Svg>;
 }
 
+
+// ── Chapter 2 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Where gold goes: four rough shares of demand. */
+function GoldUses() {
+  const rows: [string, number, string, string][] = [
+    ["Үнэт эдлэл", 45, "бөгж, зүүлт", "fill-amber-300/80"],
+    ["Хөрөнгө оруулалт", 25, "гулдмай, зоос, ETF", "fill-emerald-400/70"],
+    ["Төв банкууд", 20, "улсын нөөц", "fill-sky-400/70"],
+    ["Технологи", 7, "электроник, шүд", "fill-zinc-400/70"],
+  ];
+  return <Svg h={190} label="Алтны эрэлт: үнэт эдлэл ойролцоогоор 45%, хөрөнгө оруулалт 25%, төв банкууд 20%, технологи 7%">
+    {rows.map(([name, pct, sub, c], i) => {
+      const y = 16 + i * 42;
+      return <g key={name}>
+        <T x={20} y={y + 6} s={13} w={700} a="start">{name}</T>
+        <T x={20} y={y + 22} s={11} c={MUTED} a="start">{sub}</T>
+        <rect x={150} y={y} width={Math.round(pct * 3.6)} height={26} rx={5} className={c} />
+        <T x={156 + Math.round(pct * 3.6)} y={y + 13} s={13} w={700} a="start">≈{pct}%</T>
+      </g>;
+    })}
+    <T x={180} y={182} s={11} c={MUTED}>Ойролцоо хувь. Үлдсэн хэсэг нь бусад хэрэглээ.</T>
+  </Svg>;
+}
+
+/** Gold's long road, with the big fall of 2011–2015 marked. */
+function GoldHistory() {
+  const pts: [number, number, string][] = [[2000, 280, "$280"], [2005, 510, ""], [2008, 870, ""], [2011, 1900, "$1,900"], [2015, 1050, "$1,050"], [2019, 1520, ""], [2020, 2070, "$2,070"], [2023, 2060, ""], [2024, 2620, ""], [2025, 4000, "$4,000"]];
+  const x = (yr: number) => 40 + (yr - 2000) * 11.6, y = (v: number) => 170 - v * 0.037;
+  return <Svg h={210} label="Алтны үнэ 2000 онд 280 доллар орчим, 2011 онд 1,900, 2015 онд 1,050 хүртэл унасан, 2025 онд 4,000-аас давсан">
+    {[1000, 2000, 3000, 4000].map((v) => <g key={v}>
+      <line x1={40} y1={y(v)} x2={335} y2={y(v)} className={LINE} strokeWidth={0.6} strokeDasharray="3 4" />
+      <T x={34} y={y(v)} s={11} c={MUTED} a="end">{v / 1000}k</T>
+    </g>)}
+    <rect x={x(2011)} y={20} width={x(2015) - x(2011)} height={150} className="fill-red-400/10" />
+    <T x={(x(2011) + x(2015)) / 2} y={28} s={11} w={700} c={DOWN}>−45%</T>
+    <polyline points={pts.map(([yr, v]) => `${x(yr)},${y(v)}`).join(" ")} fill="none" className="stroke-amber-300" strokeWidth={2.5} strokeLinejoin="round" />
+    {pts.filter((p) => p[2]).map(([yr, v, l]) => <g key={yr}>
+      <circle cx={x(yr)} cy={y(v)} r={3.5} className={GOLD} />
+      <T x={x(yr)} y={yr === 2015 ? y(v) + 14 : y(v) - 12} s={11} w={700} c={yr === 2015 ? DOWN : INK}>{l}</T>
+    </g>)}
+    {[2000, 2005, 2010, 2015, 2020, 2025].map((yr) => <T key={yr} x={x(yr)} y={188} s={11} c={MUTED}>{yr}</T>)}
+  </Svg>;
+}
+
+/** The dollar and gold on a seesaw. */
+function UsdSeesaw() {
+  const side = (x: number, low: boolean) => <g>
+    <circle cx={x} cy={low ? 92 : 38} r={24} className={low ? "fill-amber-300/30" : "fill-emerald-400/30"} />
+  </g>;
+  return <Svg h={200} label="Доллар дээш гарахад алт доошилно">
+    <line x1={60} y1={64} x2={300} y2={118} className="stroke-zinc-400" strokeWidth={5} strokeLinecap="round" />
+    <polygon points="180,92 160,150 200,150" className="fill-zinc-700" />
+    {side(70, false)}
+    {side(290, true)}
+    <T x={70} y={38} s={14} w={700} c={UP}>USD</T>
+    <T x={290} y={92} s={14} w={700} c={GOLD}>XAU</T>
+    <T x={150} y={30} s={12} c={UP}>← Доллар хүчтэй ↑</T>
+    <T x={290} y={140} s={12} c={DOWN}>Алт хямдрах ↓</T>
+    <T x={180} y={180} s={11} c={MUTED}>Ихэнх үед эсрэг хөдөлдөг, гэхдээ үргэлж биш</T>
+  </Svg>;
+}
+
+/** The trading week in Ulaanbaatar time: open Monday morning, close Saturday morning, a short daily break. */
+function WeekHours() {
+  const days = ["Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"];
+  const w = 44, x0 = 26;
+  return <Svg h={160} label="Даваа гарагийн өглөө нээгдэж Бямба гарагийн өглөө хаагдана, өдөр бүр өглөө богино завсарлагатай">
+    {days.map((d, i) => <g key={d}>
+      <T x={x0 + i * w + w / 2} y={20} s={12} w={700} c={i >= 5 ? MUTED : INK}>{d}</T>
+      <rect x={x0 + i * w + 1} y={34} width={w - 2} height={40} rx={4} className={i >= 5 ? "fill-zinc-800" : "fill-emerald-400/25"} />
+    </g>)}
+    {/* closed: Saturday from ~06:00 to Monday ~06:00 */}
+    <rect x={x0 + 5 * w + w * 0.25} y={34} width={w * 1.75 + w * 0.25} height={40} rx={4} className="fill-zinc-800" />
+    <rect x={x0 + 1} y={34} width={w * 0.25} height={40} rx={4} className="fill-zinc-800" />
+    {[1, 2, 3, 4].map((i) => <rect key={i} x={x0 + i * w + 1} y={34} width={w * 0.08} height={40} className="fill-zinc-900" />)}
+    <T x={x0 + w * 0.15} y={90} s={11} w={700} c={UP} a="start">↑ Даваа ≈06:00 нээгдэнэ</T>
+    <T x={x0 + 5 * w + w * 0.3} y={108} s={11} w={700} c={DOWN} a="end">Бямба ≈05:00 хаагдана ↑</T>
+    <T x={180} y={130} s={11} c={MUTED}>Өдөр бүр ≈05:00–07:00 богино завсарлага (rollover)</T>
+    <T x={180} y={148} s={11} c={MUTED}>Ногоон = арилжаа явагдана · Саарал = хаалттай</T>
+  </Svg>;
+}
+
+/** The three sessions on a 24-hour Ulaanbaatar clock, with the London–New York overlap. */
+function Sessions() {
+  const x = (h: number) => 20 + h * 13.33;
+  const bar = (from: number, to: number, y: number, name: string, c: string) => <g>
+    <rect x={x(from)} y={y} width={x(to) - x(from)} height={26} rx={5} className={c} />
+    <T x={(x(from) + x(to)) / 2} y={y + 13} s={12} w={700}>{name}</T>
+  </g>;
+  return <Svg h={190} label="Ази 08:00–15:00, Лондон 15:00–21:00 (идэвхтэй үе нь шөнө 01:00 хүртэл), Нью-Йорк 21:00–05:00, Улаанбаатарын цагаар">
+    {bar(8, 15, 20, "Ази", "fill-sky-400/30")}
+    {bar(15, 24, 54, "Лондон", "fill-amber-300/30")}
+    {bar(21, 24, 88, "", "fill-emerald-400/30")}
+    {bar(0, 5, 88, "", "fill-emerald-400/30")}
+    <T x={x(5) + 4} y={101} s={11} c={MUTED} a="start">Нью-Йорк →05</T>
+    <T x={x(21) - 4} y={101} s={12} w={700} a="end">Нью-Йорк</T>
+    {bar(0, 1, 54, "", "fill-amber-300/30")}
+    <T x={x(1) + 4} y={67} s={11} c={MUTED} a="start">Лондон →01</T>
+    <rect x={x(21)} y={16} width={x(24) - x(21)} height={102} rx={6} fill="none" className="stroke-amber-300" strokeWidth={1.5} strokeDasharray="4 3" />
+    <T x={x(22.5)} y={130} s={11} w={700} c={GOLD}>Overlap</T>
+    {[0, 4, 8, 12, 16, 20, 24].map((h) => <g key={h}>
+      <line x1={x(h)} y1={118} x2={x(h)} y2={124} className={LINE} />
+      <T x={x(h)} y={146} s={11} c={MUTED}>{String(h % 24).padStart(2, "0")}:00</T>
+    </g>)}
+    <T x={180} y={172} s={11} c={MUTED}>Улаанбаатарын цаг · Лондон, Нью-Йорк зун нэг цагаар эрт</T>
+  </Svg>;
+}
+
+/** The usual shape of a day: how much gold tends to move in each Ulaanbaatar hour (illustrative, winter time). */
+function HourlyActivity() {
+  // relative typical movement per UB hour 0..23 (a shape, not a measurement)
+  const lvl = [6, 5, 4, 3, 3, 2, 1, 2, 3, 3, 3, 3, 3, 3, 4, 6, 7, 6, 6, 6, 7, 10, 9, 8];
+  const x = (h: number) => 20 + h * 13.5, base = 140;
+  return <Svg h={190} label="Ази сешнд бага, Лондон нээгдэхэд нэмэгдэж, Америкийн мэдээ ба Нью-Йорк нээлтийн үед хамгийн их, өглөө 05:00–07:00-д хамгийн бага">
+    {lvl.map((v, h) => <rect key={h} x={x(h) + 1} y={base - v * 11} width={11} height={v * 11} rx={2}
+      className={h >= 21 ? "fill-emerald-400/80" : h >= 15 ? "fill-amber-300/70" : h >= 8 ? "fill-sky-400/60" : "fill-zinc-500/60"} />)}
+    <line x1={20} y1={base} x2={344} y2={base} className={LINE} />
+    {[0, 6, 12, 18, 23].map((h) => <T key={h} x={x(h) + 6} y={154} s={11} c={MUTED}>{String(h).padStart(2, "0")}</T>)}
+    <T x={344} y={base - 122} s={11} w={700} c={UP} a="end">Мэдээ, Нью-Йорк</T>
+    <T x={x(15) + 6} y={base - 90} s={11} w={700} c={GOLD}>Лондон</T>
+    <T x={x(10)} y={base - 46} s={11} w={700} c="fill-sky-300">Ази тайван</T>
+    <T x={x(6) + 6} y={base - 36} s={11} c={MUTED}>rollover</T>
+    <T x={180} y={176} s={11} c={MUTED}>Ерөнхий хэлбэр, хэмжилт биш · өдөр бүр өөр</T>
+  </Svg>;
+}
+
+/** A quiet Asian range, then a breakout when London opens. */
+function RangeBreakout() {
+  const candles: [number, number, number, number][] = [
+    [100, 104, 96, 102], [102, 106, 99, 100], [100, 103, 95, 97], [97, 102, 95, 101], [101, 105, 98, 99], [99, 103, 96, 102],
+    [102, 112, 101, 111], [111, 120, 109, 118], [118, 124, 115, 122],
+  ];
+  const cx = (i: number) => 40 + i * 32, y = (v: number) => 220 - (v - 90) * 5.5;
+  return <Svg h={230} label="Ази сешнд үнэ хүрээнд хэлбэлзэнэ, Лондон нээгдэхэд хүрээний дээд хилийг давж гарна">
+    <rect x={22} y={y(106)} width={cx(5) - 22 + 16} height={y(95) - y(106)} className="fill-sky-400/10" />
+    <line x1={22} y1={y(106)} x2={340} y2={y(106)} className="stroke-sky-400" strokeDasharray="5 4" strokeWidth={1.4} />
+    <line x1={22} y1={y(95)} x2={340} y2={y(95)} className="stroke-sky-400" strokeDasharray="5 4" strokeWidth={1.4} />
+    <T x={338} y={y(106) + 11} s={11} w={700} c="fill-sky-300" a="end">Дээд хил (high)</T>
+    <T x={338} y={y(95) - 11} s={11} w={700} c="fill-sky-300" a="end">Доод хил (low)</T>
+    {candles.map(([o, h, l, c], i) => {
+      const up = c >= o;
+      return <g key={i} className={up ? "fill-emerald-400 stroke-emerald-400" : "fill-red-400 stroke-red-400"}>
+        <line x1={cx(i)} y1={y(h)} x2={cx(i)} y2={y(l)} strokeWidth={1.5} />
+        <rect x={cx(i) - 8} y={y(Math.max(o, c))} width={16} height={Math.max(2, Math.abs(y(o) - y(c)))} rx={2} />
+      </g>;
+    })}
+    <line x1={cx(5) + 16} y1={20} x2={cx(5) + 16} y2={222} className={LINE} strokeDasharray="3 3" />
+    <T x={(22 + cx(5) + 16) / 2} y={14} s={12} w={700} c="fill-sky-300">Ази: хүрээ</T>
+    <T x={cx(6) - 4} y={14} s={12} w={700} c={UP}>Лондон: breakout ↑</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
+  "gold-uses": GoldUses, "gold-history": GoldHistory, "usd-seesaw": UsdSeesaw, "week-hours": WeekHours, sessions: Sessions,
+  "hourly-activity": HourlyActivity, "range-breakout": RangeBreakout,
 };

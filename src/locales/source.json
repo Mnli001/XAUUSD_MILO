@@ -155,8 +155,8 @@
   "file": "src/app/(app)/learn/[id]/page.tsx"
  },
  {
-  "h": "30635f6c",
-  "en": "Breadcrumb",
+  "h": "93a74fde",
+  "en": "All chapters",
   "file": "src/app/(app)/learn/[id]/page.tsx"
  },
  {
@@ -185,9 +185,9 @@
   "file": "src/app/(app)/learn/[id]/page.tsx"
  },
  {
-  "h": "93a74fde",
-  "en": "All chapters",
-  "file": "src/app/(app)/learn/[id]/page.tsx"
+  "h": "52f50eae",
+  "en": "Home",
+  "file": "src/app/(app)/learn/page.tsx"
  },
  {
   "h": "4f7a06a9",
@@ -4710,13 +4710,13 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "ece2622d",
-  "en": "Morning brief and news",
+  "h": "463ade19",
+  "en": "Morning brief and news heads-ups",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "886cab44",
-  "en": "A Telegram brief at 08:00 Monday to Friday, and the calendar of key releases.",
+  "h": "5e4065cd",
+  "en": "A Telegram brief at 08:00 Monday to Friday, and a heads-up before key releases.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
@@ -4812,6 +4812,11 @@
  {
   "h": "a4384bab",
   "en": "Course chapters 1–7 and 10",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "34ff2093",
+  "en": "the news calendar",
   "file": "src/components/PlanFeatures.tsx"
  },
  {

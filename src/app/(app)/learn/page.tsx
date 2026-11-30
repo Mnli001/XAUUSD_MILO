@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/learn/BackLink";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { hasAccess } from "@/lib/access";
@@ -22,7 +23,8 @@ export default async function LearnPage() {
   return (
     <div className="reveal space-y-5 sm:space-y-7">
       <header>
-        <h1 className="page-title">{t("Сургалт", "Course")}</h1>
+        <BackLink href="/today" label={t("Нүүр хуудас", "Home")} />
+        <h1 className="page-title mt-1">{t("Сургалт", "Course")}</h1>
         <p className="page-lede mt-3">{t("Алтны арилжааг тэгээс нь, ойлгомжтой монгол хэлээр, жишээ, зурагтай заана. Хичээл бүрийн төгсгөлд богино шалгалт байгаа. Шалгалтаа давбал хичээлд ✓ тэмдэг гарна.", "Gold trading from zero, with examples and drawings (lessons are in Mongolian). Each lesson ends with a short quiz; pass it and the lesson gets a ✓.")}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {firstOpen && <Link href={`/learn/${firstOpen.id}`} className="btn">{p.passed ? t("Үргэлжлүүлэх", "Continue") : t("Эхлэх", "Start")}: {firstOpen.title}</Link>}
