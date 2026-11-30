@@ -87,11 +87,12 @@ export function heikinAshi(rows: readonly Ohlc[]): Ohlc[] {
 
 export { rsi };
 
-/** The indicators on offer: over the candles, or in a pane under them. `on` says which a new chart shows. */
+/** The indicators on offer: over the candles, or in a pane under them. `on` says which a new chart shows (none: a
+ * clean chart, the member adds what they use). */
 export const INDICATORS = [
-  { id: "ema20", name: "EMA 20", pane: false, on: true },
-  { id: "ema50", name: "EMA 50", pane: false, on: true },
-  { id: "ema200", name: "EMA 200", pane: false, on: true },
+  { id: "ema20", name: "EMA 20", pane: false, on: false },
+  { id: "ema50", name: "EMA 50", pane: false, on: false },
+  { id: "ema200", name: "EMA 200", pane: false, on: false },
   { id: "sma20", name: "SMA 20", pane: false, on: false },
   { id: "sma50", name: "SMA 50", pane: false, on: false },
   { id: "bb", name: "Bollinger Bands (20, 2)", pane: false, on: false },

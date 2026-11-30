@@ -481,6 +481,98 @@ function HedgeNet() {
 }
 
 
+
+/** The Demo trade order panel, laid out as XM's, labelled. */
+function XmTicket() {
+  const sw = (x: number, y: number, on: boolean) => <g>
+    <rect x={x} y={y - 8} width={28} height={16} rx={8} className={on ? "fill-emerald-500" : "fill-zinc-600"} />
+    <circle cx={on ? x + 20 : x + 8} cy={y} r={6} className="fill-zinc-100" />
+  </g>;
+  const note = (y: number, n: string, text: string) => <g>
+    <circle cx={214} cy={y} r={8} className="fill-amber-300" />
+    <T x={214} y={y} s={10} w={700} c="fill-zinc-950">{n}</T>
+    <T x={228} y={y} s={11} c={MUTED} a="start">{text}</T>
+  </g>;
+  return <Svg h={300} label="Demo trade-ийн захиалгын хэсэг: One Click Order, SELL ба BUY, spread, Lots, Required margin, Buy when price is, TP/SL, Place Order">
+    <Box x={8} y={8} w={196} h={284} />
+    <T x={18} y={26} s={11} w={700} a="start">One Click Order</T>{sw(166, 26, false)}
+    <rect x={18} y={40} width={86} height={38} rx={6} className="fill-zinc-700" />
+    <T x={26} y={52} s={10} w={700} c={DOWN} a="start">SELL</T><T x={26} y={68} s={11} w={700} a="start">3,652.41</T>
+    <rect x={108} y={40} width={86} height={38} rx={6} className="fill-emerald-500" />
+    <T x={186} y={52} s={10} w={700} a="end">BUY</T><T x={186} y={68} s={11} w={700} a="end">3,652.71</T>
+    <rect x={92} y={52} width={28} height={14} rx={4} className="fill-zinc-900" /><T x={106} y={59} s={9}>0.30</T>
+    <rect x={18} y={86} width={176} height={20} rx={5} className="fill-zinc-700" />
+    <T x={62} y={96} s={10} c={MUTED}>Quantity</T><rect x={106} y={88} width={86} height={16} rx={4} className="fill-zinc-950" /><T x={149} y={96} s={10} w={700}>Lots</T>
+    <rect x={18} y={112} width={176} height={30} rx={6} className="fill-zinc-700" />
+    <T x={26} y={127} s={12} w={700} a="start">0.10</T><T x={186} y={127} s={11} c={MUTED} a="end">−  +</T>
+    <T x={18} y={154} s={10} c={MUTED} a="start">Required margin $365.27</T>
+    <rect x={18} y={162} width={176} height={4} rx={2} className="fill-zinc-700" /><rect x={18} y={162} width={20} height={4} rx={2} className="fill-sky-400" />
+    <T x={18} y={184} s={11} a="start">Buy when price is</T>{sw(166, 184, false)}
+    <T x={18} y={208} s={11} a="start">TP/SL</T>{sw(166, 208, true)}
+    <rect x={18} y={218} width={84} height={20} rx={5} className="fill-zinc-700" /><T x={26} y={228} s={10} c={UP} a="start">TP 3,662.71</T>
+    <rect x={110} y={218} width={84} height={20} rx={5} className="fill-zinc-700" /><T x={118} y={228} s={10} c={DOWN} a="start">SL 3,647.71</T>
+    <rect x={18} y={248} width={176} height={36} rx={7} className="fill-emerald-500" />
+    <T x={28} y={259} s={9} a="start">Place Buy Market · 0.10 lot</T><T x={28} y={274} s={12} w={700} a="start">Place Order at 3,652.71</T>
+    {note(26, "1", "1 дарахад шууд нээх")}
+    {note(59, "2", "SELL / spread / BUY")}
+    {note(96, "3", "oz эсвэл lot")}
+    {note(127, "4", "хэмжээ")}
+    {note(158, "5", "барьцаалах мөнгө")}
+    {note(184, "6", "pending захиалга")}
+    {note(218, "7", "TP ба SL")}
+    {note(266, "8", "илгээх")}
+  </Svg>;
+}
+
+/** A position, its stop and its target as lines on the chart, with what each does. */
+function TradeLinesFig() {
+  const line = (y: number, fill: string, stroke: string, tag: string, mid: string, dash: boolean) => <g>
+    <line x1={10} y1={y} x2={244} y2={y} className={stroke} strokeWidth={1.6} strokeDasharray={dash ? "4 3" : undefined} />
+    <rect x={112} y={y - 10} width={128} height={20} rx={4} className="fill-zinc-900" />
+    <rect x={112} y={y - 10} width={36} height={20} rx={4} className={fill} />
+    <T x={130} y={y} s={10} w={700}>{tag}</T>
+    <T x={184} y={y} s={10} w={700} c={mid.startsWith("−") ? DOWN : UP}>{mid}</T>
+    <T x={230} y={y} s={11} c={MUTED}>×</T>
+  </g>;
+  return <Svg h={200} label="Chart дээр арилжааны мөр, TP мөр, SL мөр: шошгыг чирж зөөнө, × дарж арилгана">
+    <Box x={4} y={6} w={352} h={188} c="fill-zinc-800/60" />
+    {line(40, "fill-emerald-600", "stroke-emerald-500", "TP", "+$100.00", true)}
+    {line(100, "fill-blue-600", "stroke-blue-500", "0.10", "+$12.40", false)}
+    {line(160, "fill-red-600", "stroke-red-500", "SL", "−$50.00", true)}
+    <Arrow x1={256} y1={40} x2={256} y2={22} c="stroke-amber-300" /><Arrow x1={256} y1={40} x2={256} y2={58} c="stroke-amber-300" />
+    <T x={266} y={40} s={10} c={GOLD} a="start">чирж зөөнө</T>
+    <T x={256} y={100} s={10} c={MUTED} a="start">арилжаа</T>
+    <T x={256} y={160} s={10} c={MUTED} a="start">× = арилгах</T>
+    <T x={16} y={72} s={10} c={MUTED} a="start">Арилжааны шошгыг дээш чирвэл TP,</T>
+    <T x={16} y={128} s={10} c={MUTED} a="start">доош чирвэл SL тавигдана (BUY үед)</T>
+  </Svg>;
+}
+
+/** TradingView's drawing toolbar, group by group. */
+function TvToolbar() {
+  const rows: [string, string][] = [
+    ["Cursors", "Cross, Dot, Arrow, Eraser"],
+    ["Lines", "Trend line, Ray, Horizontal line, Parallel channel…"],
+    ["Fibonacci", "Fib retracement, Fib extension, Fib time zone"],
+    ["Patterns", "XABCD, ABCD, Head and shoulders, Elliott"],
+    ["Forecasting", "Long / Short position, Price · Date range"],
+    ["Brushes and shapes", "Brush, Highlighter, Arrow, Rectangle…"],
+    ["Text and notes", "Text, Callout, Price label, Flag mark"],
+    ["Icons", "⭐ 🚀 🔥 👍 💰 ⚠️ 🎯 …"],
+    ["Measure · Zoom in", "хэмжих, томруулах"],
+    ["Magnet · Keep · Lock · Hide · Remove", "туслах товчнууд"],
+  ];
+  return <Svg h={300} label="TradingView-ийн зурах хэрэгслийн самбар: курсор, шугам, Fibonacci, хэв загвар, forecasting, бийр ба дүрс, текст, дүрс тэмдэг, хэмжих, magnet">
+    <Box x={8} y={8} w={34} h={284} r={8} />
+    {rows.map(([g, items], i) => <g key={g}>
+      <rect x={14} y={16 + i * 28} width={22} height={20} rx={4} className={i === 0 ? "fill-sky-500/40" : "fill-zinc-700"} />
+      <polygon points={`${33},${33 + i * 28} ${36},${33 + i * 28} ${36},${30 + i * 28}`} className="fill-zinc-400" />
+      <T x={52} y={21 + i * 28} s={11} w={700} a="start">{g}</T>
+      <T x={52} y={34 + i * 28} s={10} c={MUTED} a="start">{items}</T>
+    </g>)}
+  </Svg>;
+}
+
 // ── Chapter 4 ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** One candle drawn at chart scale. */
@@ -1096,6 +1188,7 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "gold-uses": GoldUses, "gold-history": GoldHistory, "usd-seesaw": UsdSeesaw, "week-hours": WeekHours, sessions: Sessions,
   "hourly-activity": HourlyActivity, "range-breakout": RangeBreakout,
   "account-types": AccountTypes, "mt5-window": Mt5Window, "order-window": OrderWindow, "hedge-net": HedgeNet,
+  "xm-ticket": XmTicket, "trade-lines": TradeLinesFig, "tv-toolbar": TvToolbar,
   "candle-parts": CandleParts, "candle-shapes": CandleShapes, timeframes: Timeframes, "trend-types": TrendTypes, "hh-hl": HhHl,
   "support-resistance": SupportResistance, "role-reversal": RoleReversal, "breakout-anatomy": BreakoutAnatomy, fakeout: Fakeout,
   "ema-lines": EmaLines, "atr-bands": AtrBands, "rsi-panel": RsiPanel, divergence: Divergence, "indicator-clutter": IndicatorClutter,

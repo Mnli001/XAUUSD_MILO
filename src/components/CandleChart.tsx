@@ -24,7 +24,7 @@ import { ICONS, type Drawing } from "@/lib/chartDraw";
 import { signedUsd } from "@/lib/format";
 
 type Row = { time: number; open: number; high: number; low: number; close: number };
-const TF_KEY = "xau.chart.tf", TYPE_KEY = "xau.chart.type", IND_KEY = "xau.chart.ind";
+const TF_KEY = "xau.chart.tf", TYPE_KEY = "xau.chart.type", IND_KEY = "xau.chart.ind2", LEVELS_KEY = "xau.chart.levels";
 const px = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Changes whenever the page switches between dark and light, so the canvas can be redrawn in the new colours. */
@@ -162,7 +162,7 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
   const [inds, setInds] = useState<IndicatorId[]>(() => parseIndicators(null));
   const [status, setStatus] = useState<"loading" | "empty" | "error" | "ok">("loading");
   const [drawnAt, setDrawnAt] = useState(0); // bumps when a chart is ready, so the overlays redraw on it
-  const [show, setShow] = useState({ levels: true, trades: true });
+  const [show, setShow] = useState({ levels: false, trades: true });
   const [hover, setHover] = useState<Row | null>(null);
   const [lastBar, setLastBar] = useState<Row | null>(null);
   const [scale, setScale] = useState<{ mode: 0 | 1 | 2; auto: boolean }>({ mode: 0, auto: true });
@@ -206,6 +206,7 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
       if (isChartType(ty)) setType(ty);
       const ind = localStorage.getItem(IND_KEY);
       if (ind) setInds(parseIndicators(ind));
+      if (localStorage.getItem(LEVELS_KEY) === "1") setShow((x) => ({ ...x, levels: true }));
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch { /* storage unavailable */ }
   }, []);
@@ -480,7 +481,7 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
   };
   const tb = "flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-50 disabled:opacity-35 disabled:hover:bg-transparent";
   const openMenu = (id: "tf" | "type" | "ind") => (e: React.MouseEvent<HTMLElement>) => { const el = e.currentTarget; setMenu((m) => (m?.id === id ? null : { id, el })); };
-  const typeName = (k: ChartType) => ({ candles: t("Лаа", "Candles"), hollow: "Hollow candles", bars: "Bars", line: t("Шугам", "Line"), area: "Area", heikin: "Heikin Ashi" }[k]);
+  const typeName = (k: ChartType) => ({ candles: "Candles", hollow: "Hollow candles", bars: "Bars", line: "Line", area: "Area", heikin: "Heikin Ashi" }[k]);
   const sep = <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-zinc-800" />;
 
   return (
@@ -488,34 +489,34 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
       {!outer && <FullscreenExit fs={fs} />}
       {/* The top bar: timeframe, chart type, indicators, undo and redo; the live mark, a snapshot and full screen. */}
       <div className="flex items-center gap-0.5 overflow-x-auto border-b border-zinc-800 px-1.5 py-1 [scrollbar-width:none]">
-        <button type="button" className={`${tb} font-semibold sm:hidden`} onClick={openMenu("tf")} aria-label={t("Цагийн хүрээ", "Timeframe")} aria-expanded={menu?.id === "tf"}>{CHART_TF_LABEL[tf]}<span aria-hidden className="text-[10px] text-zinc-500">▾</span></button>
-        <div role="group" aria-label={t("Цагийн хүрээ", "Timeframe")} className="hidden shrink-0 sm:flex">
+        <button type="button" className={`${tb} font-semibold sm:hidden`} onClick={openMenu("tf")} aria-label={"Timeframe"} aria-expanded={menu?.id === "tf"}>{CHART_TF_LABEL[tf]}<span aria-hidden className="text-[10px] text-zinc-500">▾</span></button>
+        <div role="group" aria-label={"Timeframe"} className="hidden shrink-0 sm:flex">
           {CHART_TFS.map((v) => (
             <button key={v} type="button" onClick={() => pick(v)} aria-pressed={tf === v}
               className={`h-9 min-w-9 shrink-0 rounded-md px-1.5 text-[13px] tabular-nums transition-colors ${tf === v ? "bg-sky-500/15 font-bold text-sky-300" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"}`}>{CHART_TF_LABEL[v]}</button>
           ))}
         </div>
         {sep}
-        <button type="button" className={tb} onClick={openMenu("type")} title={typeName(type)} aria-label={t("Чартын төрөл", "Chart type")} aria-expanded={menu?.id === "type"}><Icon d={TYPE_ICON[type]} /></button>
+        <button type="button" className={tb} onClick={openMenu("type")} title={typeName(type)} aria-label="Chart type" aria-expanded={menu?.id === "type"}><Icon d={TYPE_ICON[type]} /></button>
         <button type="button" className={tb} onClick={openMenu("ind")} aria-expanded={menu?.id === "ind"}>
           <span aria-hidden className="font-serif text-base italic leading-none">ƒx</span><span className="hidden sm:inline">Indicators</span>
           {inds.length > 0 && <span className="rounded bg-zinc-800 px-1 text-[10px] tabular-nums text-zinc-400">{inds.length}</span>}
         </button>
         {sep}
-        <button type="button" className={tb} onClick={hist.undo} disabled={!hist.canUndo} title={t("Буцаах (Ctrl+Z)", "Undo (Ctrl+Z)")} aria-label={t("Буцаах", "Undo")}><Icon d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" /></button>
-        <button type="button" className={tb} onClick={hist.redo} disabled={!hist.canRedo} title={t("Дахин хийх (Ctrl+Y)", "Redo (Ctrl+Y)")} aria-label={t("Дахин хийх", "Redo")}><Icon d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h3" /></button>
+        <button type="button" className={tb} onClick={hist.undo} disabled={!hist.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" /></button>
+        <button type="button" className={tb} onClick={hist.redo} disabled={!hist.canRedo} title="Redo (Ctrl+Y)" aria-label="Redo"><Icon d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h3" /></button>
         <span className="flex-1" />
         <LiveBadge className="hidden sm:inline-flex" />
-        <button type="button" className={tb} onClick={() => void snapshot()} title={t("Зураг авах (PNG)", "Take a snapshot (PNG)")} aria-label={t("Зураг авах", "Take a snapshot")}><Icon d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7" /></button>
+        <button type="button" className={tb} onClick={() => void snapshot()} title="Take a snapshot (PNG)" aria-label="Take a snapshot"><Icon d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7" /></button>
         <FullscreenButton fs={fs} />
       </div>
       {menu?.id === "tf" && (
-        <Popover anchor={menu.el} onClose={() => setMenu(null)} side="below" width={200} title={t("Цагийн хүрээ", "Timeframe")}>
+        <Popover anchor={menu.el} onClose={() => setMenu(null)} side="below" width={200} title={"Timeframe"}>
           {CHART_TFS.map((v) => <button key={v} type="button" role="menuitemradio" aria-checked={tf === v} className={menuRow(tf === v)} onClick={() => { pick(v); setMenu(null); }}>{CHART_TF_LABEL[v]}</button>)}
         </Popover>
       )}
       {menu?.id === "type" && (
-        <Popover anchor={menu.el} onClose={() => setMenu(null)} side="below" width={220} title={t("Чартын төрөл", "Chart type")}>
+        <Popover anchor={menu.el} onClose={() => setMenu(null)} side="below" width={220} title="Chart type">
           {CHART_TYPES.map((k) => <button key={k} type="button" role="menuitemradio" aria-checked={type === k} className={menuRow(type === k)} onClick={() => { pickType(k); setMenu(null); }}><Icon d={TYPE_ICON[k]} />{typeName(k)}</button>)}
         </Popover>
       )}
@@ -524,15 +525,15 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
           {INDICATORS.map((x) => (
             <button key={x.id} type="button" role="menuitemcheckbox" aria-checked={inds.includes(x.id)} className={menuRow(inds.includes(x.id))} onClick={() => toggleInd(x.id)}>
               <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${inds.includes(x.id) ? "border-sky-400 bg-sky-500 text-zinc-950" : "border-zinc-600"}`}>{inds.includes(x.id) ? "✓" : ""}</span>
-              <span className="flex-1">{x.name}</span>{x.pane && <span className="text-[10px] text-zinc-500">{t("доор", "pane")}</span>}
+              <span className="flex-1">{x.name}</span>{x.pane && <span className="text-[10px] text-zinc-500">pane</span>}
             </button>
           ))}
           <hr className="my-1 border-zinc-800" />
-          <button type="button" role="menuitemcheckbox" aria-checked={show.levels} disabled={!levels} className={`${menuRow(show.levels && !!levels)} disabled:opacity-40`} onClick={() => setShow((s) => ({ ...s, levels: !s.levels }))}>
-            <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${show.levels && levels ? "border-sky-400 bg-sky-500 text-zinc-950" : "border-zinc-600"}`}>{show.levels && levels ? "✓" : ""}</span>{t("Өдрийн түвшин (Pivot, R1, S1)", "Day levels (Pivot, R1, S1)")}
+          <button type="button" role="menuitemcheckbox" aria-checked={show.levels} disabled={!levels} className={`${menuRow(show.levels && !!levels)} disabled:opacity-40`} onClick={() => setShow((s) => { save(LEVELS_KEY, s.levels ? "0" : "1"); return { ...s, levels: !s.levels }; })}>
+            <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${show.levels && levels ? "border-sky-400 bg-sky-500 text-zinc-950" : "border-zinc-600"}`}>{show.levels && levels ? "✓" : ""}</span>Pivot levels (Pivot, R1, S1)
           </button>
           <button type="button" role="menuitemcheckbox" aria-checked={show.trades} disabled={!bot} className={`${menuRow(show.trades && !!bot)} disabled:opacity-40`} onClick={() => setShow((s) => ({ ...s, trades: !s.trades }))}>
-            <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${show.trades && bot ? "border-sky-400 bg-sky-500 text-zinc-950" : "border-zinc-600"}`}>{show.trades && bot ? "✓" : ""}</span>{owner === "demo" ? t("Миний арилжаа", "My trades") : t("Роботын арилжаа", "Robot trades")}
+            <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${show.trades && bot ? "border-sky-400 bg-sky-500 text-zinc-950" : "border-zinc-600"}`}>{show.trades && bot ? "✓" : ""}</span>{owner === "demo" ? "My trades" : "Robot trades"}
           </button>
         </Popover>
       )}
@@ -540,7 +541,8 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
         <DrawToolbar tool={tool} setTool={setTool} cursor={cursor} setCursor={setCursor} magnetMode={magnetMode} setMagnet={setMagnet} keep={keep} setKeep={setKeep}
           locked={locked} setLocked={setLocked} hidden={hidden} setHidden={setHidden} icon={style.icon} setIcon={(i) => setStyle((s) => ({ ...s, icon: i }))}
           onClear={() => { setDrawings(() => []); setSelected(null); }} count={drawings.length} />
-        <div className={`relative min-w-0 flex-1 border-t border-zinc-800 sm:border-t-0 ${height ?? (fs.full ? "h-[calc(100dvh-170px)] min-h-[380px]" : "h-[62dvh] max-h-[680px] min-h-[380px]")}`}>
+        <div className={`relative min-w-0 flex-none border-t border-zinc-800 sm:flex-1 sm:border-t-0 ${height ?? (fs.full ? "h-[calc(100dvh-240px)] min-h-[300px] sm:h-[calc(100dvh-180px)]" : "h-[62dvh] max-h-[680px] min-h-[380px]")}`}
+          style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}>
           <div ref={ref} className="absolute inset-0" />
           {/* The bar under the pointer (or the newest): open, high, low, close and its move, and the indicators on. */}
           <div className="pointer-events-none absolute left-2 top-1.5 z-[6] max-w-[calc(100%-90px)] space-y-0.5 text-[11px] tabular-nums text-zinc-400 sm:text-xs" aria-live="off">
@@ -558,7 +560,7 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
           </div>
           {status === "ok" && <DrawingLayer getHandle={getHandle} version={drawnAt} tool={tool} setTool={setTool} drawings={drawings} setDrawings={setDrawings}
             selected={selected} setSelected={setSelected} magnetMode={magnetMode} style={style} keep={keep} locked={locked} hidden={hidden} cursor={cursor}
-            onPlan={onPlan} svgRef={svgRef} editNonce={editNonce} />}
+            onPlan={onPlan} svgRef={svgRef} editNonce={editNonce} onZoomed={() => setScale((s) => ({ ...s, auto: false }))} />}
           {status === "ok" && trade && show.trades && <TradeLines getHandle={getHandle} version={drawnAt} trade={trade} />}
           {sel && !tool && !hidden && (
             <DrawStyleBar d={sel} onChange={patchSel}
@@ -582,11 +584,11 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
         <span className="flex-1" />
         <Clock zone={zone} timeZone={timeZone} />
         {sep}
-        {([[2, "%", t("Хувиар", "Percent")], [1, "log", t("Логарифм", "Logarithmic")]] as const).map(([m, label, name]) => (
+        {([[2, "%", "Percent scale"], [1, "log", "Log scale"]] as const).map(([m, label, name]) => (
           <button key={m} type="button" aria-pressed={scale.mode === m} title={name} onClick={() => setScale((s) => ({ ...s, mode: s.mode === m ? 0 : m }))}
             className={`h-8 min-w-8 shrink-0 rounded-md px-1.5 font-medium ${scale.mode === m ? "text-sky-300" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"}`}>{label}</button>
         ))}
-        <button type="button" aria-pressed={scale.auto} title={t("Үнийн хуваарийг автоматаар тааруулах", "Fit the price scale automatically")}
+        <button type="button" aria-pressed={scale.auto} title="Auto (fits data to screen)"
           onClick={() => setScale((s) => ({ ...s, auto: !s.auto }))}
           className={`h-8 min-w-8 shrink-0 rounded-md px-1.5 font-medium ${scale.auto ? "text-sky-300" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"}`}>auto</button>
       </div>

@@ -144,7 +144,7 @@ export function DemoTerminal({ accounts, initial, levels, context, paid }: { acc
       <FullscreenExit fs={fs} />
 
       {/* The account, as XM's top bar shows it: which demo account, its equity and the running profit. */}
-      <section className="card flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5" aria-label={t("Данс", "Account")}>
+      <section className={`card flex-wrap items-center gap-x-3 gap-y-2 py-2.5 ${full ? "hidden lg:flex" : "flex"}`} aria-label={t("Данс", "Account")}>
         <label className="sr-only" htmlFor="demo-acct">{t("Demo данс", "Demo account")}</label>
         <div className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-zinc-700 bg-zinc-950/60 px-2 py-1.5">
           <span className="rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">Demo</span>
@@ -186,19 +186,19 @@ export function DemoTerminal({ accounts, initial, levels, context, paid }: { acc
               )}
             </div>
             <CandleChart bare levels={levels} bot={bot} owner="demo" trade={trade} onPickPrice={onPick} onPlan={onPlan} fs={fs}
-              height={fs.full ? "h-[calc(100dvh-260px)] min-h-[360px]" : "h-[58dvh] max-h-[640px] min-h-[340px] lg:h-[62dvh]"} />
+              height={fs.full ? "h-[calc(100dvh-400px)] min-h-[280px] lg:h-[calc(100dvh-260px)]" : "h-[58dvh] max-h-[640px] min-h-[340px] lg:h-[62dvh]"} />
             <dl className="flex gap-x-5 overflow-x-auto border-t border-zinc-800 px-3 py-2 text-xs [scrollbar-width:none]">
               {figs.map(([k, v2, cls]) => <div key={k} className="flex shrink-0 gap-1.5"><dt className="text-zinc-500">{k}:</dt><dd className={`font-semibold tabular-nums ${cls}`}>{v2}</dd></div>)}
             </dl>
           </section>
           {(context.next || context.bias) && (
-            <section className="card flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label={t("Зах зээлийн нөхцөл", "Market context")}>
+            <section className={`card flex-wrap gap-x-6 gap-y-2 text-sm ${full ? "hidden lg:flex" : "flex"}`} aria-label={t("Зах зээлийн нөхцөл", "Market context")}>
               {context.bias && <p className="text-zinc-300">{t("Site-ын үнэлгээ", "The site's reading")}: <b className="text-zinc-100">{context.bias.label}</b> <span className="text-zinc-500 tabular-nums">· {t("авагч", "buyers")} {context.bias.buyerPct}%</span></p>}
               {context.next && <p className="text-zinc-300">{t("Дараагийн чухал мэдээ", "Next key release")}: <b className="text-zinc-100">{context.next.title}</b> <span className="text-zinc-500 tabular-nums">· {v.dateTime(new Date(context.next.at))}</span></p>}
             </section>
           )}
         </div>
-        <div className="space-y-3 sm:space-y-4">
+        <div className={`space-y-3 sm:space-y-4 ${full ? "hidden lg:block" : ""}`}>
           <div className="hidden lg:block">{ticket(false)}</div>
           <DemoBot view={view} price={price} paid={paid} canOpenAnother={accounts.length < 3} onDone={onDone}
             onOpenedForBot={(id) => { router.push(`/demo?a=${id}`); router.refresh(); }} />
@@ -206,7 +206,7 @@ export function DemoTerminal({ accounts, initial, levels, context, paid }: { acc
         </div>
       </div>
 
-      <section className="card px-0 pb-2 pt-0 sm:px-0">
+      <section className={`card px-0 pb-2 pt-0 sm:px-0 ${full ? "hidden lg:block" : ""}`}>
         <div role="tablist" aria-label={t("Арилжаа", "Trades")} className="flex overflow-x-auto border-b border-zinc-800 px-2">
           {tabBtn("positions", t(`Нээлттэй (${view.positions.length})`, `Open (${view.positions.length})`))}
           {tabBtn("pending", t(`Захиалга (${view.pending.length})`, `Orders (${view.pending.length})`))}
@@ -231,7 +231,7 @@ export function DemoTerminal({ accounts, initial, levels, context, paid }: { acc
         </div>
       </section>
 
-      <DemoGuide />
+      {!full && <DemoGuide />}
 
       {/* On a phone: SELL and BUY stay under the thumb above the tab bar; either opens the order panel as a sheet. */}
       <div aria-hidden className="h-20 lg:hidden" />
@@ -239,7 +239,7 @@ export function DemoTerminal({ accounts, initial, levels, context, paid }: { acc
       <div aria-live="polite" className="pointer-events-none fixed right-4 top-20 z-[95] flex w-72 flex-col gap-2">
         {toasts.map((x) => <p key={x.id} className={`pointer-events-auto rounded-xl border bg-zinc-900 px-4 py-3 text-sm shadow-lg ${x.tone > 0 ? "border-emerald-500/50 text-emerald-200" : x.tone < 0 ? "border-red-500/50 text-red-200" : "border-zinc-700 text-zinc-100"}`}>{x.text}</p>)}
       </div>
-      <div className="fixed inset-x-2.5 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-[75] mx-auto flex max-w-xl gap-1.5 rounded-2xl border border-zinc-700 bg-zinc-900/95 p-1.5 shadow-2xl backdrop-blur lg:hidden" role="group" aria-label={t("Хурдан захиалга", "Quick order")}>
+      <div className={`fixed inset-x-2.5 ${full ? "bottom-[calc(env(safe-area-inset-bottom)+0.5rem)]" : "bottom-[calc(env(safe-area-inset-bottom)+5rem)]"} z-[75] mx-auto flex max-w-xl gap-1.5 rounded-2xl border border-zinc-700 bg-zinc-900/95 p-1.5 shadow-2xl backdrop-blur lg:hidden`} role="group" aria-label={t("Хурдан захиалга", "Quick order")}>
         {(["SELL", "BUY"] as const).map((s) => (
           <button key={s} type="button" onClick={() => void quick(s)} disabled={!price}
             className={`flex min-h-12 flex-1 flex-col justify-center rounded-xl px-3 text-white disabled:opacity-40 ${s === "BUY" ? "order-3 items-end bg-emerald-500" : "order-1 items-start bg-red-500"}`}>

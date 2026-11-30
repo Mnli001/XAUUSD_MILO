@@ -3340,76 +3340,6 @@
   "file": "src/components/BotTradeHistory.tsx"
  },
  {
-  "h": "eaa73891",
-  "en": "Candles",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "9808f547",
-  "en": "Line",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "1d881ee1",
-  "en": "Timeframe",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "309a2279",
-  "en": "Chart type",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "9f960452",
-  "en": "Undo (Ctrl+Z)",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "71fd4acf",
-  "en": "Undo",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "81ada48b",
-  "en": "Redo (Ctrl+Y)",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "7412e5e9",
-  "en": "Redo",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "cc462935",
-  "en": "Take a snapshot (PNG)",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "8185898b",
-  "en": "Take a snapshot",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "6d4681ab",
-  "en": "pane",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "24446c78",
-  "en": "Day levels (Pivot, R1, S1)",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "d88f264a",
-  "en": "My trades",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "00e71986",
-  "en": "Robot trades",
-  "file": "src/components/CandleChart.tsx"
- },
- {
   "h": "2e7e4ae3",
   "en": "Loading…",
   "file": "src/components/CandleChart.tsx"
@@ -3427,21 +3357,6 @@
  {
   "h": "53d32b4c",
   "en": "Could not load chart data. Reload the page.",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "ff1537fa",
-  "en": "Percent",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "3f5e8ca4",
-  "en": "Logarithmic",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "0e44b40d",
-  "en": "Fit the price scale automatically",
   "file": "src/components/CandleChart.tsx"
  },
  {
@@ -3502,6 +3417,11 @@
  {
   "h": "cca3205e",
   "en": "Condition",
+  "file": "src/components/ConditionAlerts.tsx"
+ },
+ {
+  "h": "1d881ee1",
+  "en": "Timeframe",
   "file": "src/components/ConditionAlerts.tsx"
  },
  {
@@ -6335,224 +6255,14 @@
   "file": "src/components/TodayCards.tsx"
  },
  {
-  "h": "2ecca61d",
-  "en": "Colour",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "3b42dfbf",
-  "en": "Width",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "01be36b6",
-  "en": "Line style",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "6325e5e4",
-  "en": "Edit text",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "9c799975",
-  "en": "Unlock",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "71b42d62",
-  "en": "Lock",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "d143cd22",
-  "en": "Clone",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "43790c3c",
-  "en": "Delete (Delete)",
-  "file": "src/components/chart/DrawStyleBar.tsx"
- },
- {
-  "h": "af20b19a",
-  "en": "Extended line",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "9f6da601",
-  "en": "Horizontal line",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "c2fe95b5",
-  "en": "Horizontal ray",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "0af0875b",
-  "en": "Vertical line",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "400e7120",
-  "en": "Long position (BUY plan)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "b9281166",
-  "en": "Short position (SELL plan)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "10c2e326",
-  "en": "Arrow",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "731f8333",
-  "en": "Rectangle (zone)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "812746a9",
-  "en": "Circle",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "b61e45f1",
-  "en": "Ellipse",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "e58886a5",
-  "en": "Triangle",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "25a855b4",
-  "en": "Curve",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "3e142d5e",
-  "en": "Text",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "68e6cb10",
-  "en": "Icon",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "97619c7f",
-  "en": "Measure",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "15a38d0c",
-  "en": "Zoom in (drag a box)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "b663d53b",
-  "en": "Cross",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "386d9fc0",
-  "en": "Dot",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "700b2b05",
-  "en": "Eraser",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "8a1a00dc",
-  "en": "Lines",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "ba7684ce",
-  "en": "Patterns",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "5cc01088",
-  "en": "Positions and ranges",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "f71291b0",
-  "en": "Brushes and shapes",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "06ae7b6b",
-  "en": "More tools",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "eea425de",
-  "en": "Drawing tools",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "04bc80d4",
-  "en": "Cursors",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "15037b04",
-  "en": "Place an icon",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "4f3c59e6",
-  "en": "Magnet: snaps to the candle's high, low, open or close",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "63c3fb8f",
-  "en": "Weak magnet (snaps when near)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "706afa5f",
-  "en": "Strong magnet (always snaps)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "328667f8",
-  "en": "Keep drawing (use a tool again and again)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "475a0f06",
-  "en": "Keep drawing",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "889ee170",
-  "en": "Lock all drawings",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "5647b181",
-  "en": "Hide all drawings",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
   "h": "36fb2bb4",
   "en": "Press again to remove all",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "51e55251",
-  "en": "Remove all drawings",
-  "file": "src/components/chart/DrawToolbar.tsx"
+  "h": "3e142d5e",
+  "en": "Text",
+  "file": "src/components/chart/DrawingLayer.tsx"
  },
  {
   "h": "7feb0bcc",

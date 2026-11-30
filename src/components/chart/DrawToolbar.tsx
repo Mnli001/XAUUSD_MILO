@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ICONS, parseDrawings, type DrawKind, type Drawing } from "@/lib/chartDraw";
-import type { T } from "@/lib/i18n";
 import { useViewer } from "../PrefsProvider";
 import type { Cursor, MagnetMode, Tool } from "./DrawingLayer";
 import { Popover as Flyout, menuRow } from "./Popover";
@@ -126,32 +125,31 @@ export function Icon({ d, className = "h-[18px] w-[18px]" }: { d: string; classN
   return <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 
-export function toolName(k: Tool, t: T): string {
-  const n: Record<Tool, string> = {
-    trend: "Trend line", ray: "Ray", info: "Info line", extended: t("Сунасан шугам", "Extended line"), angle: "Trend angle",
-    hline: t("Хэвтээ шугам", "Horizontal line"), hray: t("Хэвтээ ray", "Horizontal ray"), vline: t("Босоо шугам", "Vertical line"), cross: "Cross line",
-    channel: "Parallel channel", regression: "Regression trend", pitchfork: "Pitchfork",
-    fib: "Fib retracement", fibext: "Trend-based fib extension", fibtime: "Fib time zone",
-    xabcd: "XABCD pattern", abcd: "ABCD pattern", hs: "Head and shoulders", threedrives: "Three drives", elliott: "Elliott impulse wave (12345)", elliottabc: "Elliott correction wave (ABC)",
-    long: t("Long position (BUY төлөвлөгөө)", "Long position (BUY plan)"), short: t("Short position (SELL төлөвлөгөө)", "Short position (SELL plan)"),
-    prange: "Price range", drange: "Date range", dprange: "Date and price range",
-    brush: "Brush", highlighter: "Highlighter", arrow: t("Сум", "Arrow"), arrowup: "Arrow mark up", arrowdown: "Arrow mark down",
-    rect: t("Тэгш өнцөгт (бүс)", "Rectangle (zone)"), circle: t("Тойрог", "Circle"), ellipse: t("Эллипс", "Ellipse"), path: "Path", polyline: "Polyline", tri: t("Гурвалжин", "Triangle"), curve: t("Муруй", "Curve"),
-    text: t("Текст", "Text"), callout: "Callout", pricelabel: "Price label", flag: "Flag mark", icon: t("Дүрс", "Icon"),
-    measure: t("Хэмжих (ruler)", "Measure"), zoom: t("Томруулах (хүрээ татах)", "Zoom in (drag a box)"),
-  };
-  return n[k];
-}
-const cursorName = (c: Cursor, t: T) => ({ cross: t("Загалмай", "Cross"), dot: t("Цэг", "Dot"), arrow: t("Сум", "Arrow"), eraser: t("Баллуур", "Eraser") }[c]);
+/** Each tool by its English name, as TradingView names it (the site keeps trading words in English). */
+export const TOOL_NAMES: Record<Tool, string> = {
+  trend: "Trend line", ray: "Ray", info: "Info line", extended: "Extended line", angle: "Trend angle",
+  hline: "Horizontal line", hray: "Horizontal ray", vline: "Vertical line", cross: "Cross line",
+  channel: "Parallel channel", regression: "Regression trend", pitchfork: "Pitchfork",
+  fib: "Fib retracement", fibext: "Trend-based fib extension", fibtime: "Fib time zone",
+  xabcd: "XABCD pattern", abcd: "ABCD pattern", hs: "Head and shoulders", threedrives: "Three drives pattern", elliott: "Elliott impulse wave (12345)", elliottabc: "Elliott correction wave (ABC)",
+  long: "Long position", short: "Short position", prange: "Price range", drange: "Date range", dprange: "Date and price range",
+  brush: "Brush", highlighter: "Highlighter", arrow: "Arrow", arrowup: "Arrow mark up", arrowdown: "Arrow mark down",
+  rect: "Rectangle", circle: "Circle", ellipse: "Ellipse", path: "Path", polyline: "Polyline", tri: "Triangle", curve: "Curve",
+  text: "Text", callout: "Callout", pricelabel: "Price label", flag: "Flag mark", icon: "Icon",
+  measure: "Measure", zoom: "Zoom in",
+};
+export const toolName = (k: Tool) => TOOL_NAMES[k];
+const CURSOR_NAMES: Record<Cursor, string> = { cross: "Cross", dot: "Dot", arrow: "Arrow", eraser: "Eraser" };
+const cursorName = (c: Cursor) => CURSOR_NAMES[c];
 
-type Group = { id: string; title: (t: T) => string; items: (Tool | "|")[] };
+type Group = { id: string; title: string; items: (Tool | "|")[] };
 const GROUPS: Group[] = [
-  { id: "lines", title: (t) => t("Шугамууд", "Lines"), items: ["trend", "ray", "info", "extended", "angle", "|", "hline", "hray", "vline", "cross", "|", "channel", "regression", "pitchfork"] },
-  { id: "fib", title: () => "Fibonacci", items: ["fib", "fibext", "fibtime"] },
-  { id: "patterns", title: (t) => t("Хэв загвар", "Patterns"), items: ["xabcd", "abcd", "hs", "threedrives", "|", "elliott", "elliottabc"] },
-  { id: "forecast", title: (t) => t("Төлөвлөгөө, хэмжээ", "Positions and ranges"), items: ["long", "short", "|", "prange", "drange", "dprange"] },
-  { id: "shapes", title: (t) => t("Бийр, дүрс", "Brushes and shapes"), items: ["brush", "highlighter", "|", "arrow", "arrowup", "arrowdown", "|", "rect", "circle", "ellipse", "tri", "path", "polyline", "curve"] },
-  { id: "text", title: (t) => t("Текст", "Text"), items: ["text", "callout", "pricelabel", "flag"] },
+  { id: "lines", title: "Lines", items: ["trend", "ray", "info", "extended", "angle", "|", "hline", "hray", "vline", "cross", "|", "channel", "regression", "pitchfork"] },
+  { id: "fib", title: "Fibonacci", items: ["fib", "fibext", "fibtime"] },
+  { id: "patterns", title: "Patterns", items: ["xabcd", "abcd", "hs", "threedrives", "|", "elliott", "elliottabc"] },
+  { id: "forecast", title: "Forecasting and measurement", items: ["long", "short", "|", "prange", "drange", "dprange"] },
+  { id: "shapes", title: "Brushes and shapes", items: ["brush", "highlighter", "|", "arrow", "arrowup", "arrowdown", "|", "rect", "circle", "ellipse", "tri", "path", "polyline", "curve"] },
+  { id: "text", title: "Text and notes", items: ["text", "callout", "pricelabel", "flag"] },
 ];
 
 /**
@@ -177,7 +175,7 @@ export function DrawToolbar({ tool, setTool, cursor, setCursor, magnetMode, setM
   };
   const phone = () => typeof window !== "undefined" && window.innerWidth < 640;
   const caret = (id: string) => (
-    <button type="button" onClick={toggle(id)} tabIndex={-1} aria-label={t("Бусад хэрэгсэл", "More tools")} aria-expanded={open?.id === id}
+    <button type="button" onClick={toggle(id)} tabIndex={-1} aria-label="More tools" aria-expanded={open?.id === id}
       className="absolute -right-0.5 bottom-0 hidden h-4 w-3.5 items-end justify-end text-zinc-500 hover:text-zinc-100 sm:flex">
       <svg aria-hidden viewBox="0 0 8 8" className="h-2 w-2"><path d="M8 2v6H2z" fill="currentColor" /></svg>
     </button>
@@ -186,16 +184,16 @@ export function DrawToolbar({ tool, setTool, cursor, setCursor, magnetMode, setM
   const sep = <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-zinc-800 sm:mx-1 sm:my-1 sm:h-px sm:w-auto sm:self-auto" />;
 
   return (
-    <div role="toolbar" aria-label={t("Зурах хэрэгсэл", "Drawing tools")} className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-zinc-800 p-1 [scrollbar-width:none] sm:flex-col sm:items-stretch sm:overflow-visible sm:border-r">
+    <div role="toolbar" aria-label="Drawing tools" className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-zinc-800 p-1 [scrollbar-width:none] sm:flex-col sm:items-stretch sm:overflow-visible sm:border-r">
       {/* Cursors */}
       <div data-group className="relative shrink-0">
-        <button type="button" className={btn(tool === null)} onClick={(e) => (phone() ? toggle("cursor")(e) : setTool(null))} title={cursorName(cursor, t)} aria-label={cursorName(cursor, t)} aria-pressed={tool === null}><Icon d={P[cursor]} /></button>
+        <button type="button" className={btn(tool === null)} onClick={(e) => (phone() ? toggle("cursor")(e) : setTool(null))} title={cursorName(cursor)} aria-label={cursorName(cursor)} aria-pressed={tool === null}><Icon d={P[cursor]} /></button>
         {caret("cursor")}
       </div>
       {open?.id === "cursor" && (
-        <Flyout anchor={open.el} onClose={close} title={t("Курсор", "Cursors")}>
+        <Flyout anchor={open.el} onClose={close} title="Cursors">
           {(["cross", "dot", "arrow", "eraser"] as Cursor[]).map((c) => (
-            <button key={c} type="button" role="menuitemradio" aria-checked={cursor === c} className={row(cursor === c)} onClick={() => { setCursor(c); setTool(null); close(); }}><Icon d={P[c]} />{cursorName(c, t)}</button>
+            <button key={c} type="button" role="menuitemradio" aria-checked={cursor === c} className={row(cursor === c)} onClick={() => { setCursor(c); setTool(null); close(); }}><Icon d={P[c]} />{cursorName(c)}</button>
           ))}
         </Flyout>
       )}
@@ -205,13 +203,13 @@ export function DrawToolbar({ tool, setTool, cursor, setCursor, magnetMode, setM
         const shown = active ? tool! : current;
         return (
           <div key={g.id} data-group className="relative shrink-0">
-            <button type="button" className={btn(active)} onClick={(e) => (phone() ? toggle(g.id)(e) : pick(g.id, shown))} title={toolName(shown, t)} aria-label={toolName(shown, t)} aria-pressed={active}><Icon d={iconPath(shown)} /></button>
+            <button type="button" className={btn(active)} onClick={(e) => (phone() ? toggle(g.id)(e) : pick(g.id, shown))} title={toolName(shown)} aria-label={toolName(shown)} aria-pressed={active}><Icon d={iconPath(shown)} /></button>
             {caret(g.id)}
             {open?.id === g.id && (
-              <Flyout anchor={open.el} onClose={close} title={g.title(t)}>
+              <Flyout anchor={open.el} onClose={close} title={g.title}>
                 {g.items.map((k, i) => k === "|"
                   ? <hr key={i} className="my-1 border-zinc-800" />
-                  : <button key={k} type="button" role="menuitemradio" aria-checked={tool === k} className={row(tool === k)} onClick={() => pick(g.id, k)}><Icon d={iconPath(k)} />{toolName(k, t)}</button>)}
+                  : <button key={k} type="button" role="menuitemradio" aria-checked={tool === k} className={row(tool === k)} onClick={() => pick(g.id, k)}><Icon d={iconPath(k)} />{toolName(k)}</button>)}
               </Flyout>
             )}
           </div>
@@ -219,10 +217,10 @@ export function DrawToolbar({ tool, setTool, cursor, setCursor, magnetMode, setM
       })}
       {/* Icons */}
       <div data-group className="relative shrink-0">
-        <button type="button" className={btn(tool === "icon")} onClick={(e) => (phone() ? toggle("icons")(e) : setTool(tool === "icon" ? null : "icon"))} title={toolName("icon", t)} aria-label={toolName("icon", t)} aria-pressed={tool === "icon"}><span className="text-base leading-none">{icon}</span></button>
+        <button type="button" className={btn(tool === "icon")} onClick={(e) => (phone() ? toggle("icons")(e) : setTool(tool === "icon" ? null : "icon"))} title={toolName("icon")} aria-label={toolName("icon")} aria-pressed={tool === "icon"}><span className="text-base leading-none">{icon}</span></button>
         {caret("icons")}
         {open?.id === "icons" && (
-          <Flyout anchor={open.el} onClose={close} title={t("Дүрс тавих", "Place an icon")}>
+          <Flyout anchor={open.el} onClose={close} title="Icons">
             <div className="grid grid-cols-5 gap-1 p-1">
               {ICONS.map((e) => <button key={e} type="button" className={`flex h-11 items-center justify-center rounded-lg text-xl ${icon === e ? "bg-sky-500/20" : "hover:bg-zinc-800"}`} onClick={() => { setIcon(e); setTool("icon"); close(); }} aria-label={e}>{e}</button>)}
             </div>
@@ -230,29 +228,29 @@ export function DrawToolbar({ tool, setTool, cursor, setCursor, magnetMode, setM
         )}
       </div>
       {sep}
-      <button type="button" className={btn(tool === "measure")} onClick={() => setTool(tool === "measure" ? null : "measure")} title={toolName("measure", t)} aria-label={toolName("measure", t)} aria-pressed={tool === "measure"}><Icon d={P.measure} /></button>
-      <button type="button" className={btn(tool === "zoom")} onClick={() => setTool(tool === "zoom" ? null : "zoom")} title={toolName("zoom", t)} aria-label={toolName("zoom", t)} aria-pressed={tool === "zoom"}><Icon d={P.zoom} /></button>
+      <button type="button" className={btn(tool === "measure")} onClick={() => setTool(tool === "measure" ? null : "measure")} title={toolName("measure")} aria-label={toolName("measure")} aria-pressed={tool === "measure"}><Icon d={P.measure} /></button>
+      <button type="button" className={btn(tool === "zoom")} onClick={() => setTool(tool === "zoom" ? null : "zoom")} title={toolName("zoom")} aria-label={toolName("zoom")} aria-pressed={tool === "zoom"}><Icon d={P.zoom} /></button>
       {sep}
       <div data-group className="relative shrink-0">
         <button type="button" className={btn(magnetMode !== "off")} onClick={(e) => (phone() ? toggle("magnet")(e) : setMagnet(magnetMode === "off" ? "weak" : "off"))} aria-pressed={magnetMode !== "off"}
-          title={t("Magnet: лааны high/low/open/close руу наалдана", "Magnet: snaps to the candle's high, low, open or close")} aria-label="Magnet">
+          title="Magnet" aria-label="Magnet">
           <Icon d={P.magnet} />{magnetMode === "strong" && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-sky-400" />}
         </button>
         {caret("magnet")}
         {open?.id === "magnet" && (
           <Flyout anchor={open.el} onClose={close} title="Magnet">
-            {([["off", t("Унтраах", "Off")], ["weak", t("Сул magnet (ойртвол наалдана)", "Weak magnet (snaps when near)")], ["strong", t("Хүчтэй magnet (үргэлж наалдана)", "Strong magnet (always snaps)")]] as [MagnetMode, string][]).map(([m, name]) => (
+            {([["off", "Magnet off"], ["weak", "Weak magnet"], ["strong", "Strong magnet"]] as [MagnetMode, string][]).map(([m, name]) => (
               <button key={m} type="button" role="menuitemradio" aria-checked={magnetMode === m} className={row(magnetMode === m)} onClick={() => { setMagnet(m); close(); }}><Icon d={P.magnet} />{name}</button>
             ))}
           </Flyout>
         )}
       </div>
-      <button type="button" className={btn(keep)} onClick={() => setKeep(!keep)} aria-pressed={keep} title={t("Зурах горимд үлдэх (нэг хэрэгслээр олон удаа зурах)", "Keep drawing (use a tool again and again)")} aria-label={t("Зурах горимд үлдэх", "Keep drawing")}><Icon d={P.keep} /></button>
-      <button type="button" className={btn(locked)} onClick={() => setLocked(!locked)} aria-pressed={locked} title={t("Бүх зургийг түгжих", "Lock all drawings")} aria-label={t("Бүх зургийг түгжих", "Lock all drawings")}><Icon d={locked ? P.lock : P.unlock} /></button>
-      <button type="button" className={btn(hidden)} onClick={() => setHidden(!hidden)} aria-pressed={hidden} title={t("Бүх зургийг нуух", "Hide all drawings")} aria-label={t("Бүх зургийг нуух", "Hide all drawings")}><Icon d={hidden ? P.eyeoff : P.eye} /></button>
+      <button type="button" className={btn(keep)} onClick={() => setKeep(!keep)} aria-pressed={keep} title="Keep drawing" aria-label="Keep drawing"><Icon d={P.keep} /></button>
+      <button type="button" className={btn(locked)} onClick={() => setLocked(!locked)} aria-pressed={locked} title="Lock all drawings" aria-label="Lock all drawings"><Icon d={locked ? P.lock : P.unlock} /></button>
+      <button type="button" className={btn(hidden)} onClick={() => setHidden(!hidden)} aria-pressed={hidden} title="Hide all drawings" aria-label="Hide all drawings"><Icon d={hidden ? P.eyeoff : P.eye} /></button>
       <button type="button" className={`${btn(sure)} ${sure ? "text-red-300" : ""}`} disabled={count === 0}
         onClick={() => { if (sure) { onClear(); setSure(false); } else { setSure(true); window.setTimeout(() => setSure(false), 3000); } }}
-        title={sure ? t("Дахин дарвал бүгд устна", "Press again to remove all") : t("Бүх зургийг арилгах", "Remove all drawings")} aria-label={t("Бүх зургийг арилгах", "Remove all drawings")}>
+        title={sure ? t("Дахин дарвал бүгд устна", "Press again to remove all") : "Remove drawings"} aria-label="Remove drawings">
         {sure ? <span className="text-[10px] font-bold">OK?</span> : <span className={count ? "" : "opacity-30"}><Icon d={P.trash} /></span>}
       </button>
     </div>

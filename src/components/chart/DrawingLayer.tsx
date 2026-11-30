@@ -38,7 +38,7 @@ function span(ms: number): string {
  * the layer takes the clicks (or a press and drag, which suits a finger); otherwise only the drawings do, to select
  * and drag them, and the chart pans as usual.
  */
-export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setDrawings, selected, setSelected, magnetMode, style, keep, locked, hidden, cursor, onPlan, svgRef, editNonce }: {
+export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setDrawings, selected, setSelected, magnetMode, style, keep, locked, hidden, cursor, onPlan, svgRef, editNonce, onZoomed }: {
   getHandle: () => ChartHandle | null; version: number;
   tool: Tool | null; setTool: (k: Tool | null) => void;
   drawings: Drawing[]; setDrawings: (f: (d: Drawing[]) => Drawing[]) => void;
@@ -53,6 +53,8 @@ export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setD
   svgRef?: React.RefObject<SVGSVGElement | null>;
   /** Opens the note editor of a text drawing (from the style bar). */
   editNonce?: { id: string; n: number } | null;
+  /** The zoom box fixed the price scale: the chart's "auto" is off until turned on again. */
+  onZoomed?: () => void;
 }) {
   const { t } = useViewer();
   const own = useRef<SVGSVGElement>(null);
@@ -164,7 +166,7 @@ export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setD
         const l1 = hh.chart.timeScale().coordinateToLogical(Math.min(a.x, b.x)), l2 = hh.chart.timeScale().coordinateToLogical(Math.max(a.x, b.x));
         if (l1 !== null && l2 !== null) hh.chart.timeScale().setVisibleLogicalRange({ from: l1, to: l2 });
         const lo = Math.min(pts[0].p, pts[1].p), hi = Math.max(pts[0].p, pts[1].p);
-        try { hh.chart.priceScale("right").setVisibleRange({ from: lo, to: hi }); } catch { /* an older chart */ }
+        try { hh.chart.priceScale("right").setVisibleRange({ from: lo, to: hi }); onZoomed?.(); } catch { /* an older chart */ }
       }
       setTool(null);
       return;
@@ -181,7 +183,66 @@ export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setD
     setSelected(d.id);
     if (TEXTY.has(kind)) setEditing(d.id);
     if (!keep || TEXTY.has(kind)) setTool(null);
-  }, [getHandle, keep, setDrawings, setSelected, setTool, style, toXY]);
+  }, [getHandle, keep, setDrawings, setSelected, setTool, style, toXY, onZoomed]);
+
+  // Measuring without picking a tool, as MT5 and TradingView allow: a long press on a phone, or Shift and drag with
+  // a mouse, starts a ruler from that point; it follows the finger and stays until the next tap. The chart stops
+  // panning while it measures.
+  const gestureRef = useRef({ fromEvent, tool, finish });
+  useEffect(() => { gestureRef.current = { fromEvent, tool, finish }; });
+  useEffect(() => {
+    const host = box.current?.parentElement;
+    const h = getHandle();
+    if (!host || !h) return;
+    let timer = 0, start: XY | null = null, last: PointerEvent | null = null, pts: Pt[] | null = null;
+    const begin = (e: PointerEvent) => {
+      const pt = gestureRef.current.fromEvent(e, true);
+      if (!pt) return;
+      pts = [pt, pt];
+      try { h.chart.applyOptions({ handleScroll: false, handleScale: false }); } catch { /* the chart is being rebuilt */ }
+      setRuler(null);
+      setDraft({ kind: "measure", pts, down: null });
+      try { navigator.vibrate?.(12); } catch { /* no vibration */ }
+    };
+    const down = (e: PointerEvent) => {
+      if (gestureRef.current.tool || e.button > 0) return;
+      start = { x: e.clientX, y: e.clientY };
+      last = e;
+      if (e.pointerType === "mouse") { if (e.shiftKey) { e.preventDefault(); begin(e); } return; }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { if (last) begin(last); }, 450);
+    };
+    const move = (e: PointerEvent) => {
+      last = e;
+      if (!pts) { if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) window.clearTimeout(timer); return; }
+      const pt = gestureRef.current.fromEvent(e, true);
+      if (pt) { pts = [pts[0], pt]; setDraft({ kind: "measure", pts, down: null }); }
+    };
+    const up = () => {
+      window.clearTimeout(timer);
+      start = null;
+      if (!pts) return;
+      const done = pts;
+      pts = null;
+      try { h.chart.applyOptions({ handleScroll: true, handleScale: true }); } catch { /* the chart is being rebuilt */ }
+      setDraft(null);
+      setRuler({ a: done[0], b: done[1] });
+    };
+    const menu = (e: Event) => { if (pts || start) e.preventDefault(); };
+    host.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    host.addEventListener("contextmenu", menu);
+    return () => {
+      window.clearTimeout(timer);
+      host.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+      host.removeEventListener("contextmenu", menu);
+    };
+  }, [getHandle, version, box]);
 
   // Escape lets go; Delete removes the selected drawing; Enter finishes a path.
   useEffect(() => {
@@ -302,6 +363,7 @@ export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setD
   const pill = (x: number, y: number, lines: string[], c: string) => {
     const w = Math.max(...lines.map((l) => l.length)) * 6.6 + 14, hh = lines.length * 15 + 8;
     const bx = Math.min(Math.max(2, x - w / 2), Math.max(2, W - w - 2));
+    y = Math.min(Math.max(4, y), Math.max(4, H - hh - 4)); // kept inside the plot
     return (
       <g style={{ pointerEvents: "none" }}>
         <rect x={bx} y={y} width={w} height={hh} rx={5} style={{ fill: c, fillOpacity: 0.92 }} />
@@ -316,9 +378,11 @@ export function DrawingLayer({ getHandle, version, tool, setTool, drawings, setD
     const m = measure(a, b, opens(), h!.step);
     const c = m.dp >= 0 ? "#2962ff" : "#f23645";
     const x = Math.min(A.x, B.x), y = Math.min(A.y, B.y), w = Math.abs(B.x - A.x), hh = Math.abs(B.y - A.y);
-    const lines = kind === "prange" ? [`${m.dp >= 0 ? "+" : ""}${px(m.dp)} (${m.pct.toFixed(2)}%)`]
+    // As MT5 says it: points (a point is $0.01 on gold), the percent, and the bars.
+    const pts = `${Math.round(m.dp * 100)} points (${m.pct >= 0 ? "+" : ""}${m.pct.toFixed(2)}%)`;
+    const lines = kind === "prange" ? [`${m.dp >= 0 ? "+" : ""}${px(m.dp)} · ${pts}`]
       : kind === "drange" ? [`${m.bars} bars, ${span(m.ms)}`]
-      : [`${m.dp >= 0 ? "+" : ""}${px(m.dp)} (${m.pct.toFixed(2)}%)`, `${m.bars} bars, ${span(m.ms)}`];
+      : [`${m.dp >= 0 ? "+" : ""}${px(m.dp)} · ${pts}`, `${m.bars} bars, ${span(m.ms)}`];
     const midX = (A.x + B.x) / 2, midY = (A.y + B.y) / 2;
     return (
       <g key={key}>
