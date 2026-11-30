@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { hasAccess } from "@/lib/access";
-import { PASS_PCT, chapterOf, findLesson, lessonLocked, nextLesson, prevLesson } from "@/lib/learn/course";
+import { PASS_PCT, chapterOf, findLesson, lessonLocked, nextLesson, prevLesson, publicQuiz } from "@/lib/learn/course";
 import { courseProgress } from "@/lib/learn/progress";
 import { submitQuizAction } from "@/lib/actions/learn";
 import { LessonBlocks } from "@/components/learn/LessonBlocks";
@@ -45,7 +45,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
       ) : (
         <>
           <LessonBlocks blocks={lesson.blocks} t={t} />
-          <Quiz lessonId={id} questions={lesson.quiz} submit={submitQuizAction} next={next ? { href: `/learn/${next.id}`, title: next.title } : null} passPct={PASS_PCT} best={best} />
+          <Quiz lessonId={id} questions={publicQuiz(lesson)} submit={submitQuizAction} next={next ? { href: `/learn/${next.id}`, title: next.title } : null} passPct={PASS_PCT} best={best} />
         </>
       )}
 

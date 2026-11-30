@@ -47,3 +47,25 @@ export function gradeQuiz(l: Lesson, answers: readonly number[]): Grade {
   const score = correct.filter(Boolean).length;
   return { score, total: l.quiz.length, passed: score * 100 >= PASS_PCT * l.quiz.length, correct };
 }
+
+/** A question as the lesson page may hold it: no answer, no explanation (those come back only after checking). */
+export type PublicQuestion = { q: string; options: string[] };
+export const publicQuiz = (l: Lesson): PublicQuestion[] => l.quiz.map(({ q, options }) => ({ q, options }));
+
+/** The grade, with the answer key and the reasons, for after the answers are checked. */
+export type QuizResult = Grade & { key: number[]; why: string[] };
+export const checkQuiz = (l: Lesson, answers: readonly number[]): QuizResult =>
+  ({ ...gradeQuiz(l, answers), key: l.quiz.map((q) => q.answer), why: l.quiz.map((q) => q.why) });
+
+/**
+ * The order a question's options are shown in: a shuffle fixed by `seed` (lesson id and question number), the same
+ * on the server and in the browser, so the right answer does not sit in the same place question after question.
+ */
+export function optionOrder(seed: string, n: number): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  const next = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  return order;
+}

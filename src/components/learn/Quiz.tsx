@@ -1,25 +1,25 @@
 "use client";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import type { Question } from "@/lib/learn/types";
-import type { Grade } from "@/lib/learn/course";
+import { optionOrder, type PublicQuestion, type QuizResult } from "@/lib/learn/course";
 import { useT } from "../PrefsProvider";
 
 /**
- * A lesson's quiz: pick one answer per question, check them all at once. The server grades and keeps the best score;
- * after checking, every question shows whether it was right and why. Passing opens the next lesson's button.
+ * A lesson's quiz: pick one answer per question, check them all at once. The page holds no answers: the server grades,
+ * keeps the best score and only then sends back the key and the reasons, shown under every question. Options appear
+ * in a fixed shuffled order (optionOrder); what is sent is always the option's own index. Passing opens the next lesson.
  */
 export function Quiz({ lessonId, questions, submit, next, passPct, best }: {
   lessonId: string;
-  questions: Question[];
-  submit: (lessonId: string, answers: number[]) => Promise<Grade | null>;
+  questions: PublicQuestion[];
+  submit: (lessonId: string, answers: number[]) => Promise<QuizResult | null>;
   next: { href: string; title: string } | null;
   passPct: number;
   best: { best: number; total: number; passed: boolean } | null;
 }) {
   const t = useT();
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
-  const [grade, setGrade] = useState<Grade | null>(null);
+  const [grade, setGrade] = useState<QuizResult | null>(null);
   const [missing, setMissing] = useState(false);
   const [pending, start] = useTransition();
 
@@ -45,9 +45,10 @@ export function Quiz({ lessonId, questions, submit, next, passPct, best }: {
               <fieldset disabled={!!grade}>
                 <legend className="text-[16px] font-semibold leading-snug text-zinc-100">{qi + 1}. {q.q}</legend>
                 <div className="mt-2.5 space-y-2">
-                  {q.options.map((o, oi) => {
+                  {optionOrder(`${lessonId}:${qi}`, q.options.length).map((oi) => {
+                    const o = q.options[oi];
                     const picked = answers[qi] === oi;
-                    const tone = grade ? (oi === q.answer ? "border-emerald-400/60 bg-emerald-400/10" : picked ? "border-red-400/60 bg-red-400/10" : "border-zinc-700/60") : picked ? "border-amber-300/70 bg-amber-300/10" : "border-zinc-700/60 hover:border-zinc-500";
+                    const tone = grade ? (oi === grade.key[qi] ? "border-emerald-400/60 bg-emerald-400/10" : picked ? "border-red-400/60 bg-red-400/10" : "border-zinc-700/60") : picked ? "border-amber-300/70 bg-amber-300/10" : "border-zinc-700/60 hover:border-zinc-500";
                     return (
                       <label key={oi} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] border px-3.5 py-2.5 text-[15px] text-zinc-200 transition-colors ${tone}`}>
                         <input type="radio" name={`q${qi}`} checked={picked} onChange={() => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)))} className="h-4 w-4 accent-amber-500" />
@@ -59,7 +60,7 @@ export function Quiz({ lessonId, questions, submit, next, passPct, best }: {
               </fieldset>
               {grade && (
                 <p className={`mt-2 text-sm leading-relaxed ${ok ? "text-emerald-300" : "text-red-300"}`}>
-                  <span className="font-bold">{ok ? t("Зөв. ", "Right. ") : t("Буруу. ", "Wrong. ")}</span><span className="text-zinc-300">{q.why}</span>
+                  <span className="font-bold">{ok ? t("Зөв. ", "Right. ") : t("Буруу. ", "Wrong. ")}</span><span className="text-zinc-300">{grade.why[qi]}</span>
                 </p>
               )}
             </li>

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { COURSE, PASS_PCT, chapterOf, findLesson, gradeQuiz, lessonLocked, nextLesson } from "@/lib/learn/course";
+import { COURSE, PASS_PCT, chapterOf, checkQuiz, findLesson, gradeQuiz, lessonLocked, nextLesson, optionOrder, publicQuiz } from "@/lib/learn/course";
 import { certificateCode, courseProgress, saveQuizResult } from "@/lib/learn/progress";
 import { resetDb } from "./helpers/db";
 import { makeUser } from "./helpers/users";
@@ -99,4 +99,31 @@ test("a certificate number is the same for a member every time, and differs betw
   expect(certificateCode("user-a")).toMatch(/^XAU-[0-9A-F]{8}$/);
   expect(certificateCode("user-a")).toBe(certificateCode("user-a"));
   expect(certificateCode("user-b")).not.toBe(certificateCode("user-a"));
+});
+
+describe("what the quiz page is given", () => {
+  test("the questions reach the page without their answers or explanations", () => {
+    const l = COURSE[1].lessons[0];
+    const pub = publicQuiz(l);
+    expect(pub).toHaveLength(l.quiz.length);
+    for (const q of pub) expect(Object.keys(q).sort()).toEqual(["options", "q"]);
+  });
+
+  test("checking returns the grade with the answer key and the reasons", () => {
+    const l = COURSE[1].lessons[0];
+    const r = checkQuiz(l, l.quiz.map(() => 0));
+    expect(r.key).toEqual(l.quiz.map((q) => q.answer));
+    expect(r.why).toEqual(l.quiz.map((q) => q.why));
+    expect(r.total).toBe(l.quiz.length);
+  });
+
+  test("options are shown in a fixed shuffled order, so the right answer is not always in the same place", () => {
+    const o = optionOrder("2-1:0", 4);
+    expect([...o].sort()).toEqual([0, 1, 2, 3]);
+    expect(optionOrder("2-1:0", 4)).toEqual(o);
+    const at = [0, 0, 0, 0, 0];
+    for (const c of COURSE) for (const l of c.lessons) l.quiz.forEach((q, qi) => { at[optionOrder(`${l.id}:${qi}`, q.options.length).indexOf(q.answer)]++; });
+    const n = at.reduce((a, b) => a + b, 0);
+    for (const k of at.slice(0, 4)) expect(k / n).toBeLessThan(0.4);
+  });
 });
