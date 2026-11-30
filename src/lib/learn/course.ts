@@ -4,6 +4,7 @@ import { CH1 } from "./ch1";
 import { CH2 } from "./ch2";
 import { CH3 } from "./ch3";
 import { CH4 } from "./ch4";
+import { CH5 } from "./ch5";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -17,11 +18,7 @@ export const COURSE: Chapter[] = [
   CH2,
   CH3,
   CH4,
-  {
-    n: 5, title: "Индикатор", paid: false, lessons: [],
-    lede: "EMA, ATR, RSI — юуг хэмждэг, хэрхэн ашиглах вэ.",
-    planned: ["Moving Average (EMA)", "ATR", "RSI", "Олон индикатор яагаад муу вэ"],
-  },
+  CH5,
   {
     n: 6, title: "Эрсдэлийн менежмент", paid: false, lessons: [],
     lede: "Хамгийн чухал бүлэг: хэдийг эрсдэлд оруулах, lot тооцох, урт хугацаанд амьд үлдэх.",

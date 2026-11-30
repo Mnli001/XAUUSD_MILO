@@ -624,6 +624,98 @@ function Fakeout() {
   </Svg>;
 }
 
+
+// ── Chapter 5 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** A smooth line through noisy points: an exponential average of `vals`. */
+const emaOf = (vals: number[], n: number) => { const k = 2 / (n + 1); const out: number[] = []; vals.forEach((v, i) => out.push(i ? v * k + out[i - 1] * (1 - k) : v)); return out; };
+const PRICE = [40, 44, 41, 47, 45, 52, 50, 56, 53, 60, 64, 61, 68, 66, 72, 70, 76, 73, 70, 66, 69, 64, 60, 63, 58, 55, 58, 52, 50, 54];
+
+/** Price with a fast, a middle and a slow EMA. */
+function EmaLines() {
+  const x = (i: number) => 20 + i * 11, y = (v: number) => 200 - (v - 30) * 3.6;
+  const line = (vals: number[], c: string, w = 2) => <polyline points={vals.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" className={c} strokeWidth={w} strokeLinejoin="round" />;
+  return <Svg h={210} label="Үнэ хамгийн их хэлбэлзэнэ, EMA20 ойрхон дагана, EMA50 удаан, EMA200 хамгийн гөлгөр">
+    {line(PRICE, "stroke-zinc-400", 1.5)}
+    {line(emaOf(PRICE, 5), "stroke-amber-300")}
+    {line(emaOf(PRICE, 12), "stroke-sky-400")}
+    {line(emaOf(PRICE, 30), "stroke-violet-400")}
+    <T x={30} y={16} s={11} c={MUTED} a="start">— үнэ</T>
+    <T x={100} y={16} s={11} w={700} c={GOLD} a="start">— EMA20</T>
+    <T x={175} y={16} s={11} w={700} c="fill-sky-300" a="start">— EMA50</T>
+    <T x={250} y={16} s={11} w={700} c="fill-violet-300" a="start">— EMA200</T>
+  </Svg>;
+}
+
+/** Small candles in a quiet stretch, big ones in a busy stretch, with ATR beneath. */
+function AtrBands() {
+  const y = (v: number) => 140 - v * 2;
+  const quiet: [number, number, number, number][] = [[30, 33, 28, 31], [31, 34, 29, 30], [30, 32, 27, 29], [29, 32, 28, 31], [31, 33, 29, 32]];
+  const busy: [number, number, number, number][] = [[32, 44, 30, 42], [42, 50, 33, 36], [36, 52, 34, 50], [50, 58, 38, 41], [41, 54, 36, 52]];
+  return <Svg h={200} label="Тайван үед лаа жижиг, ATR бага; идэвхтэй үед лаа том, ATR их">
+    {quiet.map(([o, h, l, c], i) => <Candle key={i} x={30 + i * 28} o={o} h={h} l={l} c={c} y={y} w={14} />)}
+    {busy.map(([o, h, l, c], i) => <Candle key={i} x={200 + i * 28} o={o} h={h} l={l} c={c} y={y} w={14} />)}
+    <T x={86} y={12} s={12} w={700} c="fill-sky-300">Тайван</T>
+    <T x={256} y={12} s={12} w={700} c={GOLD}>Идэвхтэй</T>
+    <line x1={20} y1={130} x2={340} y2={130} className={LINE} />
+    <polyline points="20,180 60,178 100,179 140,177 180,176 210,168 240,158 270,150 300,146 340,142" fill="none" className="stroke-amber-300" strokeWidth={2.2} />
+    <T x={24} y={146} s={11} c={MUTED} a="start">ATR(14)</T>
+    <T x={86} y={192} s={11} c={MUTED}>≈ $3</T>
+    <T x={300} y={164} s={11} w={700} c={GOLD}>≈ $10</T>
+  </Svg>;
+}
+
+/** RSI under price, with the 70 and 30 lines. */
+function RsiPanel() {
+  const rsi = [52, 58, 63, 70, 76, 74, 68, 60, 52, 45, 38, 31, 26, 29, 37, 46, 55, 61, 58, 54];
+  const x = (i: number) => 30 + i * 16, y = (v: number) => 170 - v * 1.5;
+  return <Svg h={190} label="RSI 70-аас дээш гарвал overbought, 30-аас доош бол oversold">
+    <rect x={30} y={y(100)} width={304} height={y(70) - y(100)} className="fill-red-400/10" />
+    <rect x={30} y={y(30)} width={304} height={y(0) - y(30)} className="fill-emerald-400/10" />
+    {[70, 50, 30].map((v) => <g key={v}>
+      <line x1={30} y1={y(v)} x2={334} y2={y(v)} className={LINE} strokeDasharray={v === 50 ? "2 4" : "5 4"} />
+      <T x={24} y={y(v)} s={11} c={MUTED} a="end">{v}</T>
+    </g>)}
+    <polyline points={rsi.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" className="stroke-violet-400" strokeWidth={2.2} strokeLinejoin="round" />
+    <T x={330} y={y(88)} s={11} w={700} c={DOWN} a="end">Overbought</T>
+    <T x={330} y={y(12)} s={11} w={700} c={UP} a="end">Oversold</T>
+  </Svg>;
+}
+
+/** Price makes a higher high while RSI makes a lower high. */
+function Divergence() {
+  return <Svg h={220} label="Дээр үнэ өндөр оргил гаргана, доор RSI нам оргил гаргана">
+    <T x={20} y={14} s={11} c={MUTED} a="start">Үнэ</T>
+    <polyline points="20,100 80,40 120,80 200,26 240,70" fill="none" className="stroke-amber-300" strokeWidth={2.2} strokeLinejoin="round" />
+    <line x1={80} y1={40} x2={200} y2={26} className="stroke-emerald-400" strokeDasharray="4 3" strokeWidth={1.6} />
+    <T x={200} y={14} s={11} w={700} c={UP}>HH</T>
+    <line x1={20} y1={118} x2={340} y2={118} className={LINE} />
+    <T x={20} y={132} s={11} c={MUTED} a="start">RSI</T>
+    <polyline points="20,200 80,140 120,180 200,160 240,196" fill="none" className="stroke-violet-400" strokeWidth={2.2} strokeLinejoin="round" />
+    <line x1={80} y1={140} x2={200} y2={160} className="stroke-red-400" strokeDasharray="4 3" strokeWidth={1.6} />
+    <T x={226} y={150} s={11} w={700} c={DOWN} a="start">нам оргил</T>
+  </Svg>;
+}
+
+/** A clean chart beside one buried under indicators. */
+function IndicatorClutter() {
+  const pts = "M14,120 L30,104 L44,112 L58,90 L72,98 L88,74 L102,82 L118,60 L132,66 L146,50";
+  return <Svg h={180} label="Зүүн талд цэвэр chart: үнэ, нэг EMA. Баруун талд олон шугам, олон цонхтой ойлгомжгүй chart">
+    <Box x={8} y={8} w={164} h={150} />
+    <path d={pts} fill="none" className="stroke-amber-300" strokeWidth={2.2} />
+    <path d="M14,124 C60,110 100,90 146,64" fill="none" className="stroke-sky-400" strokeWidth={1.6} />
+    <T x={90} y={170} s={11} w={700} c={UP}>Цэвэр: үнэ + EMA</T>
+    <g transform="translate(180 0)">
+      <Box x={8} y={8} w={164} h={150} />
+      <path d={pts} fill="none" className="stroke-amber-300" strokeWidth={2.2} />
+      {["stroke-sky-400", "stroke-violet-400", "stroke-pink-400", "stroke-emerald-400", "stroke-orange-400"].map((c, i) =>
+        <path key={c} d={`M14,${130 - i * 8} C60,${100 + i * 9} 100,${70 + i * 6} 146,${60 + i * 7}`} fill="none" className={c} strokeWidth={1.2} />)}
+      {[0, 1].map((i) => <rect key={i} x={14} y={104 + i * 24} width={152} height={20} rx={3} className="fill-zinc-700/80" />)}
+      <T x={90} y={170} s={11} w={700} c={DOWN}>Дүүрсэн: юу ч харагдахгүй</T>
+    </g>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
@@ -632,4 +724,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "account-types": AccountTypes, "mt5-window": Mt5Window, "order-window": OrderWindow, "hedge-net": HedgeNet,
   "candle-parts": CandleParts, "candle-shapes": CandleShapes, timeframes: Timeframes, "trend-types": TrendTypes, "hh-hl": HhHl,
   "support-resistance": SupportResistance, "role-reversal": RoleReversal, "breakout-anatomy": BreakoutAnatomy, fakeout: Fakeout,
+  "ema-lines": EmaLines, "atr-bands": AtrBands, "rsi-panel": RsiPanel, divergence: Divergence, "indicator-clutter": IndicatorClutter,
 };
