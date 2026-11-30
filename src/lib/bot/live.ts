@@ -170,8 +170,10 @@ export type DayOrderFields = { id: number; dir: number; risk: number; rr: number
 /** A session setup's order with its own prices (lib/setup/build AsianOrder). */
 export type SessionOrderFields = DayOrderFields & { legacyId: number; entry: number; sl: number; tp: number; size?: number };
 /** The robot file the site serves (mt5/XauBot.mq5): its version number and the label people see. */
-export const ROBOT_FILE_VERSION = 17;
-export const ROBOT_FILE_LABEL = "3.96";
+export const ROBOT_FILE_VERSION = 18;
+export const ROBOT_FILE_LABEL = "3.97";
+/** Robot v3.96 (protocol 17) is the first that enforces the prop firm limits itself: an account with prop limits needs it. */
+export const PROP_ROBOT_VERSION = 17;
 /** Order freshness and price-run limits, the same ones Telegram uses (see ENTRY_FRESH_MS in lib/setup/build). */
 export const ORDER_MAX_AGE_SEC = 30 * 60;
 export const ORDER_SLIP_R = 0.3;
@@ -253,6 +255,9 @@ export const reportSchema = z.object({
   pDay: num.optional(),
   pDayBal: num.optional(),
   pDayEq: num.optional(),
+  // Robot v3.97 and newer, every report: 1 = it may trade (Algo Trading on in MT5 and for the robot, the account allows
+  // expert and any trading, the symbol is not disabled), 0 = it may not. Older robots omit it (then only their reason says so).
+  algo: z.number().int().min(0).max(1).optional(),
   // Robot v3.90 and newer: the account's closed trades after the command's jFrom, by hand or any robot, for the journal.
   journal: z.array(z.object({
     ticket: z.string().max(40), position: z.string().max(40).optional(), symbol: z.string().min(1).max(40), side,

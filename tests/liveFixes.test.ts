@@ -65,7 +65,7 @@ describe("robot orders", () => {
   it("the robot file is the new version and knows the order list", () => {
     const src = readFileSync("mt5/XauBot.mq5", "utf8");
     expect(src).toContain(`#define ROBOT_VERSION ${ROBOT_FILE_VERSION}`);
-    expect(src).toContain('#property version   "3.96"');
+    expect(src).toContain('#property version   "3.97"');
     // v3.93: the file bridge. AUTO falls back to files on 4014 (and stays on them while a WebRequest retry fails) and
     // retries WebRequest every 10 minutes; the same report goes out and the answer is read by the same code; replies
     // older than the last request are not taken. v3.94: one folder per chart (login_magic_symbol).
@@ -272,6 +272,15 @@ describe("replay and readings", () => {
   it("the broker record says plainly what it is", () => {
     expect(BROKER_RECORD).toMatchObject({ kind: "research", checkedOn: "2026-11-26", note: expect.stringContaining("without the news filter") });
     expect(BROKER_RECORD.noteText.en).toContain("not live trades");
+  });
+});
+
+describe("robot v3.97: Algo Trading state on every report", () => {
+  const src = readFileSync("mt5/XauBot.mq5", "utf8");
+  it("sends algo 1/0 from the terminal, the robot, the account and the symbol", () => {
+    expect(src).toContain('",\\"algo\\":" + (AlgoAllowed() ? "1" : "0")');
+    for (const k of ["TERMINAL_TRADE_ALLOWED", "MQL_TRADE_ALLOWED", "ACCOUNT_TRADE_EXPERT", "ACCOUNT_TRADE_ALLOWED", "SYMBOL_TRADE_MODE_DISABLED"])
+      expect(src.slice(src.indexOf("bool AlgoAllowed()"), src.indexOf("bool AlgoAllowed()") + 400)).toContain(k);
   });
 });
 

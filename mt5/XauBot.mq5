@@ -5,7 +5,7 @@
 //| АНХААР: Scalper арга шалгагдаагүй. Ашиг баталгаагүй.             |
 //+------------------------------------------------------------------+
 #property copyright "XAU Analytics"
-#property version   "3.96"
+#property version   "3.97"
 #property description "Web-controlled robot: scalper, basket and Asian breakout, each behind an entry filter (trend, session, news, volatility, spread, daily limits). Unproven. Demo by default; real accounts need AllowRealAccount AND the switch on the web."
 
 #include <Trade\Trade.mqh>
@@ -113,7 +113,9 @@ string gMode = "SCALPER";          // SCALPER: нэг нэгээр орно · B
 
 #define MINLOT_MAX_RISK_PCT 5.0     // v3.95: доод лотын эрсдэл дансны энэ %-иас ихгүй бол сайтын дохиог заавал авна
 #define SMALL_ACCOUNT_X 1.2          // v3.94: илгээх лотын эрсдэл ≤ энэ × зорилтот эрсдэл (SizeTrade)
-#define ROBOT_VERSION 17             // вэб энэ дугаараар роботын файл шинэ эсэхийг мэднэ (6: орох шүүлтүүр, 14: сешн бүрийн захиалга, SL/TP үнээр, 15: trend-ийн хэмжээ, 16: журнал, 17: prop firm хязгаар)
+#define ROBOT_VERSION 18             // вэб энэ дугаараар роботын файл шинэ эсэхийг мэднэ (6: орох шүүлтүүр, 14: сешн бүрийн захиалга, SL/TP үнээр, 15: trend-ийн хэмжээ, 16: журнал, 17: prop firm хязгаар, 18: algo төлөв)
+// v3.97: тайлан бүрт "algo": 1/0 — MT5-ын Algo Trading, роботын "Allow Algo Trading", данс expert ба арилжаа зөвшөөрсөн,
+//        symbol хаагдаагүй (SYMBOL_TRADE_MODE_DISABLED биш) эсэх. Вэб захиалга байхгүй үед ч Algo Trading унтарсныг мэднэ.
 // v3.96: prop firm горим. Вэб тушаалдаа гишүүний challenge-ийн хязгаарыг илгээнэ (pOn, pDaily/pDailyPct, pBase, pSize, pMax,
 //        pOpen, pBlock, pClose, pHour, pOff, pCloseAll; ирээгүй бол сүүлийнхийг хэвээр). LossGuard-ийн өдөр тэр үед фирмийн
 //        шинэчлэгдэх цагаар (pHour, pOff = UTC-ээс түрүүлэх минут; 9999 = брокерын серверийн цаг) эхэлнэ; өдрийн эхний
@@ -1714,6 +1716,14 @@ bool TradingAllowed()
    return(m != SYMBOL_TRADE_MODE_DISABLED && m != SYMBOL_TRADE_MODE_CLOSEONLY);
   }
 
+// v3.97: тайлангийн "algo" — робот арилжаа хийж чадах эсэх (захиалга байхгүй үед ч тайлан бүрт)
+bool AlgoAllowed()
+  {
+   return(TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED) &&
+          AccountInfoInteger(ACCOUNT_TRADE_EXPERT) && AccountInfoInteger(ACCOUNT_TRADE_ALLOWED) &&
+          SymbolInfoInteger(_Symbol, SYMBOL_TRADE_MODE) != SYMBOL_TRADE_MODE_DISABLED);
+  }
+
 // dir: +1 BUY, -1 SELL. slDist, tpDist нь орох үнээс тооцсон зай. Орох шүүлтүүрийг давах ёстой.
 // Сайтын трендийн хүчний коэффициент (sizeFactor): лотыг үржүүлнэ (SizeTrade). v3.94: доод лотоос бага болбол дээш
 // бөөрөнхийлөхгүй — доод лот зорилтоос SMALL_ACCOUNT_X дотор бол доод лотоор, эс бөгөөс алгасна.
@@ -3210,7 +3220,8 @@ void Sync()
                  ",\"positions\":[" + PositionsJson() + "],\"deals\":[" + DealsJson() + "],\"finished\":\"" + gFinished + "\",\"plannedSeconds\":" + (string)gPlannedSeconds + ",\"elapsedSeconds\":" + (string)ElapsedSeconds() + ",\"version\":" + (string)ROBOT_VERSION +
                  ",\"gateOn\":" + (gGateOn ? "true" : "false") + ",\"block\":\"" + gBlock + "\",\"blockDetail\":\"" + JsonText(gBlockDetail, 100) + "\",\"tradesToday\":" + (string)gTradesToday +
                  ",\"dayPnl\":" + Num(gDayPnl, 2) + ",\"dailyLossHit\":" + (gDailyLossHit ? "true" : "false") +
-                 ",\"guard\":\"" + gGuard + "\",\"guardDetail\":\"" + JsonText(gGuardDetail, 100) + "\"";   // v3.94: вэбээс үл хамаарах хамгаалалт
+                 ",\"guard\":\"" + gGuard + "\",\"guardDetail\":\"" + JsonText(gGuardDetail, 100) + "\"" +   // v3.94: вэбээс үл хамаарах хамгаалалт
+                 ",\"algo\":" + (AlgoAllowed() ? "1" : "0");                                                 // v3.97
    if(gPOn && gKDay > 0)                                           // v3.96: prop горимын өдрийн эхлэл (UTC), эхний баланс, equity
       json += ",\"pDay\":" + (string)((long)gKDay - ServerOffsetSec()) + ",\"pDayBal\":" + Num(gKDayBal, 2) + ",\"pDayEq\":" + Num(MathMax(0.0, gKDayEq), 2);
    string journal = JournalJson();
