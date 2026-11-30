@@ -399,9 +399,91 @@ function RangeBreakout() {
   </Svg>;
 }
 
+
+// ── Chapter 3 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Standard, Raw/ECN and Cent accounts side by side. */
+function AccountTypes() {
+  const col = (x: number, name: string, a: string, b: string, c: string, tone: string) => <g>
+    <Box x={x} y={10} w={108} h={150} c={tone} />
+    <T x={x + 54} y={34} s={13} w={700}>{name}</T>
+    <T x={x + 54} y={70} s={11} c={MUTED}>{a}</T>
+    <T x={x + 54} y={96} s={11} c={MUTED}>{b}</T>
+    <T x={x + 54} y={130} s={11} w={700} c={GOLD}>{c}</T>
+  </g>;
+  return <Svg h={170} label="Standard: spread өргөн, commission үгүй. Raw: spread бага, commission бий. Cent: центээр, бага мөнгөөр туршихад">
+    {col(10, "Standard", "spread өргөн", "commission үгүй", "энгийн", PANEL)}
+    {col(126, "Raw / ECN", "spread маш бага", "+ commission", "олон арилжаанд", "fill-emerald-400/15")}
+    {col(242, "Cent", "дүн центээр", "lot 100× жижиг", "туршихад", "fill-amber-300/15")}
+  </Svg>;
+}
+
+/** The main parts of the MT5 desktop window. */
+function Mt5Window() {
+  return <Svg h={220} label="MT5: зүүн дээд Market Watch, зүүн доод Navigator, төвд chart, доор Toolbox">
+    <Box x={10} y={10} w={340} h={22} c="fill-zinc-700" r={5} />
+    <T x={20} y={21} s={11} c={MUTED} a="start">File · View · Insert · Charts · Tools · Window</T>
+    <Box x={10} y={38} w={100} h={74} c="fill-sky-400/20" r={6} />
+    <T x={60} y={60} s={12} w={700}>Market Watch</T>
+    <T x={60} y={80} s={11} c={MUTED}>Ctrl+M · үнэ</T>
+    <T x={60} y={98} s={11} c={GOLD}>XAUUSD</T>
+    <Box x={10} y={118} w={100} h={50} c="fill-violet-400/20" r={6} />
+    <T x={60} y={136} s={12} w={700}>Navigator</T>
+    <T x={60} y={154} s={11} c={MUTED}>Ctrl+N · робот</T>
+    <Box x={116} y={38} w={234} h={130} c={PANEL} r={6} />
+    <polyline points="130,140 160,128 185,134 210,104 240,112 265,82 295,90 330,60" fill="none" className="stroke-amber-300" strokeWidth={2} strokeLinejoin="round" />
+    <T x={233} y={52} s={12} w={700}>Chart</T>
+    <Box x={10} y={174} w={340} h={38} c="fill-emerald-400/15" r={6} />
+    <T x={180} y={186} s={12} w={700}>Toolbox (Ctrl+T)</T>
+    <T x={180} y={202} s={11} c={MUTED}>Trade · History · Journal · Experts</T>
+  </Svg>;
+}
+
+/** The New Order window, labelled. */
+function OrderWindow() {
+  const row = (y: number, label: string, value: string) => <g>
+    <T x={26} y={y} s={12} c={MUTED} a="start">{label}</T>
+    <Box x={140} y={y - 11} w={196} h={22} c="fill-zinc-700" r={4} />
+    <T x={148} y={y} s={12} a="start">{value}</T>
+  </g>;
+  return <Svg h={230} label="New Order цонх: Symbol, Type, Volume, Stop Loss, Take Profit, Sell by Market, Buy by Market">
+    <Box x={12} y={8} w={336} h={214} />
+    <T x={180} y={24} s={13} w={700}>New Order (F9)</T>
+    {row(52, "Symbol", "XAUUSD")}
+    {row(80, "Type", "Market Execution")}
+    {row(108, "Volume", "0.01")}
+    {row(136, "Stop Loss", "3,640.00")}
+    {row(164, "Take Profit", "3,670.00")}
+    <rect x={26} y={184} width={148} height={30} rx={6} className="fill-red-500/80" />
+    <T x={100} y={199} s={12} w={700}>Sell by Market</T>
+    <rect x={186} y={184} width={148} height={30} rx={6} className="fill-sky-500/80" />
+    <T x={260} y={199} s={12} w={700}>Buy by Market</T>
+  </Svg>;
+}
+
+/** The same two orders in a hedging and in a netting account. */
+function HedgeNet() {
+  const line = (x: number, y: number, text: string, c: string) => <g>
+    <Box x={x} y={y} w={150} h={28} c={c} r={6} />
+    <T x={x + 75} y={y + 14} s={12} w={700}>{text}</T>
+  </g>;
+  return <Svg h={170} label="Hedging дансанд BUY 0.02 ба SELL 0.01 хоёр тусдаа үлдэнэ, netting дансанд BUY 0.01 болж нэгдэнэ">
+    <T x={90} y={18} s={13} w={700} c={UP}>Hedging</T>
+    <T x={270} y={18} s={13} w={700} c={GOLD}>Netting</T>
+    {line(15, 36, "BUY 0.02", "fill-emerald-400/20")}
+    {line(15, 72, "SELL 0.01", "fill-red-400/20")}
+    {line(195, 54, "BUY 0.01", "fill-emerald-400/20")}
+    <T x={90} y={124} s={11} c={MUTED}>2 тусдаа арилжаа</T>
+    <T x={270} y={124} s={11} c={MUTED}>0.02 − 0.01 = нэг байрлал</T>
+    <line x1={180} y1={30} x2={180} y2={140} className={LINE} strokeDasharray="3 3" />
+    <T x={180} y={156} s={11} c={MUTED}>Манай робот зөвхөн Hedging дансанд ажиллана</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
   "gold-uses": GoldUses, "gold-history": GoldHistory, "usd-seesaw": UsdSeesaw, "week-hours": WeekHours, sessions: Sessions,
   "hourly-activity": HourlyActivity, "range-breakout": RangeBreakout,
+  "account-types": AccountTypes, "mt5-window": Mt5Window, "order-window": OrderWindow, "hedge-net": HedgeNet,
 };

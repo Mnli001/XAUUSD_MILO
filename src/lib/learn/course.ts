@@ -2,6 +2,7 @@
 import type { Chapter, Lesson } from "./types";
 import { CH1 } from "./ch1";
 import { CH2 } from "./ch2";
+import { CH3 } from "./ch3";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -13,11 +14,7 @@ export const PASS_PCT = 80;
 export const COURSE: Chapter[] = [
   CH1,
   CH2,
-  {
-    n: 3, title: "Брокер ба MT5", paid: false, lessons: [],
-    lede: "Брокер сонгох, MT5 суулгах, анхны арилжаагаа нээх.",
-    planned: ["Брокер сонгох", "MT5 суулгах, данс холбох", "MT5 дээр арилжаа нээх, хаах", "Hedging ба netting данс"],
-  },
+  CH3,
   {
     n: 4, title: "Chart унших", paid: false, lessons: [],
     lede: "Лаа, timeframe, trend, түвшин, breakout.",
