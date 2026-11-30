@@ -205,6 +205,11 @@
   "file": "src/app/(app)/learn/certificate/page.tsx"
  },
  {
+  "h": "efd5a427",
+  "en": "Use “Print / save as PDF” to print on A4 landscape or keep a PDF. Anyone can check the certificate is real on the site by its number.",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
   "h": "52f50eae",
   "en": "Home",
   "file": "src/app/(app)/learn/page.tsx"
@@ -1413,6 +1418,41 @@
   "h": "c88b8efd",
   "en": "This link is invalid or has expired (links last 30 minutes). Send /reset to the Telegram bot again, or contact the admin.",
   "file": "src/app/(public)/reset/[token]/page.tsx"
+ },
+ {
+  "h": "50faa6db",
+  "en": "Check a certificate",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "892538a1",
+  "en": "Certificate number",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "0e42c10e",
+  "en": "A genuine certificate",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "b67f244d",
+  "en": "{0} completed the 10-chapter gold (XAUUSD) trading course and passed every quiz. Issued on {1}.",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "adf059ae",
+  "en": "No such certificate",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "80651182",
+  "en": "Our site has issued no certificate with this number. Check it is written right (XAU-xxxxxxxx).",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "c59ee6e5",
+  "en": "The certificate vouches for the course's knowledge. It is not a financial licence or a promise of trading profit.",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
  },
  {
   "h": "92e23510",
@@ -4725,13 +4765,13 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "53e5ddde",
-  "en": "Course chapters 8–9",
+  "h": "4d538017",
+  "en": "Course chapters 8–9 and the certificate",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "f679649c",
-  "en": "The advanced lessons on the system and using its signals.",
+  "h": "41bdc298",
+  "en": "The advanced lessons on the system and using its signals. Finish every chapter for a certificate anyone can check.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
@@ -4797,16 +4837,6 @@
  {
   "h": "41fcda1c",
   "en": "The robot runs without your computer staying on.",
-  "file": "src/components/PlanFeatures.tsx"
- },
- {
-  "h": "85f51862",
-  "en": "AI journal coach",
-  "file": "src/components/PlanFeatures.tsx"
- },
- {
-  "h": "21aa77db",
-  "en": "Finds and names the mistakes your trades repeat.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {

@@ -2,7 +2,7 @@
  * The plan tiers. Each tier opens everything the tiers below it open:
  *   Signal: Telegram signals, Setup, Today, briefs, news calendar, price alerts, course chapters 8–9, the demo web bot.
  *   Robot:  + the MT5 robot, its health notices, the robot's journal and performance analysis.
- *   Pro:    + prop firm mode, condition alerts (and later the cloud bot and the AI journal coach).
+ *   Pro:    + prop firm mode, condition alerts (and later the cloud bot).
  * Without a tier the free part stays open: the course's free chapters, Demo trade, the hand-written journal, the chart.
  */
 export type Tier = "SIGNAL" | "ROBOT" | "PRO";

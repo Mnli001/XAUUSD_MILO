@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { COURSE, PASS_PCT, chapterOf, checkQuiz, findLesson, gradeQuiz, lessonLocked, nextLesson, optionOrder, publicQuiz } from "@/lib/learn/course";
-import { certificateCode, courseProgress, saveQuizResult } from "@/lib/learn/progress";
+import { certificateCode, courseProgress, findCertificate, saveQuizResult } from "@/lib/learn/progress";
 import { resetDb } from "./helpers/db";
 import { makeUser } from "./helpers/users";
 
@@ -92,6 +92,19 @@ describe("progress", () => {
     await saveQuizResult(u.id, last.id, last.quiz.length, last.quiz.length, done);
     p = await courseProgress(u.id);
     expect(p).toMatchObject({ complete: true, finishedAt: done, passed: all.length });
+  });
+
+  test("a certificate number can be checked by anyone: it names the member only once the course is complete", async () => {
+    const u = await makeUser("cert@x.mn"), other = await makeUser("half@x.mn");
+    const all = COURSE.flatMap((c) => c.lessons);
+    const done = new Date("2026-12-20T10:00:00Z");
+    for (const l of all) await saveQuizResult(u.id, l.id, l.quiz.length, l.quiz.length, done);
+    await saveQuizResult(other.id, all[0].id, all[0].quiz.length, all[0].quiz.length, done);
+    expect(await findCertificate(certificateCode(u.id))).toMatchObject({ name: u.name, finishedAt: done });
+    expect(await findCertificate(certificateCode(u.id).toLowerCase())).toMatchObject({ name: u.name });
+    expect(await findCertificate(certificateCode(other.id))).toBeNull();
+    expect(await findCertificate("XAU-00000000")).toBeNull();
+    expect(await findCertificate("nonsense")).toBeNull();
   });
 });
 

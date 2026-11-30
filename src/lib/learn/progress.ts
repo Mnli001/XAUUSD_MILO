@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "../db";
 import { COURSE, PASS_PCT } from "./course";
 
@@ -50,3 +50,23 @@ export async function courseProgress(userId: string): Promise<CourseProgress> {
 /** The certificate's number: the same for a member every time, made from their id (nothing to store). */
 export const certificateCode = (userId: string) =>
   `XAU-${createHash("sha256").update(`xau-course:${userId}`).digest("hex").slice(0, 8).toUpperCase()}`;
+
+/**
+ * Who a certificate number belongs to, for anyone checking it: the member's name and the day they finished, or
+ * null when no member who has finished the whole course has this number.
+ */
+export async function findCertificate(code: string): Promise<{ name: string; finishedAt: Date } | null> {
+  const want = code.trim().toUpperCase();
+  if (!/^XAU-[0-9A-F]{8}$/.test(want)) return null;
+  const ids = COURSE.flatMap((c) => c.lessons.map((l) => l.id));
+  if (!ids.length) return null;
+  const t = schema.lessonProgress;
+  const done = await db.select({ userId: t.userId, finishedAt: sql<Date>`max(${t.updatedAt})` }).from(t)
+    .where(and(eq(t.passed, true), inArray(t.lessonId, ids)))
+    .groupBy(t.userId)
+    .having(sql`count(distinct ${t.lessonId}) = ${ids.length}`);
+  const hit = done.find((r) => certificateCode(r.userId) === want);
+  if (!hit) return null;
+  const [u] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, hit.userId));
+  return u ? { name: u.name, finishedAt: new Date(hit.finishedAt) } : null;
+}

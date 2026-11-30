@@ -15,7 +15,7 @@ export const tierFeatures = (t: T): Record<Tier, PlanFeature[]> => ({
     { title: t("Өнөөдөр", "Today"), body: t("Давамгай тал, цаг тутмын өсөх/унах магадлал, түвшингүүд, дохионы тайлбар.", "The leading side, hourly rise/fall odds, key levels, why a signal came."), href: "/today" },
     { title: t("Өглөөний тойм ба мэдээний сануулга", "Morning brief and news heads-ups"), body: t("Даваа–баасан 08:00-д Telegram-аар тойм, чухал мэдээ гарахын өмнө сануулга.", "A Telegram brief at 08:00 Monday to Friday, and a heads-up before key releases."), href: "/settings" },
     { title: t("Үнийн сэрэмжлүүлэг", "Price alerts"), body: t("Үнэ таны түвшинд хүрэхэд утас, Telegram руу.", "To your phone and Telegram when the price reaches your level."), href: "/today" },
-    { title: t("Сургалтын 8–9-р бүлэг", "Course chapters 8–9"), body: t("Систем, дохиог хэрхэн ашиглах ахисан хичээлүүд.", "The advanced lessons on the system and using its signals."), href: "/learn" },
+    { title: t("Сургалтын 8–9-р бүлэг ба гэрчилгээ", "Course chapters 8–9 and the certificate"), body: t("Систем, дохиог хэрхэн ашиглах ахисан хичээлүүд. Бүх бүлгийг дуусгавал жинхэнэ эсэхийг нь шалгаж болох гэрчилгээ авна.", "The advanced lessons on the system and using its signals. Finish every chapter for a certificate anyone can check."), href: "/learn" },
     { title: t("Demo робот", "Demo robot"), body: t("Робот Demo trade дансан дээр дохиог өөрөө арилжаална. Мөнгө эрсдэлгүй туршина.", "The robot trades the signals on a Demo trade account by itself. Try it with no money at risk."), href: "/demo" },
   ],
   ROBOT: [
@@ -27,7 +27,6 @@ export const tierFeatures = (t: T): Record<Tier, PlanFeature[]> => ({
     { title: t("Prop firm горим", "Prop firm mode"), body: t("Өдрийн болон нийт алдагдлын хязгаар, зорилго — робот хязгаарт хүрэхээс өмнө зогсоно.", "Daily and total loss limits and the target: the robot stops before a limit is reached."), href: "/bot" },
     { title: t("Нөхцөлийн сэрэмжлүүлэг", "Condition alerts"), body: t("Үнэ биш нөхцөл: EMA50/200 огтлолцох, RSI, өчигдрийн high/low эвдэх, sweep хийхэд мэдэгдэнэ.", "Conditions, not prices: a notice when EMA50/200 cross, on RSI, when yesterday's high or low breaks or is swept."), href: "/today" },
     { title: t("Үүлэн робот 24/5", "Cloud robot 24/5"), body: t("Компьютер асаалттай байлгахгүйгээр робот ажиллана.", "The robot runs without your computer staying on."), href: "/plans", soon: true },
-    { title: t("AI журналын зөвлөх", "AI journal coach"), body: t("Таны арилжааны давтагддаг алдааг олж хэлнэ.", "Finds and names the mistakes your trades repeat."), href: "/plans", soon: true },
   ],
 });
 
