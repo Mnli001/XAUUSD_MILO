@@ -13,7 +13,8 @@ const LOSS_GUARDS = ["LOSS_DAY", "LOSS_DD"];
 /** XauBot names this in its reason (EntryBlockedWhy) when TERMINAL/MQL trade is off or the symbol is closed to new trades. */
 const ALGO_OFF_TEXT = ["Algo Trading унтраалттай", "Algo Trading is off"]; // i18n-ok: matched against the robot's report, in either language
 
-type BotFacts = { state: string; stopReason: string | null; startedAt: Date | null; lastSeenAt: Date | null; reason: string | null; guard: string | null };
+/** algo: the robot's own trade-allowed flag (v3.97+, every report); null from older robots, which only say it in their reason. */
+type BotFacts = { state: string; stopReason: string | null; startedAt: Date | null; lastSeenAt: Date | null; reason: string | null; guard: string | null; algo?: number | null };
 
 /** The robot's problem now, or null when it is fine or not one the member started (see WATCHED_STOPS). */
 export function botProblem(b: BotFacts, now: Date): Problem | null {
@@ -21,6 +22,7 @@ export function botProblem(b: BotFacts, now: Date): Problem | null {
   const seen = b.lastSeenAt ?? b.startedAt;
   if (seen && now.getTime() - seen.getTime() > OFFLINE_AFTER_MS) return "OFFLINE";
   if (LOSS_GUARDS.includes(b.guard ?? "")) return "LOSS_STOP";
+  if (b.algo != null) return b.algo === 0 ? "ALGO_OFF" : null;
   if (b.reason && ALGO_OFF_TEXT.some((x) => b.reason!.includes(x))) return "ALGO_OFF";
   return null;
 }

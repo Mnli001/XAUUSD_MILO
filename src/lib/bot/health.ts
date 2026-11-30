@@ -51,7 +51,7 @@ export async function checkRobotHealth(now: Date, deps: HealthDeps = {}): Promis
   const bl = schema.botLive, as = schema.appState;
   const rows = (await db.select({
     userId: bl.userId, login: bl.login, state: bl.state, stopReason: bl.stopReason, startedAt: bl.startedAt, lastSeenAt: bl.lastSeenAt,
-    reason: sql<string | null>`${bl.status}->>'reason'`, guard: sql<string | null>`${bl.status}->>'guard'`, user: schema.users,
+    reason: sql<string | null>`${bl.status}->>'reason'`, guard: sql<string | null>`${bl.status}->>'guard'`, algo: sql<number | null>`(${bl.status}->>'algo')::int`, user: schema.users,
   }).from(bl).innerJoin(schema.users, eq(schema.users.id, bl.userId))
     .where(or(eq(bl.state, "RUNNING"), inArray(bl.stopReason, WATCHED_STOPS)))).filter((r) => hasAccess(r.user, now));
   const bots = rows.map((r) => ({ ...r, key: stateKey(r.userId, r.login), problem: botProblem(r, now) }));
@@ -74,8 +74,8 @@ export async function checkRobotHealth(now: Date, deps: HealthDeps = {}): Promis
   for (const b of bots) {
     if (muted(b)) continue;
     const was = told.get(b.key) ?? null;
-    // the robot names Algo Trading only while it has an order to take: silence about it is not a recovery
-    if (!b.problem && was === "ALGO_OFF" && !b.reason?.includes("Setup:")) continue;
+    // an older robot (no algo field) names Algo Trading only while it has an order to take: silence about it is not a recovery
+    if (!b.problem && was === "ALGO_OFF" && b.algo == null && !b.reason?.includes("Setup:")) continue;
     if (b.problem === was) continue;
     const moved = b.problem && !was ? await db.insert(as).values({ key: b.key, value: b.problem, updatedAt: now }).onConflictDoNothing().returning()
       : b.problem ? await db.update(as).set({ value: b.problem, updatedAt: now }).where(and(eq(as.key, b.key), eq(as.value, was!))).returning()

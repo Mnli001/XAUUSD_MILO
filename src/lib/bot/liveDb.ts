@@ -426,7 +426,7 @@ export async function getLiveView(userId: string, now: Date, login?: string) {
     guard: status?.guard ?? null,
     guardDetail: status?.guardDetail ?? null,
     // What the health check would tell the member now (lib/bot/health), for the status card's top line.
-    problem: botProblem({ ...live, reason: status?.reason ?? null, guard: status?.guard ?? null }, now),
+    problem: botProblem({ ...live, reason: status?.reason ?? null, guard: status?.guard ?? null, algo: status?.algo ?? null }, now),
     deals,
     dealCount: n,
     pnl24h: Number(total ?? 0),

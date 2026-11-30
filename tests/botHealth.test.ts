@@ -22,10 +22,11 @@ async function member(email: string, chat: string | null = "111") {
   return u;
 }
 type BotRow = typeof schema.botLive.$inferInsert;
-async function bot(userId: string, login: string, set: Partial<BotRow> & { reason?: string; guard?: string } = {}) {
-  const { reason = "Waiting for the site's setup signal", guard = "", ...row } = set;
-  await db.insert(schema.botLive).values({ userId, login, config: DEFAULT_LIVE_CONFIG, state: "RUNNING", startedAt: at(-60), lastSeenAt: T0, status: { reason, guard, account: { mode: "DEMO" } }, ...row })
-    .onConflictDoUpdate({ target: [schema.botLive.userId, schema.botLive.login], set: { status: { reason, guard, account: { mode: "DEMO" } }, ...row } });
+async function bot(userId: string, login: string, set: Partial<BotRow> & { reason?: string; guard?: string; algo?: number } = {}) {
+  const { reason = "Waiting for the site's setup signal", guard = "", algo, ...row } = set;
+  const status = { reason, guard, algo, account: { mode: "DEMO" } };
+  await db.insert(schema.botLive).values({ userId, login, config: DEFAULT_LIVE_CONFIG, state: "RUNNING", startedAt: at(-60), lastSeenAt: T0, status, ...row })
+    .onConflictDoUpdate({ target: [schema.botLive.userId, schema.botLive.login], set: { status, ...row } });
 }
 
 beforeEach(async () => {
@@ -60,6 +61,20 @@ test("Algo Trading off: told once; a quiet robot with no order is not a recovery
   await bot(u.id, "1", { lastSeenAt: at(2), reason: "Setup: BUY 4006.00 SL 4000.00 TP 4024.00 · entered" });
   expect(await checkRobotHealth(at(2), deps)).toBe(1);
   expect(sent[1].html).toContain("хэвийн");
+});
+
+test("robot v3.97 algo flag: off with no order live alerts, on again clears it, whatever the reason says", async () => {
+  const u = await member("a@x.mn");
+  await bot(u.id, "1", { algo: 0 });
+  expect(await checkRobotHealth(T0, deps)).toBe(1);
+  expect(sent[0].html).toContain("Algo Trading унтраалттай");
+  expect(await checkRobotHealth(at(1), deps)).toBe(0);
+  await bot(u.id, "1", { lastSeenAt: at(2), algo: 1, reason: "Waiting · Algo Trading is off" }); // the flag wins over the text
+  expect(await checkRobotHealth(at(2), deps)).toBe(1);
+  expect(sent[1].html).toContain("хэвийн");
+  expect((await getLiveView(u.id, at(2), "1")).problem).toBeNull();
+  await bot(u.id, "1", { lastSeenAt: at(3), algo: 0 });
+  expect((await getLiveView(u.id, at(3), "1")).problem).toBe("ALGO_OFF");
 });
 
 test("loss stops (the robot's guard or a run's loss stop) and an old robot file each alert once", async () => {
