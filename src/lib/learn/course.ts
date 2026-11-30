@@ -6,6 +6,7 @@ import { CH3 } from "./ch3";
 import { CH4 } from "./ch4";
 import { CH5 } from "./ch5";
 import { CH6 } from "./ch6";
+import { CH7 } from "./ch7";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -21,11 +22,7 @@ export const COURSE: Chapter[] = [
   CH4,
   CH5,
   CH6,
-  {
-    n: 7, title: "Мэдээ ба макро", paid: false, lessons: [],
-    lede: "NFP, CPI, FOMC болон мэдээний үеэр алт хэрхэн хөдөлдөг вэ.",
-    planned: ["NFP, CPI, FOMC гэж юу вэ", "Мэдээний үеэр алт хэрхэн хөдөлдөг вэ", "Мэдээний үеэр яагаад арилжаа хийхгүй байх вэ", "Мэдээний календарь ба Макро хуудас"],
-  },
+  CH7,
   {
     n: 8, title: "Манай setup стратеги", paid: true, lessons: [],
     lede: "Сешний хүрээний breakout: дүрэм, түвшин, юу хүлээх вэ.",

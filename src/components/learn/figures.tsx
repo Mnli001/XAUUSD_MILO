@@ -805,6 +805,76 @@ function DailyLimit() {
   </Svg>;
 }
 
+
+// ── Chapter 7 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** One row of the news calendar, its parts named. */
+function NewsRow() {
+  const cell = (x: number, w: number, top: string, val: string, c = INK) => <g>
+    <T x={x + w / 2} y={36} s={11} c={MUTED}>{top}</T>
+    <T x={x + w / 2} y={64} s={13} w={700} c={c}>{val}</T>
+  </g>;
+  return <Svg h={120} label="Мэдээний мөр: цаг 21:30, өндөр нөлөө, NFP, таамаг 150K, өмнөх 120K, бодит 210K">
+    <Box x={8} y={18} w={344} h={64} />
+    {cell(8, 54, "Цаг", "21:30")}
+    <circle cx={86} cy={64} r={6} className="fill-red-400" />
+    <T x={86} y={36} s={11} c={MUTED}>Нөлөө</T>
+    {cell(102, 64, "Мэдээ", "NFP")}
+    {cell(166, 62, "Таамаг", "150K")}
+    {cell(228, 62, "Өмнөх", "120K", MUTED)}
+    {cell(290, 62, "Бодит", "210K", GOLD)}
+    <T x={180} y={102} s={11} c={MUTED}>Бодит нь таамгаас 60K их → “гэнэтийн зөрүү”</T>
+  </Svg>;
+}
+
+/** Quiet before, a spike at the release, then a reversal. */
+function NewsSpike() {
+  const y = (v: number) => 196 - (v - 80) * 6.2;
+  const cs: [number, number, number, number][] = [[100, 102, 99, 101], [101, 102, 100, 100], [100, 101, 99, 100], [100, 101, 99.5, 100.5], [100.5, 101, 84, 86], [86, 99, 85, 97], [97, 108, 96, 106], [106, 110, 103, 108]];
+  return <Svg h={206} label="Мэдээний өмнө жижиг лаанууд, мэдээ гарахад том уналтын лаа, дараа нь бүрэн эргэж өссөн">
+    <line x1={190} y1={14} x2={190} y2={186} className="stroke-amber-300" strokeDasharray="4 3" />
+    <T x={190} y={10} s={11} w={700} c={GOLD}>Мэдээ 21:30</T>
+    {cs.map(([o, h, l, c], i) => <Candle key={i} x={40 + i * 40} o={o} h={h} l={l} c={c} y={y} w={18} />)}
+    <T x={100} y={y(105)} s={11} c={MUTED}>нам гүм</T>
+    <T x={200} y={y(82)} s={11} w={700} c={DOWN}>spike ↓</T>
+    <T x={330} y={y(104)} s={11} w={700} c={UP}>эргэлт ↑</T>
+  </Svg>;
+}
+
+/** A stop jumped over by a gap and filled lower. */
+function NewsSlippage() {
+  return <Svg h={190} label="Үнэ 3,644-өөс шууд 3,633 руу үсэрсэн тул 3,640-ийн stop 3,633-д биелэв">
+    {[["3,644", 40], ["3,640", 70], ["3,633", 130]].map(([l, y]) => <g key={l as string}>
+      <line x1={70} y1={y as number} x2={330} y2={y as number} className={LINE} strokeDasharray="3 4" />
+      <T x={64} y={y as number} s={11} c={MUTED} a="end">{l}</T>
+    </g>)}
+    <line x1={70} y1={70} x2={330} y2={70} className="stroke-red-400" strokeWidth={1.8} />
+    <T x={326} y={60} s={11} w={700} c={DOWN} a="end">Таны stop 3,640</T>
+    <polyline points="80,36 120,42 160,38 190,40" fill="none" className="stroke-amber-300" strokeWidth={2.4} />
+    <line x1={190} y1={40} x2={196} y2={130} className="stroke-amber-300" strokeWidth={2.4} strokeDasharray="2 3" />
+    <polyline points="196,130 240,140 290,126 330,150" fill="none" className="stroke-amber-300" strokeWidth={2.4} />
+    <circle cx={196} cy={130} r={5} className={DOWN} />
+    <T x={206} y={112} s={11} w={700} c={DOWN} a="start">биелсэн: 3,633</T>
+    <T x={200} y={174} s={11} c={MUTED}>3,644 → 3,633: дунд нь нэг ч үнэ байгаагүй (цоорхой)</T>
+  </Svg>;
+}
+
+/** Which way each macro force usually pushes gold. */
+function MacroDrivers() {
+  const row = (y: number, name: string, a: string, b: string) => <g>
+    <T x={20} y={y} s={13} w={700} a="start">{name}</T>
+    <T x={200} y={y} s={12} c={DOWN}>{a}</T>
+    <T x={300} y={y} s={12} c={UP}>{b}</T>
+  </g>;
+  return <Svg h={160} label="Доллар өсвөл алтанд дарамт, суларвал дэмжлэг. Бодит хүү өсвөл дарамт, буурвал дэмжлэг. COT-д хэт олон long бол эргэлтийн эрсдэл">
+    <T x={200} y={16} s={11} c={MUTED}>Алтанд дарамт</T><T x={300} y={16} s={11} c={MUTED}>Алтанд дэмжлэг</T>
+    {row(48, "Доллар", "↑ чангарвал", "↓ суларвал")}
+    {row(84, "Бодит хүү", "↑ өсвөл", "↓ буурвал")}
+    {row(120, "COT long", "хэт их", "хэт бага")}
+    <T x={180} y={150} s={11} c={MUTED}>Ихэнх үеийн хандлага, баталгаа биш</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
@@ -815,4 +885,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "support-resistance": SupportResistance, "role-reversal": RoleReversal, "breakout-anatomy": BreakoutAnatomy, fakeout: Fakeout,
   "ema-lines": EmaLines, "atr-bands": AtrBands, "rsi-panel": RsiPanel, divergence: Divergence, "indicator-clutter": IndicatorClutter,
   "risk-streak": RiskStreak, "rr-box": RrBox, "lot-table": LotTable, "breakeven-curve": BreakevenCurve, recovery: Recovery, "daily-limit": DailyLimit,
+  "news-row": NewsRow, "news-spike": NewsSpike, "news-slippage": NewsSlippage, "macro-drivers": MacroDrivers,
 };
