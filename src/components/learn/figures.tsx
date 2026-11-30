@@ -875,6 +875,92 @@ function MacroDrivers() {
   </Svg>;
 }
 
+
+// ── Chapter 8 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The three rules' range and entry windows on an Ulaanbaatar clock from 08:00 to 04:00. */
+function SessionWindows() {
+  const x = (h: number) => 86 + (h - 8) * 12.6; // 08:00 → 86, 28 (=04:00) → 338
+  const row = (y: number, name: string, r0: number, r1: number, e0: number, e1: number) => <g>
+    <T x={78} y={y + 11} s={12} w={700} a="end">{name}</T>
+    <rect x={x(r0)} y={y} width={x(r1) - x(r0)} height={22} rx={4} className="fill-sky-400/40" />
+    <rect x={x(e0)} y={y} width={x(e1) - x(e0)} height={22} rx={4} className="fill-emerald-400/45" />
+  </g>;
+  return <Svg h={170} label="Ази: хүрээ 08–15, орох 15–20. NY нээлт: хүрээ 20:30–21:30, орох 21:30–02:00. NY 2 дахь цаг: хүрээ 21:30–22:30, орох 22:30–01:00">
+    {row(16, "Ази", 8, 15, 15, 20)}
+    {row(50, "NY нээлт", 20.5, 21.5, 21.5, 26)}
+    {row(84, "NY 2-р цаг", 21.5, 22.5, 22.5, 25)}
+    {[8, 12, 16, 20, 24, 28].map((h) => <g key={h}>
+      <line x1={x(h)} y1={112} x2={x(h)} y2={118} className={LINE} />
+      <T x={x(h)} y={130} s={11} c={MUTED}>{String(h % 24).padStart(2, "0")}:00</T>
+    </g>)}
+    <rect x={80} y={148} width={14} height={10} rx={2} className="fill-sky-400/40" /><T x={98} y={153} s={11} c={MUTED} a="start">хүрээ</T>
+    <rect x={160} y={148} width={14} height={10} rx={2} className="fill-emerald-400/45" /><T x={178} y={153} s={11} c={MUTED} a="start">орох цонх</T>
+  </Svg>;
+}
+
+/** An Asian breakout: the range, a close above it, stop at the middle, target three stops away. */
+function SetupExample() {
+  const y = (v: number) => 205 - (v - 3636) * 4.2;
+  const cs: [number, number, number, number][] = [[3644, 3648, 3641, 3646], [3646, 3652, 3644, 3649], [3649, 3650, 3640, 3642], [3642, 3647, 3640, 3645], [3645, 3651, 3644, 3650], [3650, 3655, 3649, 3654.2], [3654, 3661, 3652, 3660], [3660, 3671, 3658, 3669], [3669, 3680, 3666, 3679]];
+  const lvl = (v: number, label: string, c: string, cl: string) => <g>
+    <line x1={20} y1={y(v)} x2={340} y2={y(v)} className={cl} strokeDasharray="5 4" strokeWidth={1.4} />
+    <T x={338} y={y(v) - 9} s={11} w={700} c={c} a="end">{label}</T>
+  </g>;
+  return <Svg h={220} label="Хүрээ 3,640–3,652, 3,654.20-д хаалтаар орно, stop 3,646 хүрээний дунд, target 3,678.80">
+    <rect x={20} y={y(3652)} width={132} height={y(3640) - y(3652)} className="fill-sky-400/10" />
+    {lvl(3678.8, "Target 3,678.80 (3R)", UP, "stroke-emerald-400")}
+    {lvl(3652, "", MUTED, "stroke-sky-400")}
+    {lvl(3646, "Stop 3,646 (дунд)", DOWN, "stroke-red-400")}
+    {lvl(3640, "", MUTED, "stroke-sky-400")}
+    <T x={24} y={y(3652) - 9} s={11} c="fill-sky-300" a="start">high 3,652</T>
+    <T x={24} y={y(3640) + 10} s={11} c="fill-sky-300" a="start">low 3,640</T>
+    {cs.map(([o, h, l, c], i) => <Candle key={i} x={34 + i * 26} o={o} h={h} l={l} c={c} y={y} w={14} />)}
+    <circle cx={34 + 5 * 26} cy={y(3654.2)} r={4} className={GOLD} />
+    <T x={34 + 5 * 26 - 10} y={y(3654.2) - 14} s={11} w={700} c={GOLD} a="end">орох 3,654.20</T>
+  </Svg>;
+}
+
+/** The two test periods. */
+function TestPeriods() {
+  const x = (yr: number) => 20 + (yr - 2019) * 45;
+  return <Svg h={130} label="2019–2022 онд тохиргоо сонгоно, 2023 оноос хойш өөрчлөлтгүй шалгана">
+    <rect x={x(2019)} y={30} width={x(2023) - x(2019)} height={36} rx={6} className="fill-sky-400/30" />
+    <T x={(x(2019) + x(2023)) / 2} y={48} s={12} w={700}>Тохируулах (2019–2022)</T>
+    <rect x={x(2023) + 4} y={30} width={x(2025.8) - x(2023) - 4} height={36} rx={6} className="fill-emerald-400/30" />
+    <T x={(x(2023) + x(2025.8)) / 2} y={48} s={12} w={700}>Шалгах (2023 →)</T>
+    {[2019, 2021, 2023, 2025].map((yr) => <T key={yr} x={x(yr)} y={84} s={11} c={MUTED}>{yr}</T>)}
+    <T x={180} y={112} s={11} c={MUTED}>Хоёр дахь хэсэгт тохиргоог огт өөрчлөхгүй</T>
+  </Svg>;
+}
+
+/** A smooth backtest line against a bumpier, slightly lower live line. */
+function BacktestVsLive() {
+  return <Svg h={180} label="Backtest-ийн шугам гөлгөр өснө, бодит шугам арай доогуур, илүү сэгсэрхий">
+    <line x1={20} y1={150} x2={340} y2={150} className={LINE} />
+    <polyline points="20,150 60,138 100,130 140,116 180,108 220,94 260,84 300,70 340,56" fill="none" className="stroke-sky-400" strokeWidth={2.2} />
+    <polyline points="20,150 50,146 70,150 100,138 130,142 160,128 190,134 220,118 250,124 280,104 310,110 340,92" fill="none" className="stroke-amber-300" strokeWidth={2.2} />
+    <T x={336} y={44} s={11} w={700} c="fill-sky-300" a="end">Backtest</T>
+    <T x={336} y={80} s={11} w={700} c={GOLD} a="end">Бодит</T>
+    <T x={180} y={170} s={11} c={MUTED}>Ялгаа: slippage, spread, хүний алдаа, зах зээлийн өөрчлөлт</T>
+  </Svg>;
+}
+
+/** A profitable but bumpy account curve with a drawdown and a flat stretch marked. */
+function EquityReality() {
+  const pts = [150, 146, 140, 144, 132, 126, 134, 140, 146, 150, 148, 142, 120, 112, 116, 110, 112, 108, 111, 100, 86, 80, 90, 84, 70, 62];
+  const x = (i: number) => 20 + i * 12.8;
+  return <Svg h={190} label="Данс ерөнхийдөө өснө, гэвч дундаа уналт, хавтгай үе, огцом өсөлттэй">
+    <polyline points={pts.map((v, i) => `${x(i)},${v}`).join(" ")} fill="none" className="stroke-amber-300" strokeWidth={2.4} strokeLinejoin="round" />
+    <rect x={x(5)} y={20} width={x(10) - x(5)} height={150} className="fill-red-400/10" />
+    <T x={(x(5) + x(10)) / 2} y={30} s={11} w={700} c={DOWN}>уналт</T>
+    <rect x={x(13)} y={20} width={x(19) - x(13)} height={150} className="fill-zinc-500/10" />
+    <T x={(x(13) + x(19)) / 2} y={30} s={11} w={700} c={MUTED}>хавтгай үе</T>
+    <T x={x(23)} y={50} s={11} w={700} c={UP}>өсөлт</T>
+    <T x={180} y={182} s={11} c={MUTED}>Ашигтай систем ч шулуун өсдөггүй</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
@@ -886,4 +972,6 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "ema-lines": EmaLines, "atr-bands": AtrBands, "rsi-panel": RsiPanel, divergence: Divergence, "indicator-clutter": IndicatorClutter,
   "risk-streak": RiskStreak, "rr-box": RrBox, "lot-table": LotTable, "breakeven-curve": BreakevenCurve, recovery: Recovery, "daily-limit": DailyLimit,
   "news-row": NewsRow, "news-spike": NewsSpike, "news-slippage": NewsSlippage, "macro-drivers": MacroDrivers,
+  "session-windows": SessionWindows, "setup-example": SetupExample, "test-periods": TestPeriods, "backtest-vs-live": BacktestVsLive,
+  "equity-reality": EquityReality,
 };

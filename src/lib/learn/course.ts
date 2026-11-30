@@ -7,6 +7,7 @@ import { CH4 } from "./ch4";
 import { CH5 } from "./ch5";
 import { CH6 } from "./ch6";
 import { CH7 } from "./ch7";
+import { CH8 } from "./ch8";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -23,11 +24,7 @@ export const COURSE: Chapter[] = [
   CH5,
   CH6,
   CH7,
-  {
-    n: 8, title: "Манай setup стратеги", paid: true, lessons: [],
-    lede: "Сешний хүрээний breakout: дүрэм, түвшин, юу хүлээх вэ.",
-    planned: ["Сешний хүрээний breakout", "Trend шүүлтүүр, орох үнэ, stop, target", "Бид юуг туршаад хаясан бэ", "Backtest ба бодит бүртгэл", "Юу хүлээх вэ"],
-  },
+  CH8,
   {
     n: 9, title: "Робот ба автоматжуулалт", paid: true, lessons: [],
     lede: "XauBot хэрхэн ажилладаг, суулгах, тохируулах, хамгаалалт.",
