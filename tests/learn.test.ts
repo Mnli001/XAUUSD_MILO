@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { COURSE, PASS_PCT, chapterOf, findLesson, gradeQuiz, lessonLocked, nextLesson } from "@/lib/learn/course";
-import { courseProgress, saveQuizResult } from "@/lib/learn/progress";
+import { certificateCode, courseProgress, saveQuizResult } from "@/lib/learn/progress";
 import { resetDb } from "./helpers/db";
 import { makeUser } from "./helpers/users";
 
@@ -25,6 +25,8 @@ test("every written lesson is whole: unique id, blocks, and a quiz whose answers
     }
   }
   expect(COURSE[0].lessons.length).toBeGreaterThanOrEqual(5); // chapter 1 is written in full
+  for (const c of COURSE) expect(c.lessons.length, `chapter ${c.n}`).toBeGreaterThanOrEqual(4); // every chapter is written
+  expect(findLesson("10-5")?.quiz.length).toBe(15); // the final exam
 });
 
 test("every drawing a lesson names exists", async () => {
@@ -77,4 +79,24 @@ describe("progress", () => {
     const rows = await db.execute(sql`SELECT count(*)::int AS n FROM lesson_progress`);
     expect((rows.rows[0] as { n: number }).n).toBe(2);
   });
+
+  test("the course is complete only when every lesson is passed, dated by the last pass", async () => {
+    const u = await makeUser("c@x.mn");
+    const all = COURSE.flatMap((c) => c.lessons);
+    const t0 = new Date("2026-12-01T00:00:00Z");
+    for (const [i, l] of all.slice(0, -1).entries()) await saveQuizResult(u.id, l.id, l.quiz.length, l.quiz.length, new Date(t0.getTime() + i * 60e3));
+    let p = await courseProgress(u.id);
+    expect(p).toMatchObject({ complete: false, finishedAt: null, total: all.length, passed: all.length - 1 });
+    const last = all.at(-1)!;
+    const done = new Date("2026-12-20T10:00:00Z");
+    await saveQuizResult(u.id, last.id, last.quiz.length, last.quiz.length, done);
+    p = await courseProgress(u.id);
+    expect(p).toMatchObject({ complete: true, finishedAt: done, passed: all.length });
+  });
+});
+
+test("a certificate number is the same for a member every time, and differs between members", () => {
+  expect(certificateCode("user-a")).toMatch(/^XAU-[0-9A-F]{8}$/);
+  expect(certificateCode("user-a")).toBe(certificateCode("user-a"));
+  expect(certificateCode("user-b")).not.toBe(certificateCode("user-a"));
 });

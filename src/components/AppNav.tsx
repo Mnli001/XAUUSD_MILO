@@ -100,7 +100,7 @@ export function AppNav({ name, isAdmin, avatar = null }: { name: string; isAdmin
   return (
     <>
       {/* Wide screens: a floating glass rail. The current page is a lit lozenge with a gold icon. */}
-      <aside className="glass-bar sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[30px] px-4 py-6 lg:flex">
+      <aside className="no-print glass-bar sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[30px] px-4 py-6 lg:flex">
         <div className="px-3"><Brand /></div>
         <nav aria-label={t("Үндсэн цэс", "Main menu")} className="mt-10 flex-1">
           <ul className="space-y-1">
@@ -123,7 +123,7 @@ export function AppNav({ name, isAdmin, avatar = null }: { name: string; isAdmin
       </aside>
 
       {/* Phones and tablets: a slim top bar. */}
-      <div ref={sheetRef} className="sticky top-0 z-40 lg:hidden">
+      <div ref={sheetRef} className="no-print sticky top-0 z-40 lg:hidden">
         <header className="glass-bar pt-[env(safe-area-inset-top)]" style={{ boxShadow: "inset 0 -1px 0 var(--hairline)" }}>
           <div className="flex h-14 items-center gap-2 pr-2 pl-4">
             <Brand />

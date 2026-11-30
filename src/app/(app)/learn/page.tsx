@@ -18,7 +18,7 @@ export default async function LearnPage() {
   const { t } = await getViewer();
   const paid = hasAccess(user, new Date());
   const p = await courseProgress(user.id);
-  const written = COURSE.reduce((n, c) => n + c.lessons.length, 0);
+  const written = p.total;
   const firstOpen = COURSE.flatMap((c) => (lessonLocked(c, paid) ? [] : c.lessons)).find((l) => !p.lessons[l.id]?.passed);
   return (
     <div className="reveal space-y-5 sm:space-y-7">
@@ -31,6 +31,20 @@ export default async function LearnPage() {
           <span className="text-sm text-zinc-400 tabular-nums">{t(`${p.passed}/${written} хичээл дууссан`, `${p.passed}/${written} lessons done`)}</span>
         </div>
       </header>
+
+      <section className={`card ${p.complete ? "border-amber-400/40" : ""}`} aria-labelledby="cert-h">
+        <h2 id="cert-h" className="card-title">{t("Гэрчилгээ", "Certificate")}</h2>
+        {p.complete ? (
+          <>
+            <p className="mt-1 text-sm leading-relaxed text-zinc-300">{t("Баяр хүргэе! Та бүх хичээл ба эцсийн шалгалтыг тэнцлээ.", "Congratulations! You passed every lesson and the final exam.")}</p>
+            <Link href="/learn/certificate" className="btn mt-3">{t("Гэрчилгээгээ нээх", "Open your certificate")}</Link>
+          </>
+        ) : (
+          <p className="mt-1 text-sm leading-relaxed text-zinc-400">
+            {t(`Бүх ${p.total} хичээлийн шалгалт (8–9-р бүлэг ба эцсийн шалгалт орно)-ыг тэнцвэл гэрчилгээ авна. Үлдсэн: ${p.total - p.passed}.`, `Pass every one of the ${p.total} lesson quizzes (chapters 8–9 and the final exam included) to earn the certificate. Left: ${p.total - p.passed}.`)}
+          </p>
+        )}
+      </section>
 
       <ol className="space-y-4">
         {COURSE.map((c) => {

@@ -1026,6 +1026,70 @@ function DemoToReal() {
   </Svg>;
 }
 
+
+// ── Chapter 10 ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The loss → anger → bigger lot → bigger loss spiral. */
+function EmotionCycle() {
+  const pos: [number, number, string, string][] = [[180, 30, "Алдагдал", DOWN], [292, 95, "Уур, “нөхнө”", GOLD], [180, 160, "Том lot, дүрэмгүй", GOLD], [68, 95, "Их алдагдал", DOWN]];
+  return <Svg h={200} label="Алдагдал, уур, том lot, илүү их алдагдал гэсэн мушгиа">
+    <circle cx={180} cy={95} r={62} fill="none" className="stroke-red-400/40" strokeWidth={2} strokeDasharray="6 5" />
+    {pos.map(([x, y, label, c]) => <g key={label}>
+      <rect x={x - 58} y={y - 15} width={116} height={30} rx={8} className="fill-zinc-800" />
+      <T x={x} y={y} s={12} w={700} c={c}>{label}</T>
+    </g>)}
+    <T x={180} y={95} s={11} c={MUTED}>дахин дахин</T>
+    <T x={180} y={192} s={11} c={UP}>Таслах арга: өдрийн хязгаар, завсарлага, lot нэмэхгүй</T>
+  </Svg>;
+}
+
+/** A pre-trade checklist, all ticked. */
+function Checklist() {
+  const items = ["Төлөвлөгөөний цаг", "Ойрын 30 мин мэдээгүй", "Том trend таарч байна", "Орох нөхцөл биелсэн", "Stop логиктой, lot тооцсон", "Өдрийн хязгаар хүрээгүй", "Тайван байна"];
+  return <Svg h={220} label="Арилжааны өмнөх шалгах хуудас: долоон мөр бүгд тэмдэглэгдсэн">
+    <Box x={30} y={6} w={300} h={208} />
+    {items.map((it, i) => <g key={it}>
+      <rect x={48} y={20 + i * 27} width={16} height={16} rx={3} className="fill-emerald-400/30" />
+      <T x={56} y={28 + i * 27} s={12} w={700} c={UP}>✓</T>
+      <T x={74} y={28 + i * 27} s={12} a="start">{it}</T>
+    </g>)}
+  </Svg>;
+}
+
+/** One journal row with the reason, the rule check and the mood. */
+function JournalRow() {
+  const cell = (x: number, w: number, top: string, val: string, c = INK) => <g>
+    <T x={x + w / 2} y={22} s={11} c={MUTED}>{top}</T>
+    <T x={x + w / 2} y={46} s={11} w={700} c={c}>{val}</T>
+  </g>;
+  return <Svg h={130} label="Журналын мөр: BUY, үр дүн −1R, шалтгаан Азийн breakout, дүрэм мөрдсөн, сэтгэл санаа тайван">
+    <Box x={8} y={6} w={344} h={58} />
+    {cell(8, 50, "Чиглэл", "BUY", UP)}
+    {cell(58, 44, "R", "−1R", DOWN)}
+    {cell(102, 108, "Шалтгаан", "Азийн breakout")}
+    {cell(210, 80, "Дүрэм", "✓ мөрдсөн", UP)}
+    {cell(290, 62, "Сэтгэл", "тайван")}
+    <T x={180} y={90} s={12} w={700} c={UP}>= сайн арилжаа</T>
+    <T x={180} y={112} s={11} c={MUTED}>Дүрмээ мөрдсөн алдагдал бол системийн хэвийн хэсэг</T>
+  </Svg>;
+}
+
+/** The road from knowledge to a growing account, with the test at each stage. */
+function Roadmap() {
+  const st: [string, string, string][] = [["Мэдлэг", "сургалт", ""], ["Demo", "30–50", "арилжаа"], ["Cent", "$50–100", ""], ["Жижиг", "0.5–1%", "эрсдэл"], ["Өсгөх", "3–6 сарын", "дараа"]];
+  return <Svg h={140} label="Мэдлэг, Demo, Cent, жижиг жинхэнэ данс, өсгөх">
+    <line x1={36} y1={60} x2={324} y2={60} className={LINE} strokeWidth={2} />
+    {st.map(([a, b, b2], i) => <g key={a}>
+      <circle cx={36 + i * 72} cy={60} r={14} className={i === 0 ? "fill-amber-300" : "fill-emerald-400/50"} />
+      <T x={36 + i * 72} y={60} s={11} w={700} c={i === 0 ? "fill-zinc-900" : INK}>{i + 1}</T>
+      <T x={36 + i * 72} y={94} s={12} w={700}>{a}</T>
+      <T x={36 + i * 72} y={112} s={11} c={MUTED}>{b}</T>
+      <T x={36 + i * 72} y={127} s={11} c={MUTED}>{b2}</T>
+    </g>)}
+    <T x={180} y={20} s={11} c={MUTED}>Шат бүрийн шалгуур: ашиг биш, сахилга бат</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
@@ -1040,4 +1104,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "session-windows": SessionWindows, "setup-example": SetupExample, "test-periods": TestPeriods, "backtest-vs-live": BacktestVsLive,
   "equity-reality": EquityReality,
   "robot-flow": RobotFlow, "robot-setup": RobotSetup, "robot-guards": RobotGuards, "demo-to-real": DemoToReal,
+  "emotion-cycle": EmotionCycle, checklist: Checklist, "journal-row": JournalRow, roadmap: Roadmap,
 };

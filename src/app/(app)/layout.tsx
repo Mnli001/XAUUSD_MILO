@@ -33,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
         {/* Room for the tab bar on phones and tablets. */}
-        <div className="pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0"><Disclaimer v={v} /></div>
+        <div className="no-print pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0"><Disclaimer v={v} /></div>
       </div>
     </div>
   );

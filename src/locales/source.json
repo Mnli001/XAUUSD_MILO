@@ -185,6 +185,26 @@
   "file": "src/app/(app)/learn/[id]/page.tsx"
  },
  {
+  "h": "4bce2b10",
+  "en": "Certificate",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "752f427d",
+  "en": "The certificate is not earned yet",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "8ea67c84",
+  "en": "It opens once every one of the {0} lesson quizzes is passed. Now {1}/{2}.",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "7b3a5f50",
+  "en": "Continue the course",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
   "h": "52f50eae",
   "en": "Home",
   "file": "src/app/(app)/learn/page.tsx"
@@ -207,6 +227,21 @@
  {
   "h": "92e4aac4",
   "en": "{0}/{1} lessons done",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "a301426c",
+  "en": "Congratulations! You passed every lesson and the final exam.",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "fb60c63f",
+  "en": "Open your certificate",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "3439c6b5",
+  "en": "Pass every one of the {0} lesson quizzes (chapters 8–9 and the final exam included) to earn the certificate. Left: {1}.",
   "file": "src/app/(app)/learn/page.tsx"
  },
  {
@@ -7228,6 +7263,11 @@
   "h": "ec65ee90",
   "en": "Practice",
   "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "286be1e4",
+  "en": "Print / save as PDF",
+  "file": "src/components/learn/PrintButton.tsx"
  },
  {
   "h": "d1b3e314",

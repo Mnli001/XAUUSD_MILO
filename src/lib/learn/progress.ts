@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "../db";
 import { COURSE, PASS_PCT } from "./course";
@@ -20,18 +21,32 @@ export type CourseProgress = {
   lessons: Record<string, { best: number; total: number; passed: boolean }>;
   chapters: Record<number, { passed: number; total: number }>;
   passed: number;
+  /** Lessons in the whole course. */
+  total: number;
+  /** Every lesson passed (the paid chapters and the final exam included): the certificate is earned. */
+  complete: boolean;
+  /** When the last lesson was passed, once complete. */
+  finishedAt: Date | null;
 };
 
 export async function courseProgress(userId: string): Promise<CourseProgress> {
   const rows = await db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, userId));
   const lessons: CourseProgress["lessons"] = {};
-  for (const r of rows) lessons[r.lessonId] = { best: r.best, total: r.total, passed: r.passed };
+  const at = new Map<string, Date>();
+  for (const r of rows) { lessons[r.lessonId] = { best: r.best, total: r.total, passed: r.passed }; at.set(r.lessonId, r.updatedAt); }
   const chapters: CourseProgress["chapters"] = {};
-  let passed = 0;
+  let passed = 0, total = 0, last = 0;
   for (const c of COURSE) {
-    const n = c.lessons.filter((l) => lessons[l.id]?.passed).length;
-    chapters[c.n] = { passed: n, total: c.lessons.length };
-    passed += n;
+    const done = c.lessons.filter((l) => lessons[l.id]?.passed);
+    chapters[c.n] = { passed: done.length, total: c.lessons.length };
+    passed += done.length;
+    total += c.lessons.length;
+    for (const l of done) last = Math.max(last, at.get(l.id)?.getTime() ?? 0);
   }
-  return { lessons, chapters, passed };
+  const complete = total > 0 && passed === total;
+  return { lessons, chapters, passed, total, complete, finishedAt: complete ? new Date(last) : null };
 }
+
+/** The certificate's number: the same for a member every time, made from their id (nothing to store). */
+export const certificateCode = (userId: string) =>
+  `XAU-${createHash("sha256").update(`xau-course:${userId}`).digest("hex").slice(0, 8).toUpperCase()}`;

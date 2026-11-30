@@ -9,6 +9,7 @@ import { CH6 } from "./ch6";
 import { CH7 } from "./ch7";
 import { CH8 } from "./ch8";
 import { CH9 } from "./ch9";
+import { CH10 } from "./ch10";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -27,11 +28,7 @@ export const COURSE: Chapter[] = [
   CH7,
   CH8,
   CH9,
-  {
-    n: 10, title: "Сэтгэл зүй ба журнал", paid: false, lessons: [],
-    lede: "FOMO, сахилга бат, журнал, demo-оос жинхэнэ данс руу шилжих зам.",
-    planned: ["FOMO, revenge trading, overtrading", "Сахилга бат ба төлөвлөгөө", "Журнал хөтлөх", "Demo → жижиг данс → өсгөх"],
-  },
+  CH10,
 ];
 
 const ALL: Lesson[] = COURSE.flatMap((c) => c.lessons);
