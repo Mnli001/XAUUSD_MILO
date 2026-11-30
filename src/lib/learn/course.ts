@@ -3,6 +3,7 @@ import type { Chapter, Lesson } from "./types";
 import { CH1 } from "./ch1";
 import { CH2 } from "./ch2";
 import { CH3 } from "./ch3";
+import { CH4 } from "./ch4";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -15,11 +16,7 @@ export const COURSE: Chapter[] = [
   CH1,
   CH2,
   CH3,
-  {
-    n: 4, title: "Chart унших", paid: false, lessons: [],
-    lede: "Лаа, timeframe, trend, түвшин, breakout.",
-    planned: ["Лаа ба timeframe", "Trend", "Support ба Resistance", "Breakout ба худал breakout"],
-  },
+  CH4,
   {
     n: 5, title: "Индикатор", paid: false, lessons: [],
     lede: "EMA, ATR, RSI — юуг хэмждэг, хэрхэн ашиглах вэ.",

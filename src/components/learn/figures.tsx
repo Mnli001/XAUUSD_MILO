@@ -480,10 +480,156 @@ function HedgeNet() {
   </Svg>;
 }
 
+
+// ── Chapter 4 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** One candle drawn at chart scale. */
+function Candle({ x, o, h, l, c, y, w = 16 }: { x: number; o: number; h: number; l: number; c: number; y: (v: number) => number; w?: number }) {
+  const up = c >= o;
+  return <g className={up ? "fill-emerald-400 stroke-emerald-400" : "fill-red-400 stroke-red-400"}>
+    <line x1={x} y1={y(h)} x2={x} y2={y(l)} strokeWidth={1.5} />
+    <rect x={x - w / 2} y={y(Math.max(o, c))} width={w} height={Math.max(2, Math.abs(y(o) - y(c)))} rx={2} />
+  </g>;
+}
+
+/** A rising and a falling candle with Open, High, Low, Close, body and wick named. */
+function CandleParts() {
+  const y = (v: number) => 200 - v * 1.7;
+  const tag = (x: number, v: number, text: string, a: "start" | "end") => <g>
+    <line x1={a === "start" ? x - 22 : x + 22} y1={y(v)} x2={a === "start" ? x - 4 : x + 4} y2={y(v)} className={LINE} strokeDasharray="2 2" />
+    <T x={x} y={y(v)} s={11} c={MUTED} a={a}>{text}</T>
+  </g>;
+  return <Svg h={210} label="Ногоон лаа: доор Open, дээр Close. Улаан лаа: дээр Open, доор Close. Дээд, доод сүүл нь High ба Low">
+    <g className="fill-emerald-400 stroke-emerald-400"><line x1={110} y1={y(105)} x2={110} y2={y(15)} strokeWidth={2} /><rect x={92} y={y(85)} width={36} height={y(35) - y(85)} rx={3} /></g>
+    {tag(152, 105, "High", "start")}{tag(152, 85, "Close", "start")}{tag(152, 35, "Open", "start")}{tag(152, 15, "Low", "start")}
+    <T x={110} y={y(60)} s={11} w={700} c="fill-zinc-900">Body</T>
+    <g className="fill-red-400 stroke-red-400"><line x1={270} y1={y(105)} x2={270} y2={y(15)} strokeWidth={2} /><rect x={252} y={y(85)} width={36} height={y(35) - y(85)} rx={3} /></g>
+    {tag(228, 105, "High", "end")}{tag(228, 85, "Open", "end")}{tag(228, 35, "Close", "end")}{tag(228, 15, "Low", "end")}
+    <T x={270} y={y(60)} s={11} w={700} c="fill-zinc-900">Body</T>
+    <T x={110} y={y(96)} s={11} c={MUTED} a="end">wick ─</T>
+    <T x={110} y={200} s={12} w={700} c={UP}>Bullish (өссөн)</T>
+    <T x={270} y={200} s={12} w={700} c={DOWN}>Bearish (унасан)</T>
+  </Svg>;
+}
+
+/** Four common candle shapes. */
+function CandleShapes() {
+  const y = (v: number) => 150 - v * 1.2;
+  return <Svg h={190} label="Том биетэй лаа, урт доод сүүлтэй лаа, урт дээд сүүлтэй лаа, Doji">
+    <Candle x={50} o={20} h={102} l={16} c={98} y={y} w={22} />
+    <Candle x={140} o={84} h={90} l={10} c={88} y={y} w={22} />
+    <Candle x={230} o={30} h={104} l={24} c={26} y={y} w={22} />
+    <Candle x={320} o={60} h={92} l={28} c={61} y={y} w={22} />
+    <T x={50} y={162} s={11} w={700}>Том бие</T>
+    <T x={140} y={162} s={11} w={700}>Доод сүүл</T>
+    <T x={230} y={162} s={11} w={700}>Дээд сүүл</T>
+    <T x={320} y={162} s={11} w={700}>Doji</T>
+    <T x={50} y={180} s={11} c={MUTED}>хүчтэй</T>
+    <T x={140} y={180} s={11} c={MUTED}>доошоо буцсан</T>
+    <T x={230} y={180} s={11} c={MUTED}>дээшээ буцсан</T>
+    <T x={320} y={180} s={11} c={MUTED}>тэнцүү</T>
+  </Svg>;
+}
+
+/** Four 15-minute candles make one 1-hour candle. */
+function Timeframes() {
+  const y = (v: number) => 160 - v * 1.3;
+  return <Svg h={190} label="Дөрвөн M15 лаа нийлээд нэг H1 лаа болно">
+    <Candle x={40} o={30} h={52} l={22} c={48} y={y} />
+    <Candle x={72} o={48} h={60} l={36} c={40} y={y} />
+    <Candle x={104} o={40} h={76} l={38} c={72} y={y} />
+    <Candle x={136} o={72} h={96} l={66} c={90} y={y} />
+    <T x={88} y={176} s={12} w={700}>4 × M15</T>
+    <T x={190} y={y(60)} s={20} c={MUTED}>=</T>
+    <Candle x={270} o={30} h={96} l={22} c={90} y={y} w={30} />
+    <T x={270} y={176} s={12} w={700}>1 × H1</T>
+    <T x={310} y={y(96)} s={11} c={MUTED} a="start">High</T>
+    <T x={310} y={y(22)} s={11} c={MUTED} a="start">Low</T>
+  </Svg>;
+}
+
+/** Uptrend, downtrend, sideways. */
+function TrendTypes() {
+  const panel = (x: number, pts: string, name: string, c: string, tone: string) => <g>
+    <Box x={x} y={10} w={108} h={130} />
+    <polyline points={pts} fill="none" className={c} strokeWidth={2.5} strokeLinejoin="round" />
+    <T x={x + 54} y={156} s={12} w={700} c={tone}>{name}</T>
+  </g>;
+  return <Svg h={170} label="Uptrend шат шиг өгсөнө, downtrend уруудна, sideways хоёр үнийн хооронд хэлбэлзэнэ">
+    {panel(10, "22,122 42,100 54,110 74,78 86,90 104,56 112,64", "Uptrend", "stroke-emerald-400", UP)}
+    {panel(126, "138,28 158,52 170,42 190,76 202,64 220,100 228,92", "Downtrend", "stroke-red-400", DOWN)}
+    {panel(242, "254,90 270,50 286,92 302,52 318,88 334,54 344,72", "Sideways", "stroke-amber-300", GOLD)}
+  </Svg>;
+}
+
+/** An uptrend's higher highs and higher lows, labelled. */
+function HhHl() {
+  const pts: [number, number, string][] = [[20, 170, ""], [80, 100, "HH"], [120, 135, "HL"], [190, 65, "HH"], [230, 100, "HL"], [300, 30, "HH"]];
+  return <Svg h={190} label="Шинэ оргил бүр өмнөхөөсөө өндөр (HH), шинэ ёроол бүр өмнөхөөсөө өндөр (HL)">
+    <line x1={20} y1={170} x2={330} y2={88} className="stroke-sky-400" strokeDasharray="5 4" strokeWidth={1.5} />
+    <T x={330} y={104} s={11} c="fill-sky-300" a="end">Trend line</T>
+    <polyline points={pts.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" className="stroke-emerald-400" strokeWidth={2.5} strokeLinejoin="round" />
+    {pts.filter((p) => p[2]).map(([x, y, l]) => <g key={x}>
+      <circle cx={x} cy={y} r={4} className={GOLD} />
+      <T x={x} y={l === "HH" ? y - 14 : y + 14} s={12} w={700} c={l === "HH" ? UP : GOLD}>{l}</T>
+    </g>)}
+  </Svg>;
+}
+
+/** Price bouncing between a floor and a ceiling. */
+function SupportResistance() {
+  return <Svg h={190} label="Үнэ доор support бүсээс үсэрч, дээр resistance бүсэнд мөргөж буцна">
+    <rect x={20} y={26} width={320} height={16} className="fill-red-400/15" />
+    <T x={336} y={18} s={12} w={700} c={DOWN} a="end">Resistance (тааз)</T>
+    <rect x={20} y={140} width={320} height={16} className="fill-emerald-400/15" />
+    <T x={336} y={172} s={12} w={700} c={UP} a="end">Support (шал)</T>
+    <polyline points="24,120 60,36 96,146 130,40 170,150 210,36 250,144 290,60 330,96" fill="none" className="stroke-amber-300" strokeWidth={2.2} strokeLinejoin="round" />
+  </Svg>;
+}
+
+/** A broken ceiling becomes a floor. */
+function RoleReversal() {
+  return <Svg h={190} label="3,650-ийн тааз нэвтлэгдсэний дараа шал болно">
+    <line x1={20} y1={95} x2={340} y2={95} className="stroke-sky-400" strokeDasharray="6 4" strokeWidth={1.6} />
+    <T x={26} y={83} s={11} w={700} c="fill-sky-300" a="start">3,650</T>
+    <polyline points="20,160 60,98 92,140 132,98 168,130 210,40 250,92 290,30 336,14" fill="none" className="stroke-amber-300" strokeWidth={2.2} strokeLinejoin="round" />
+    <T x={96} y={112} s={11} c={DOWN}>өмнө нь тааз</T>
+    <circle cx={250} cy={92} r={5} className={UP} />
+    <T x={250} y={118} s={11} w={700} c={UP}>одоо шал</T>
+  </Svg>;
+}
+
+/** Orders piled above a range's high that a breakout sets off. */
+function BreakoutAnatomy() {
+  return <Svg h={190} label="Хүрээний дээд хилийн цаана SELL хийсэн хүмүүсийн stop ба Buy Stop захиалгууд хуримтлагдана">
+    <rect x={20} y={90} width={200} height={70} className="fill-sky-400/10" />
+    <line x1={20} y1={90} x2={340} y2={90} className="stroke-sky-400" strokeDasharray="5 4" strokeWidth={1.5} />
+    <T x={120} y={176} s={11} c="fill-sky-300">хүрээ</T>
+    <polyline points="24,140 50,100 76,150 104,104 130,146 160,98 190,136 220,92 250,60 290,40 330,24" fill="none" className="stroke-amber-300" strokeWidth={2.2} strokeLinejoin="round" />
+    {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={30 + i * 30} y={70} width={22} height={12} rx={3} className="fill-red-400/50" />)}
+    <T x={118} y={56} s={11} w={700} c={DOWN}>SELL-ийн stop · Buy Stop захиалга</T>
+    <T x={300} y={74} s={11} w={700} c={UP}>breakout ↑</T>
+  </Svg>;
+}
+
+/** A wick pokes above the range, the candle closes back inside. */
+function Fakeout() {
+  const y = (v: number) => 200 - (v - 90) * 6;
+  const cs: [number, number, number, number][] = [[100, 104, 96, 102], [102, 105, 98, 99], [99, 103, 95, 101], [101, 105, 97, 103], [103, 111, 101, 104], [104, 105, 96, 97], [97, 99, 91, 92]];
+  return <Svg h={210} label="Лаа хүрээний дээд хилийг сүүлээрээ давсан ч хүрээн дотор хаагдаж, дараа нь үнэ уналаа">
+    <line x1={20} y1={y(106)} x2={340} y2={y(106)} className="stroke-sky-400" strokeDasharray="5 4" strokeWidth={1.5} />
+    <T x={24} y={y(106) - 10} s={11} w={700} c="fill-sky-300" a="start">хүрээний дээд хил</T>
+    {cs.map(([o, h, l, c], i) => <Candle key={i} x={50 + i * 42} o={o} h={h} l={l} c={c} y={y} />)}
+    <T x={218} y={y(111) - 12} s={11} w={700} c={GOLD}>сүүл давсан, хаалт дотор</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
   "gold-uses": GoldUses, "gold-history": GoldHistory, "usd-seesaw": UsdSeesaw, "week-hours": WeekHours, sessions: Sessions,
   "hourly-activity": HourlyActivity, "range-breakout": RangeBreakout,
   "account-types": AccountTypes, "mt5-window": Mt5Window, "order-window": OrderWindow, "hedge-net": HedgeNet,
+  "candle-parts": CandleParts, "candle-shapes": CandleShapes, timeframes: Timeframes, "trend-types": TrendTypes, "hh-hl": HhHl,
+  "support-resistance": SupportResistance, "role-reversal": RoleReversal, "breakout-anatomy": BreakoutAnatomy, fakeout: Fakeout,
 };
