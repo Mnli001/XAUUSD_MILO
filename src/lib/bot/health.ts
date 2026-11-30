@@ -2,7 +2,7 @@ import "../i18n.server";
 import { and, eq, gte, inArray, like, lt, notInArray, or, sql } from "drizzle-orm";
 import { db, schema } from "../db";
 import type { User } from "../db/schema";
-import { hasAccess } from "../access";
+import { can } from "../tiers";
 import type { T } from "../i18n";
 import { botProblem, problemText, WATCHED_STOPS, type Problem } from "./problem";
 import { prefsOf } from "../prefsDb";
@@ -53,7 +53,7 @@ export async function checkRobotHealth(now: Date, deps: HealthDeps = {}): Promis
     userId: bl.userId, login: bl.login, state: bl.state, stopReason: bl.stopReason, startedAt: bl.startedAt, lastSeenAt: bl.lastSeenAt,
     reason: sql<string | null>`${bl.status}->>'reason'`, guard: sql<string | null>`${bl.status}->>'guard'`, algo: sql<number | null>`(${bl.status}->>'algo')::int`, user: schema.users,
   }).from(bl).innerJoin(schema.users, eq(schema.users.id, bl.userId))
-    .where(or(eq(bl.state, "RUNNING"), inArray(bl.stopReason, WATCHED_STOPS)))).filter((r) => hasAccess(r.user, now));
+    .where(or(eq(bl.state, "RUNNING"), inArray(bl.stopReason, WATCHED_STOPS)))).filter((r) => can(r.user, "robotHealth", now));
   const bots = rows.map((r) => ({ ...r, key: stateKey(r.userId, r.login), problem: botProblem(r, now) }));
 
   const running = bots.filter((b) => b.state === "RUNNING");

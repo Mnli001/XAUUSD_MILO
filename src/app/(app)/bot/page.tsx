@@ -4,7 +4,8 @@ import { getLiveView } from "@/lib/bot/liveDb";
 import { BotPanel } from "@/components/BotPanel";
 import { getT, getViewer } from "@/lib/prefs.server";
 import { paywallFor } from "@/lib/paywall.server";
-import { PlansCard } from "@/components/Paywall";
+import { PlansCard, PlansStrip } from "@/components/Paywall";
+import { can } from "@/lib/tiers";
 import { choosePlanAction } from "@/lib/actions/payments";
 import { minRobotVersion, ROBOT_FILE_LABEL } from "@/lib/bot/live";
 import { BROKER_RECORD, describe } from "@/lib/setup/build";
@@ -32,7 +33,7 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
   const { t } = v;
   const user = await requireUser();
   const { account } = await searchParams;
-  const { paid, payOn, contact } = paywallFor(user);
+  const { paid, need, tier, payOn, contact } = paywallFor(user, new Date(), "robot");
   // Without a plan nothing about a robot (token, accounts, history) is loaded or shown.
   const now = new Date();
   const view = paid ? await getLiveView(user.id, now, typeof account === "string" ? account : undefined) : null;
@@ -55,10 +56,10 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
         <>
           {/* One flow: connect (until the robot has reported), status and Start/Stop, risk, trades, then what the system does. */}
           <BotPanel key={view.account} initial={JSON.parse(JSON.stringify(view))} origin={origin} syncUrl={site ? `${site}/api/bot/sync` : ""} robot={{ need: minRobotVersion("ASIAN"), file: ROBOT_FILE_LABEL }} setup={setupText(v)} installer={!!siteUrl()} />
-          {risk && <RiskCard view={risk} templates={TEMPLATES} />}
+          {risk && (can(user, "propFirm", now) ? <RiskCard view={risk} templates={TEMPLATES} /> : <PlansStrip t={t} need="PRO" tier={tier} what={t("Prop firm горим (алдагдлын хязгаар, зорилго) Pro багцаар нээгдэнэ", "Prop firm mode (loss limits and the target) opens with the Pro plan")} />)}
         </>
       ) : (
-        <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} />
+        <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} need={need} tier={tier} />
       )}
     </div>
   );

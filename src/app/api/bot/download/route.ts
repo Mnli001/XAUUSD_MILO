@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { hasAccess } from "@/lib/access";
+import { can } from "@/lib/tiers";
 import { botFile } from "@/lib/bot/download";
 import { userForToken } from "@/lib/bot/liveDb";
 
@@ -14,11 +14,11 @@ export async function GET(req: Request) {
   const kind = new URL(req.url).searchParams.get("file") ?? "";
   const now = new Date();
   const user = await getSessionUser();
-  let allowed = !!user && hasAccess(user, now);
+  let allowed = !!user && can(user, "robot", now);
   const token = req.headers.get("x-bot-token")?.trim() ?? "";
   if (!allowed && kind === "ex5" && token) {
     const owner = await userForToken(token);
-    allowed = !!owner && hasAccess(owner, now);
+    allowed = !!owner && can(owner, "robot", now);
   }
   if (!allowed) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const f = await botFile(kind);

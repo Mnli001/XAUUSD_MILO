@@ -16,6 +16,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("USER"),
   accessUntil: ts("access_until"),
+  tier: text("tier").$type<"SIGNAL" | "ROBOT" | "PRO">(), // the plan tier accessUntil is for; null = access from before the tiers (counts as Pro) or none
   telegramChatId: text("telegram_chat_id"), // where setup signals are sent
   telegramLinkCode: text("telegram_link_code"), // one-time code the user presses Start with
   telegramLinkExpiresAt: ts("telegram_link_expires_at"), // the code above stops working after this
@@ -209,7 +210,7 @@ export const paymentStatusEnum = pgEnum("payment_status", ["PENDING", "PAID", "E
 export const payments = pgTable("payments", {
   id: id(),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // null once the payer deleted their account: the record of money stays
-  plan: text("plan").notNull(), // PLUS | PRO | MAX
+  plan: text("plan").notNull(), // SIGNAL | ROBOT | PRO (before the tiers: PLUS | PRO | MAX, all of which opened everything)
   amount: integer("amount").notNull(), // tögrög
   days: integer("days").notNull(),
   status: paymentStatusEnum("status").notNull().default("PENDING"),
@@ -221,6 +222,8 @@ export const payments = pgTable("payments", {
   checkedAt: ts("checked_at"),
   paidAt: ts("paid_at"),
   accessUntil: ts("access_until"), // the end of access this payment produced
+  prevTier: text("prev_tier"), // the payer's tier just before this payment activated (a full refund puts it back)
+  prevUntil: ts("prev_until"), // and their access end then
   refundedAt: ts("refunded_at"), // Wire reported the money returned (refund or chargeback)
   adminNote: text("admin_note"), // something the admin must look at, e.g. what a refund did to access
 }, (t) => [uniqueIndex("payments_sender_no").on(t.senderInvoiceNo), uniqueIndex("payments_provider_ref").on(t.providerRef), index("payments_user_created").on(t.userId, t.createdAt)]);

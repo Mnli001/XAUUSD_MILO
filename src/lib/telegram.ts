@@ -1,4 +1,6 @@
 import "./i18n.server";
+import { tierOf } from "./tiers";
+import { PLANS } from "./plans";
 import { quietForChat } from "./quiet";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull, lte, ne, or } from "drizzle-orm";
@@ -405,7 +407,7 @@ export async function confirmPendingTelegram(userId: string, now = new Date()): 
   const v = viewer(prefsOf(linked));
   const { t } = v;
   const access = linked.role === "ADMIN" ? "" : hasAccess(linked, now) && linked.accessUntil
-    ? t(`Таны эрх ${v.date(linked.accessUntil)} хүртэл хүчинтэй.`, `Your access runs until ${v.date(linked.accessUntil)}.`)
+    ? t(`Таны ${PLANS[tierOf(linked, now) ?? "PRO"].name} багц ${v.date(linked.accessUntil)} хүртэл хүчинтэй.`, `Your ${PLANS[tierOf(linked, now) ?? "PRO"].name} plan runs until ${v.date(linked.accessUntil)}.`)
     : t("Таны эрхийн хугацаа дууссан байна: эрх сунгагдсаны дараа дохио ирж эхэлнэ.", "Your access has expired: signals start once it is renewed.");
   await sendMessage(linked.telegramChatId!, [
     esc(t(`Холбогдлоо, ${linked.name}. Setup идэвхжих бүрд орох, stop, target-тай мессеж энд ирнэ.`, `Linked, ${linked.name}. Each time a setup becomes active, a message with the entry, stop and target arrives here.`)),

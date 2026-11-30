@@ -10,10 +10,11 @@ import { requireUser } from "@/lib/auth";
 import { paywallFor } from "@/lib/paywall.server";
 import { lockedHourRows } from "@/lib/paywall";
 import { PlansCard } from "@/components/Paywall";
+import { can, tierOf } from "@/lib/tiers";
 import { choosePlanAction } from "@/lib/actions/payments";
 import { getReasoning } from "@/lib/reasoningLive";
 import { AccountChips, SetupsCard, type DashSetup } from "@/components/MyDashboard";
-import { botSummary, tradeSummary, latestPaidPlan, planSummary } from "@/lib/dashboard";
+import { botSummary, tradeSummary, planSummary } from "@/lib/dashboard";
 import { botTrades } from "@/lib/botPerformance";
 import { getSetupsCached } from "@/lib/setup/build";
 import { orderSetups } from "@/lib/setup/order";
@@ -59,15 +60,14 @@ export default async function TodayPage() {
   const { t } = v;
   const now = new Date();
   const user = await requireUser();
-  const { paid, payOn, contact } = paywallFor(user, now);
-  const [snap, upcoming, next, reactions, day, reasoning, paidPlan, bot, setupView] = await Promise.all([
+  const { paid, tier, payOn, contact } = paywallFor(user, now);
+  const [snap, upcoming, next, reactions, day, reasoning, bot, setupView] = await Promise.all([
     getTodaySnapshot(SYMBOL, now),
     getEvents(now, new Date(now.getTime() + 24 * 36e5)),
     getNextHighEvent(now),
     getReactions(),
     loadCandles(SYMBOL, "15min", 96),
     paid ? getReasoning(now, v.locale) : Promise.resolve(null),
-    latestPaidPlan(user.id),
     botSummary(user.id, now),
     paid ? getSetupsCached(now, v).catch((e) => { console.error("[today] setups failed", e); return null; }) : Promise.resolve(null),
   ]);
@@ -76,8 +76,9 @@ export default async function TodayPage() {
   const dashSetups: DashSetup[] | null = setupView
     ? orderSetups(setupView.setups).map((s) => ({ id: s.id, name: s.name, status: s.status, side: s.side, headline: s.headline, entry: s.entry, stop: s.stop, target: s.target }))
     : null;
-  const [alertRows, devices, condRows] = paid ? await Promise.all([listPriceAlerts(user.id), pushDeviceCount(user.id), listConditionAlerts(user.id)]) : [[], 0, []];
-  const conditions = { rows: condRows.map((c) => ({ id: c.id, label: conditionLabel(c, v), lastFired: c.lastFiredAt ? v.dateTime(c.lastFiredAt) : null })), max: MAX_CONDITION_ALERTS };
+  const pro = can(user, "conditionAlerts", now);
+  const [alertRows, devices, condRows] = paid ? await Promise.all([listPriceAlerts(user.id), pushDeviceCount(user.id), pro ? listConditionAlerts(user.id) : []]) : [[], 0, []];
+  const conditions = pro ? { rows: condRows.map((c) => ({ id: c.id, label: conditionLabel(c, v), lastFired: c.lastFiredAt ? v.dateTime(c.lastFiredAt) : null })), max: MAX_CONDITION_ALERTS } : null;
   const alerts: AlertRow[] = alertRows.map((a) => ({ id: a.id, level: a.level, direction: a.direction === "above" ? "above" : "below", set: v.dateTime(a.createdAt), fired: a.triggeredAt ? v.dateTime(a.triggeredAt) : null, firedPrice: a.triggeredPrice }));
   const steps = onboardingSteps(await onboardingState(user, now).catch(() => ({ demoTraded: true, paid, botTried: true })));
   const highSoon = upcoming.filter((e) => e.impact === "HIGH").map((e) => ({ time: e.time, title: e.title, type: e.type }));
@@ -85,7 +86,7 @@ export default async function TodayPage() {
 
   return (
     <div className="reveal space-y-4 sm:space-y-5">
-      {!paid && <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} compact />}
+      {!paid && <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} tier={tier} compact />}
 
       {/* Greeting on the left, the language button in the top-right corner; the chips sit under the greeting on
           narrower screens and between the two on the widest, where every language's greeting still has room. */}
@@ -97,7 +98,7 @@ export default async function TodayPage() {
         </div>
         <div className="col-start-2 row-start-1 2xl:col-start-3"><LanguageSwitch locale={v.locale} iconOnly /></div>
         <div className="col-span-2 min-w-0 2xl:col-span-1 2xl:col-start-2 2xl:row-start-1">
-          <AccountChips v={v} plan={planSummary(user, paidPlan, now)} trades={tradeSummary(closed, bot.positions, now)} bot={paid ? bot : null} />
+          <AccountChips v={v} plan={planSummary(user, tierOf(user, now), now)} trades={tradeSummary(closed, bot.positions, now)} bot={paid ? bot : null} />
         </div>
       </header>
 

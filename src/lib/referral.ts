@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { and, count, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import { extendAccess } from "./plans";
+import { isTier } from "./tiers";
 
 /** Invite a friend: when the friend's first payment goes through, the inviter gets this many days, once per friend. */
 export const REFERRAL_DAYS = 7;
@@ -46,17 +47,19 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
  * Called inside a payment's activation: if the payer came through an invite and the inviter has not been rewarded
- * for them yet, mark it and add REFERRAL_DAYS to the inviter's access. Returns the inviter's id when it happened.
+ * for them yet, mark it and add REFERRAL_DAYS to the inviter's access, on their own tier. Returns the inviter's id when it happened.
  */
 export async function rewardReferrer(tx: Tx, payerId: string, now: Date): Promise<string | null> {
   const u = schema.users;
   const [payer] = await tx.update(u).set({ referralRewardedAt: now })
     .where(and(eq(u.id, payerId), isNotNull(u.referredBy), isNull(u.referralRewardedAt))).returning({ by: u.referredBy });
   if (!payer?.by) return null;
-  const [r] = await tx.execute<{ access_until: Date | string | null }>(sql`SELECT access_until FROM users WHERE id = ${payer.by} FOR UPDATE`).then((x) => x.rows);
+  const [r] = await tx.execute<{ access_until: Date | string | null; tier: string | null }>(sql`SELECT access_until, tier FROM users WHERE id = ${payer.by} FOR UPDATE`).then((x) => x.rows);
   if (!r) return null; // the inviter deleted their account
   const current = r.access_until ? new Date(r.access_until) : null;
-  await tx.update(u).set({ accessUntil: extendAccess(current, now, REFERRAL_DAYS) }).where(eq(u.id, payer.by));
+  // the days go on the inviter's own tier; one who never had a plan gets them as Signal
+  const tier = isTier(r.tier) ? r.tier : current ? undefined : "SIGNAL";
+  await tx.update(u).set({ accessUntil: extendAccess(current, now, REFERRAL_DAYS), ...(tier ? { tier } : {}) }).where(eq(u.id, payer.by));
   return payer.by;
 }
 

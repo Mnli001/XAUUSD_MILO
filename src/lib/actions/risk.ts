@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../auth";
 import { getT } from "../prefs.server";
-import { hasAccess } from "../access";
+import { can } from "../tiers";
 import { deleteRiskRule, saveRiskRule, type DailyBase, type PctOf, type ResetZone, type Unit } from "../risk";
 
 export type RiskState = { ok?: string; error?: string };
@@ -11,7 +11,7 @@ const num = (v: FormDataEntryValue | null) => { const s = String(v ?? "").replac
 export async function saveRiskAction(_prev: RiskState, form: FormData): Promise<RiskState> {
   const user = await requireUser();
   const t = await getT();
-  if (!hasAccess(user, new Date())) return { error: t("Prop firm горим багцтай хэрэглэгчдэд.", "Prop firm mode comes with a plan.") };
+  if (!can(user, "propFirm", new Date())) return { error: t("Prop firm горим Pro багцтай хэрэглэгчдэд.", "Prop firm mode comes with the Pro plan.") };
   const login = String(form.get("login") ?? "");
   if (!login) return { error: t("Эхлээд MT5-аа холбоно уу.", "Connect your MT5 first.") };
   if (form.get("remove") === "1") { await deleteRiskRule(user.id, login); revalidatePath("/bot"); return { ok: t("Хязгааруудыг арилгалаа.", "Limits removed.") }; }

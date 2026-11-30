@@ -147,7 +147,7 @@ export async function checkConditionAlerts(now: Date, deps: Deps = {}): Promise<
   const push = deps.push ?? sendPush;
   const a = schema.conditionAlerts;
   const alerts = await db.select({ alert: a, user: schema.users }).from(a).innerJoin(schema.users, eq(schema.users.id, a.userId))
-    .where(sql`(${schema.users.role} = 'ADMIN' OR ${schema.users.accessUntil} > ${now})`);
+    .where(sql`(${schema.users.role} = 'ADMIN' OR (${schema.users.accessUntil} > ${now} AND COALESCE(${schema.users.tier}, 'PRO') = 'PRO'))`); // a Pro feature
   if (!alerts.length) return 0;
   const bars = new Map<string, Promise<Candle[]>>();
   const closedOf = (tf: Timeframe) => {

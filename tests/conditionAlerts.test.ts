@@ -78,6 +78,16 @@ describe("stored alerts", () => {
     expect(row.lastFiredAt).not.toBeNull();
   });
 
+  it("are a Pro feature: a Robot member's alerts stay quiet", async () => {
+    const u = await makeUser("a@x.mn");
+    await db.execute(sql`UPDATE users SET access_until = '2027-01-01', tier = 'ROBOT', telegram_chat_id = '111' WHERE id = ${u.id}`);
+    await createConditionAlert(u.id, { kind: "prev_high_break", timeframe: "15min", value: null }, new Date(start + 24 * H));
+    await upsertCandles(SYMBOL, "1day", [{ time: new Date(start), open: 3590, high: 3610, low: 3580, close: 3600 }]);
+    await upsertCandles(SYMBOL, "15min", [...bars([3600, 3608], start + 24 * H, M15), { time: new Date(start + 24 * H + 2 * M15), open: 3608, high: 3614, low: 3607, close: 3612 }, { time: new Date(start + 24 * H + 3 * M15), open: 3612, high: 3613, low: 3611, close: 3612 }]);
+    expect(await checkConditionAlerts(new Date(start + 24 * H + 3 * M15 + 60e3), deps)).toBe(0);
+    expect(sent).toHaveLength(0);
+  });
+
   it("stay quiet without a plan", async () => {
     const u = await makeUser("a@x.mn");
     await db.execute(sql`UPDATE users SET access_until = '2020-01-01', telegram_chat_id = '111' WHERE id = ${u.id}`);

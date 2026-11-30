@@ -35,6 +35,11 @@
   "file": "src/app/(app)/bot/page.tsx"
  },
  {
+  "h": "1bdc4c68",
+  "en": "Prop firm mode (loss limits and the target) opens with the Pro plan",
+  "file": "src/app/(app)/bot/page.tsx"
+ },
+ {
   "h": "00df38eb",
   "en": "Chart",
   "file": "src/app/(app)/chart/page.tsx"
@@ -475,8 +480,8 @@
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
-  "h": "1f64bece",
-  "en": "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand and Demo trade stay open without a plan.",
+  "h": "19502ceb",
+  "en": "Three plans, all monthly: Signal opens the signals, setups and every number; Robot adds the MT5 robot; Pro adds prop firm mode and condition alerts. It turns on the moment the payment is confirmed. Most of the course, Demo trade and the hand-written journal stay open without a plan.",
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
@@ -502,11 +507,6 @@
  {
   "h": "cdee68ef",
   "en": "Historical test (backtest)",
-  "file": "src/app/(app)/plans/page.tsx"
- },
- {
-  "h": "78cdadbb",
-  "en": "In every plan (Plus, Pro and Max are the same; only the length differs)",
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
@@ -1225,23 +1225,23 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "9c5ffa9a",
-  "en": "One plan opens everything.",
+  "h": "6ef2056c",
+  "en": "Three plans, month by month.",
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "8e6bad65",
-  "en": "Plus, Pro and Max open the same things; only the length differs. A longer plan costs less a month.",
+  "h": "0017f4c0",
+  "en": "Signal opens the signals, setups and every number. Robot adds the MT5 robot; Pro adds prop firm mode and condition alerts. Each plan holds everything in the one below it.",
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "ea591ade",
-  "en": "{0} month{1}",
+  "h": "503c6ebc",
+  "en": "/ month",
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "3c97826a",
-  "en": "{0} a month · {1}% less",
+  "h": "dd58a21d",
+  "en": "Everything in {0}, plus:",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1250,8 +1250,13 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "3a554907",
-  "en": "Register free first, then choose a plan and pay by QPay / a bank app (cards and Toki work too). It opens the moment you pay. Keeping your journal by hand is free for anyone registered.",
+  "h": "662a31d3",
+  "en": "Free:",
+  "file": "src/app/(public)/page.tsx"
+ },
+ {
+  "h": "24a10189",
+  "en": "Register free first, then choose a plan and pay by QPay / a bank app (cards and Toki work too). It opens the moment you pay.",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -2857,6 +2862,21 @@
  {
   "h": "66e6dc69",
   "en": "A 15% fall from the peak was reached: the robot is paused. To resume, switch on ResetLossLock in the robot's Inputs.",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
+  "h": "374e217a",
+  "en": "Close to a prop firm limit: no new trades; open trades stay.",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
+  "h": "2bca8771",
+  "en": "Prop firm daily limit reached: trades closed and stopped for today. It resumes tomorrow.",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
+  "h": "f0d74f4c",
+  "en": "Prop firm overall limit reached: trades closed and stopped. Check the rules and start again.",
   "file": "src/components/BotPanel.tsx"
  },
  {
@@ -4580,43 +4600,73 @@
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "9fde1bc4",
-  "en": "6 months",
-  "file": "src/components/Paywall.tsx"
- },
- {
-  "h": "4d0a98a5",
-  "en": "1 year",
-  "file": "src/components/Paywall.tsx"
- },
- {
   "h": "3feda42c",
   "en": "QPay / a bank app (cards and Toki work too)",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "1d88d51a",
-  "en": "A plan opens the signals, the robot and every number",
+  "h": "40ec5a2a",
+  "en": "{0} / month",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "56a9e67b",
-  "en": "from {0}",
+  "h": "ba5caac9",
+  "en": "Signals, setups and every number open with the {0} plan",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "11b141e8",
-  "en": "Renew your plan",
+  "h": "04ead4a5",
+  "en": "The MT5 robot opens with the {0} plan",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "e4a95c9d",
-  "en": "Your access runs until {0}. Renew now and the days left are kept, the new ones added on top.",
+  "h": "2d99083c",
+  "en": "This opens with the {0} plan",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "724f27c5",
-  "en": "Telegram signals, the MT5 robot, rise/fall odds and setup entries open the moment you pay.",
+  "h": "efb2b2c7",
+  "en": "Your plan: {0}.",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "34cabfdf",
+  "en": "Renew or change your plan",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "bb830ea1",
+  "en": "Your {0} plan runs until {1}. Renewing it adds the days on top. Moving to another plan keeps the days left, turned into the new plan's days by price.",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "6159dd35",
+  "en": "All monthly. Each plan holds everything in the one below it. It opens the moment the payment is confirmed.",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "ef0beb85",
+  "en": "Your plan",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "f4a4ccb8",
+  "en": "a month · {0} days",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "77da5053",
+  "en": "Your {0} days left become {1} days. ",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "2ebdb9e1",
+  "en": "Until {0}",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "2431a49c",
+  "en": "Renew {0}",
   "file": "src/components/Paywall.tsx"
  },
  {
@@ -4645,6 +4695,51 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
+  "h": "72d5c9bf",
+  "en": "The 3 session breakouts on the live chart: range, entry, stop, target.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "1514b2aa",
+  "en": "The leading side, hourly rise/fall odds, key levels, why a signal came.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "ece2622d",
+  "en": "Morning brief and news",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "886cab44",
+  "en": "A Telegram brief at 08:00 Monday to Friday, and the calendar of key releases.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "25a93aa3",
+  "en": "To your phone and Telegram when the price reaches your level.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "53e5ddde",
+  "en": "Course chapters 8–9",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "f679649c",
+  "en": "The advanced lessons on the system and using its signals.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "35bf1e26",
+  "en": "Demo robot",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "5d9de1ac",
+  "en": "The robot trades the signals on a Demo trade account by itself. Try it with no money at risk.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
   "h": "22b4c007",
   "en": "MT5 robot (XauBot)",
   "file": "src/components/PlanFeatures.tsx"
@@ -4655,48 +4750,83 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "8d67028e",
-  "en": "Morning brief at 08:00",
+  "h": "8d28980e",
+  "en": "Robot notices",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "7353dd88",
-  "en": "Monday to Friday on Telegram: price, trends, today's 3 setups, the key releases.",
+  "h": "4459ae10",
+  "en": "On Telegram the moment the robot stops, goes quiet or hits an error.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "72d5c9bf",
-  "en": "The 3 session breakouts on the live chart: range, entry, stop, target.",
+  "h": "f7333bc8",
+  "en": "Automatic journal and performance",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "0e1783d5",
-  "en": "The leading side, hourly rise/fall odds, key levels.",
+  "h": "a8f042d7",
+  "en": "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "8de4119e",
-  "en": "NFP, CPI, FOMC: when they land and how gold moved after them before.",
+  "h": "ff75083f",
+  "en": "Prop firm mode",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "c5f1901f",
-  "en": "Journal and performance",
+  "h": "596c88ac",
+  "en": "Daily and total loss limits and the target: the robot stops before a limit is reached.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "59a7b4a9",
-  "en": "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down. The hand-written journal and Demo trade at the live price are open without a plan too.",
+  "h": "1612fa30",
+  "en": "Conditions, not prices: a notice when EMA50/200 cross, on RSI, when yesterday's high or low breaks or is swept.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "18996e5e",
-  "en": "Alerts",
+  "h": "854fa33c",
+  "en": "Cloud robot 24/5",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "74dddc17",
-  "en": "Price and condition alerts to your phone and Telegram.",
+  "h": "41fcda1c",
+  "en": "The robot runs without your computer staying on.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "85f51862",
+  "en": "AI journal coach",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "21aa77db",
+  "en": "Finds and names the mistakes your trades repeat.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "a4384bab",
+  "en": "Course chapters 1–7 and 10",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "09f86708",
+  "en": "the hand-written journal",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "895d8d80",
+  "en": "the chart and drawings",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "d4fec64f",
+  "en": "signal history older than 24 hours",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "e85afaf2",
+  "en": "soon",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
@@ -4867,6 +4997,16 @@
  {
   "h": "7d1416e7",
   "en": "Clear the {0} entry",
+  "file": "src/components/PriceAlertsCard.tsx"
+ },
+ {
+  "h": "60a846cd",
+  "en": "Condition alerts (EMA, RSI, high/low breaks) come with Pro.",
+  "file": "src/components/PriceAlertsCard.tsx"
+ },
+ {
+  "h": "d4a315e7",
+  "en": "See the plans",
   "file": "src/components/PriceAlertsCard.tsx"
  },
  {
@@ -5228,11 +5368,6 @@
   "h": "1a30bf3b",
   "en": "ended",
   "file": "src/components/RevenueView.tsx"
- },
- {
-  "h": "ff75083f",
-  "en": "Prop firm mode",
-  "file": "src/components/RiskCard.tsx"
  },
  {
   "h": "6b3d7548",
@@ -6345,11 +6480,6 @@
   "file": "src/components/demo/DemoBot.tsx"
  },
  {
-  "h": "d4a315e7",
-  "en": "See the plans",
-  "file": "src/components/demo/DemoBot.tsx"
- },
- {
   "h": "3da89ac3",
   "en": "Bot: {0} open, {1} closed · net ",
   "file": "src/components/demo/DemoBot.tsx"
@@ -7205,8 +7335,8 @@
   "file": "src/lib/actions/alerts.ts"
  },
  {
-  "h": "228b2e92",
-  "en": "Alerts come with a plan.",
+  "h": "1e00611e",
+  "en": "Condition alerts come with the Pro plan.",
   "file": "src/lib/actions/alerts.ts"
  },
  {
@@ -7330,8 +7460,8 @@
   "file": "src/lib/actions/register.ts"
  },
  {
-  "h": "aa665fee",
-  "en": "Prop firm mode comes with a plan.",
+  "h": "004826a1",
+  "en": "Prop firm mode comes with the Pro plan.",
   "file": "src/lib/actions/risk.ts"
  },
  {
@@ -7477,6 +7607,11 @@
  {
   "h": "ed13c0d9",
   "en": "Invalid number of days",
+  "file": "src/lib/admin.ts"
+ },
+ {
+  "h": "af1d52a3",
+  "en": "Invalid plan",
   "file": "src/lib/admin.ts"
  },
  {
@@ -8855,6 +8990,11 @@
   "file": "src/lib/relativeTime.ts"
  },
  {
+  "h": "11b141e8",
+  "en": "Renew your plan",
+  "file": "src/lib/renewal.ts"
+ },
+ {
   "h": "c37c712e",
   "en": "⏳ <b>{0} plan ends in {1} day{2}</b> ({3}).",
   "file": "src/lib/renewal.ts"
@@ -9560,8 +9700,8 @@
   "file": "src/lib/telegram.ts"
  },
  {
-  "h": "c9f74256",
-  "en": "Your access runs until {0}.",
+  "h": "db703fce",
+  "en": "Your {0} plan runs until {1}.",
   "file": "src/lib/telegram.ts"
  },
  {

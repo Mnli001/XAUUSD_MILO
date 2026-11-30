@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { getT, getViewer } from "@/lib/prefs.server";
 import { paymentFor, refreshPayment } from "@/lib/payments";
 import { wireConfig } from "@/lib/wire";
-import { PLANS, isPlanId, tugrik } from "@/lib/plans";
+import { planName, tugrik } from "@/lib/plans";
 import { choosePlanAction } from "@/lib/actions/payments";
 import { PayStatus } from "@/components/PayStatus";
 import { InvoiceCountdown } from "@/components/Countdown";
@@ -33,7 +33,7 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
   if (cfg && p.status === "PENDING") {
     try { p = (await refreshPayment(id, new Date(), cfg)) ?? p; } catch (e) { console.error("[wire] page check failed", e); }
   }
-  const name = isPlanId(p.plan) ? PLANS[p.plan].name : p.plan;
+  const name = planName(p.plan);
   const site = siteUrl();
   const invite = p.status === "PAID" && site ? { link: `${site}/register?ref=${await referralCodeFor(user.id)}`, stats: await referralStats(user.id) } : null;
   const expired = p.status === "EXPIRED" || (p.status === "PENDING" && p.expiresAt <= new Date());

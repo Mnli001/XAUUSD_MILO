@@ -6,7 +6,7 @@ import { findUserById } from "../users";
 import { applyRisk, type RiskVerdict } from "../risk";
 import { JOURNAL_BACKFILL_DAYS, storeJournal } from "../journal";
 import { recordTick } from "../feed";
-import { hasAccess } from "../access";
+import { can } from "../tiers";
 import { mnT, type T } from "../i18n";
 import { parseLocale } from "../prefs";
 import { type Command, type LiveConfig, type Report, type SessionOrderFields, robotLang, MAX_REPORT_CHARS, stoppedCommand, DEFAULT_LIVE_CONFIG, commandFor, hashToken, newToken, parseSimple, reportSchema } from "./live";
@@ -294,7 +294,7 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   const r: Report = parsed.data;
   const lang = robotLang(parseLocale(owner.locale));
   // No access: a bare stop, decided before any reading, order or release time is worked out for this robot.
-  if (!hasAccess(owner, now)) {
+  if (!can(owner, "robot", now)) {
     await db.update(schema.botLive).set({ state: "STOPPED", stopReason: "NO_ACCESS", stoppedAt: now, lastSeenAt: now })
       .where(and(eq(schema.botLive.userId, owner.id), eq(schema.botLive.login, r.account.login), eq(schema.botLive.state, "RUNNING")));
     return stoppedCommand("NO_ACCESS", lang);

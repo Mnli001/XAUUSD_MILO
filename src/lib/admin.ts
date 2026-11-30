@@ -1,3 +1,4 @@
+import { isTier, type Tier } from "./tiers";
 import bcrypt from "bcryptjs";
 import { randomInt } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
@@ -14,12 +15,20 @@ async function assertAdmin(adminId: string) {
 }
 
 /** Adds `days` of access starting from the later of now and the current expiry. */
-export async function grantAccess(adminId: string, userId: string, days: number, now: Date, t: T = mnT): Promise<Date> {
+/**
+ * Adds days of access by hand, from the later of now and the current end. `tier` sets the tier those days are on
+ * (no conversion: the admin decides); without it the user keeps the tier they have, or gets Pro if they never had one.
+ */
+export async function grantAccess(adminId: string, userId: string, days: number, now: Date, t: T = mnT, tier?: Tier): Promise<Date> {
   await assertAdmin(adminId);
   if (!Number.isFinite(days) || days <= 0 || days > 3660) throw new Error(t("Хоногийн тоо буруу байна", "Invalid number of days"));
+  if (tier !== undefined && !isTier(tier)) throw new Error(t("Багц буруу байна", "Invalid plan"));
   // one statement, so a payment activating at the same moment is not overwritten
   const [row] = await db.update(schema.users)
-    .set({ accessUntil: sql`GREATEST(COALESCE(${schema.users.accessUntil}, ${now}), ${now}) + make_interval(secs => ${days * 86400})` })
+    .set({
+      accessUntil: sql`GREATEST(COALESCE(${schema.users.accessUntil}, ${now}), ${now}) + make_interval(secs => ${days * 86400})`,
+      tier: tier ?? sql`COALESCE(${schema.users.tier}, 'PRO')`,
+    })
     .where(eq(schema.users.id, userId)).returning({ accessUntil: schema.users.accessUntil });
   if (!row?.accessUntil) throw new Error(t("Хэрэглэгч олдсонгүй", "User not found"));
   return row.accessUntil;

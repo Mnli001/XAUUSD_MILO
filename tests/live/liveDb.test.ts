@@ -56,6 +56,14 @@ test("a user whose access ran out cannot keep the bot running", async () => {
   expect(await handleSync(userToken, report(), later)).toMatchObject({ state: "STOPPED", reason: "NO_ACCESS" });
   expect(await getLive(user.id)).toMatchObject({ state: "STOPPED", stopReason: "NO_ACCESS" });
 });
+test("a Signal member cannot run the MT5 robot: it is a Robot-tier feature", async () => {
+  await db.execute(sql`UPDATE users SET access_until = ${new Date(now.getTime() + 30 * 864e5)}, tier = 'SIGNAL' WHERE id = ${user.id}`);
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "STOPPED", reason: "NO_ACCESS" });
+  await db.execute(sql`UPDATE users SET tier = 'ROBOT' WHERE id = ${user.id}`);
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "RUNNING" });
+});
 test("deleting a user removes their bot and deals", async () => {
   await handleSync(userToken, report({ deals: [{ ticket: "1", side: "BUY", lots: 0.05, openPrice: 1, closePrice: 2, profit: 1, closeTime: "2026-11-23T09:59:00Z" }] }), now);
   await db.execute(sql`DELETE FROM users WHERE id = ${user.id}`);

@@ -20,6 +20,14 @@ test("grantAccess extends from the later of now and current expiry", async () =>
   await db.update(schema.users).set({ accessUntil: new Date("2026-01-01T00:00:00Z") }).where(eq(schema.users.id, u.id));
   expect((await grantAccess(admin.id, u.id, 30, now)).toISOString()).toBe("2026-12-20T00:00:00.000Z"); // expired: from now
 });
+test("grantAccess sets the tier chosen, and keeps the current one when none is chosen", async () => {
+  const now = new Date("2026-11-20T00:00:00Z");
+  await grantAccess(admin.id, u.id, 30, now, undefined, "ROBOT");
+  expect((await getUser(u.id)).tier).toBe("ROBOT");
+  await grantAccess(admin.id, u.id, 30, now);
+  expect((await getUser(u.id)).tier).toBe("ROBOT");
+  await expect(grantAccess(admin.id, u.id, 30, now, undefined, "GOLD" as never)).rejects.toThrow();
+});
 test("revokeAccess clears expiry", async () => {
   await grantAccess(admin.id, u.id, 30, new Date());
   await revokeAccess(admin.id, u.id);

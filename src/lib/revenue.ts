@@ -106,7 +106,8 @@ export function revenueReport(paid: readonly PaidRow[], users: readonly UserRow[
     signups: keys.map((k) => signups.get(k)!),
     funnel,
     allTime: { revenue, payments: paid.length, payers, registered: customers.length, payingPct: customers.length ? Math.round((payers / customers.length) * 100) : 0 },
-    plans: PLAN_IDS.map((plan) => {
+    // today's plans, then any plan from before the tiers that still has payments on record
+    plans: [...PLAN_IDS, ...new Set(paid.map((p) => p.plan).filter((p) => !(PLAN_IDS as string[]).includes(p)))].map((plan) => {
       const rows = paid.filter((p) => p.plan === plan);
       return { plan, payments: rows.length, revenue: rows.reduce((s, p) => s + p.amount, 0) };
     }),

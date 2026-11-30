@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { getViewer } from "@/lib/prefs.server";
 import { listPayments } from "@/lib/payments";
-import { PLANS, isPlanId, tugrik } from "@/lib/plans";
+import { planName, tugrik } from "@/lib/plans";
 import { wireConfig } from "@/lib/wire";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,7 @@ export default async function AdminPaymentsPage() {
               <tr key={r.id} className="border-t border-zinc-800/70">
                 <td className="td whitespace-nowrap tabular-nums text-zinc-400">{v.dateTime(r.createdAt)}</td>
                 <td className="td">{r.email ?? <span className="text-zinc-500">{t("(устгагдсан бүртгэл)", "(deleted account)")}</span>}</td>
-                <td className="td">{isPlanId(r.plan) ? PLANS[r.plan].name : r.plan}</td>
+                <td className="td">{planName(r.plan)}</td>
                 <td className="td tabular-nums">{tugrik(r.amount)}</td>
                 <td className={`td whitespace-nowrap ${tone(r.status)}`}>{word(r.status)}</td>
                 <td className="td whitespace-nowrap tabular-nums text-zinc-400">{r.accessUntil ? v.date(r.accessUntil) : "—"}</td>
