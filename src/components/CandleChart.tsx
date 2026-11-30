@@ -6,7 +6,7 @@ import type { Levels } from "@/lib/snapshot";
 import { useViewer } from "./PrefsProvider";
 import { zoneShiftMs } from "@/lib/time";
 import { useQuote } from "@/lib/liveClient";
-import { withLive } from "@/lib/liveBar";
+import { barClosedSince, mergeRows, withLive, type Quote } from "@/lib/liveBar";
 import { CHART_TFS, CHART_TF_LABEL, CHART_TF_MS, snapToBars, type ChartTf } from "@/lib/chartTf";
 import type { BotChartData } from "@/lib/botChart";
 import { LiveBadge } from "./LiveQuote";
@@ -37,7 +37,47 @@ function useThemeTick(): number {
 type Drawn = {
   chart: IChartApi; series: ISeriesApi<"Candlestick">; emas: ISeriesApi<"Line">[]; markers: ISeriesMarkersPluginApi<Time>;
   rows: Row[]; tf: ChartTf; at: (ms: number) => UTCTimestamp; colors: { up: string; down: string; muted: string };
+  byTime: Map<number, Row>; syncing: boolean;
 };
+
+/** Puts `rows` on the drawn chart: the candles, the three EMAs and the crosshair lookup. */
+function paint(d: Drawn, rows: Row[]) {
+  d.rows = rows;
+  d.series.setData(rows.map((k) => ({ time: d.at(k.time), open: k.open, high: k.high, low: k.low, close: k.close })));
+  const closes = rows.map((k) => k.close);
+  EMA_PERIODS.forEach((period, n) => {
+    const values = ema(closes, period);
+    d.emas[n]?.setData(rows.map((k, i) => ({ time: d.at(k.time), value: values[i] })).filter((p) => !Number.isNaN(p.value)));
+  });
+  d.byTime = new Map(rows.map((k) => [d.at(k.time) as number, k]));
+}
+const EMA_PERIODS = [20, 50, 200] as const;
+
+/**
+ * Fetches the stored bars again and puts them on the chart: they replace the bars the page built from the prices it
+ * saw, and fill every bar it never saw. `current` says whether this chart is still on screen. When the bar that has
+ * just closed is not stored yet, it looks again shortly.
+ */
+async function resyncBars(d: Drawn, current: () => boolean, quote: () => Quote | null, done: (rows: Row[]) => void): Promise<void> {
+  if (d.syncing) return;
+  d.syncing = true;
+  try {
+    const r = await fetch(`/api/candles?tf=${d.tf}&limit=600`, { cache: "no-store" });
+    if (!r.ok || !current()) return;
+    const { candles }: { candles: Row[] } = await r.json();
+    if (!current() || !candles.length) return;
+    const q = quote();
+    const merged = mergeRows(candles, d.rows);
+    const rows = q?.live ? withLive(merged, d.tf, q.price, q.at) : merged;
+    paint(d, rows);
+    done(rows);
+    if (q && candles[candles.length - 1].time + 2 * CHART_TF_MS[d.tf] <= q.at) {
+      window.setTimeout(() => { if (current()) void resyncBars(d, current, quote, done); }, 15_000);
+    }
+  } catch { /* offline: the next price tries again */ } finally {
+    d.syncing = false;
+  }
+}
 
 /**
  * The live gold chart, M1 to W1. Draws the robot's own trades on it (an arrow where it entered, a dot where it
@@ -123,22 +163,17 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
         if (candles.length === 0) return setStatus("empty");
         const at = (ms: number) => Math.floor((ms + zoneShiftMs(new Date(ms), timeZone)) / 1000) as UTCTimestamp; // the axis shows the viewer's clock
         const series = chart.addSeries(CandlestickSeries, { upColor: up, downColor: down, borderVisible: false, wickUpColor: up, wickDownColor: down, priceLineColor: c("--color-amber-400") });
-        series.setData(candles.map((k) => ({ time: at(k.time), open: k.open, high: k.high, low: k.low, close: k.close })));
-        const closes = candles.map((k) => k.close);
-        const emas = ([[20, c("--color-amber-400")], [50, c("--chart-ema50")], [200, c("--chart-ema200")]] as const).map(([period, color]) => {
-          const values = ema(closes, period);
-          const line = chart.addSeries(LineSeries, { color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-          line.setData(candles.map((k, i) => ({ time: at(k.time), value: values[i] })).filter((p) => !Number.isNaN(p.value)));
-          return line;
-        });
+        const emas = [c("--color-amber-400"), c("--chart-ema50"), c("--chart-ema200")].map((color) =>
+          chart.addSeries(LineSeries, { color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }));
         const markers = createSeriesMarkers(series, []);
+        const d: Drawn = { chart, series, emas, markers, rows: candles, tf, at, colors: { up, down, muted }, byTime: new Map(), syncing: false };
+        paint(d, candles);
         // About one bar per 9 px (60 on a phone, 120 on a laptop), not all 600: older ones are a scroll away.
         const visible = Math.max(40, Math.min(160, Math.round(el.clientWidth / 9)));
         chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - visible), to: candles.length + 6 });
         // The legend follows the crosshair; off the chart it shows the newest bar.
-        const byTime = new Map(candles.map((k) => [at(k.time) as number, k]));
         chart.subscribeCrosshairMove((p) => {
-          const k = p.time === undefined ? null : byTime.get(p.time as number) ?? null;
+          const k = p.time === undefined ? null : d.byTime.get(p.time as number) ?? null;
           setHover(k);
         });
         chart.subscribeClick((p) => {
@@ -146,7 +181,7 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
           const price = series.coordinateToPrice(p.point.y);
           if (price !== null && Number.isFinite(price)) pickRef.current(Math.round(price * 100) / 100);
         });
-        drawn.current = { chart, series, emas, markers, rows: candles, tf, at, colors: { up, down, muted } };
+        drawn.current = d;
         setLastBar(candles[candles.length - 1]);
         lines.current = [];
         setStatus("ok");
@@ -203,17 +238,28 @@ export function CandleChart({ levels, bot, focus, owner = "bot", lines: extra = 
     d.markers.setMarkers(marks);
   }, [drawnAt, levels, bot, show, extra]);
 
+  // Once the bar on screen has closed, the stored bars are fetched again: they replace the bars the page built from
+  // the prices it saw, and fill every bar it never saw (a hidden tab or a sleeping computer polls no prices).
+  const quoteRef = useRef(quote);
+  useEffect(() => { quoteRef.current = quote; }, [quote]);
+  const resync = useCallback((d: Drawn) => resyncBars(d, () => drawn.current === d, () => quoteRef.current, (rows) => {
+    setLastBar(rows[rows.length - 1]);
+    setDrawnAt((n) => n + 1); // markers and levels sit on the new bars
+  }), []);
+
   // The bar still forming follows the live price; a new bar opens when its time comes.
   useEffect(() => {
     const d = drawn.current;
-    if (!d || status !== "ok" || !quote?.live) return;
+    if (!d || status !== "ok" || !quote) return;
+    if (barClosedSince(d.rows, d.tf, quote.at)) void resync(d);
+    if (!quote.live) return;
     const rows = withLive(d.rows, d.tf, quote.price, quote.at);
     if (rows === d.rows) return;
     d.rows = rows;
     const last = rows[rows.length - 1];
     try { d.series.update({ time: d.at(last.time), open: last.open, high: last.high, low: last.low, close: last.close }); } catch { /* the chart was rebuilt between the two effects */ }
     setLastBar(last);
-  }, [quote, status]);
+  }, [quote, status, resync]);
 
   // A trade picked in the history: scroll so it sits in view.
   useEffect(() => {
