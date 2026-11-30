@@ -261,3 +261,29 @@ test("prop firm mode: the limits ride in the command, and the server stops the b
   await startBot(user.id, now);
   expect(await handleSync(userToken, report({ account: { login: "51234567", mode: "DEMO", balance: 10000, equity: 9_500 }, version: 16 }), now)).toMatchObject({ state: "STOPPED" });
 });
+
+test("prop firm mode needs robot protocol 17: an older file is stopped as OLD_ROBOT, without prop limits it runs", async () => {
+  const { saveRiskRule, DEFAULT_RULES, riskViewFor } = await import("@/lib/risk");
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report({ version: 16 }), now)).toMatchObject({ state: "RUNNING" }); // no prop limits: today's minimum
+  await saveRiskRule(user.id, "51234567", { ...DEFAULT_RULES, accountSize: 10_000, profitTarget: null, template: "ftmo" });
+  expect(await handleSync(userToken, report({ version: 16 }), now)).toMatchObject({ state: "STOPPED", reason: "OLD_ROBOT" });
+  expect(await getLive(user.id)).toMatchObject({ state: "STOPPED", stopReason: "OLD_ROBOT" });
+  const view = await getLiveView(user.id, now);
+  expect(view.problem).toBe("OLD_ROBOT");
+  expect(await riskViewFor(user.id, view)).toMatchObject({ oldRobot: true });
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report({ version: 17 }), now)).toMatchObject({ state: "RUNNING", pOn: true });
+  expect(await riskViewFor(user.id, await getLiveView(user.id, now))).toMatchObject({ oldRobot: false });
+});
+
+test("the robot's algo flag (v3.97) is kept in the status and read back; older reports leave it out", async () => {
+  await startBot(user.id, now);
+  await handleSync(userToken, report({ algo: 0, positions: [] }), now);
+  const [row] = await db.select({ status: schema.botLive.status }).from(schema.botLive).where(sql`user_id = ${user.id}`);
+  expect(row.status).toMatchObject({ algo: 0 });
+  expect((await getLiveView(user.id, now)).problem).toBe("ALGO_OFF");
+  expect(await handleSync(userToken, report({ algo: 2 }), now)).toBeNull(); // not a robot's report
+  await handleSync(userToken, report({ algo: undefined, reason: "fine" }), new Date(now.getTime() + 60_000));
+  expect((await getLiveView(user.id, new Date(now.getTime() + 60_000))).problem).toBeNull();
+});

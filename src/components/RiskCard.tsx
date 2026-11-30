@@ -11,6 +11,8 @@ export type RiskView = {
   rule: RiskInput | null;
   reading: { daily: Bar; max: Bar; target: { made: number; goal: number; pct: number; left: number } | null } | null;
   breach: "RISK_DAILY" | "RISK_MAX" | null;
+  /** Limits are set but the robot's last report came from a file older than PROP_ROBOT_VERSION (the sync stops it as OLD_ROBOT). */
+  oldRobot?: boolean;
 };
 
 function Meter({ label, bar, tone, sign = "−" }: { label: string; bar: Bar; tone: string; sign?: string }) {
@@ -46,6 +48,7 @@ export function RiskCard({ view, templates }: { view: RiskView; templates: Templ
     <section id="risk" className="card scroll-mt-24" aria-labelledby="riskmgr-h">
       <h2 id="riskmgr-h" className="card-title">{t("Prop firm горим", "Prop firm mode")}</h2>
       <p className="mt-1 max-w-prose text-sm leading-relaxed text-zinc-400">{t("Challenge-ийнхаа өдрийн болон нийт алдагдлын хязгаарыг тавина. Робот хязгаарыг өөрөө мөрдөнө: аюулгүйн түвшинд шинэ арилжаа нээхгүй, хаах түвшинд бүгдийг хааж зогсоно. Сайт ч тайлан бүрээр давхар шалгана.", "Set your challenge's daily and overall loss limits. The robot enforces them itself: at the safety level it opens nothing new, at the close level it closes everything and stops. The site checks every report as well.")}</p>
+      {view.oldRobot && <p role="status" className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-200">{t("Prop firm горимд шинэ робот хэрэгтэй: дээрээс шинэ XauBot.ex5 татаж солиод Start дарна уу.", "Prop firm mode needs the new robot: download the new XauBot.ex5 above, replace it and press Start.")}</p>}
       {view.breach && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-200">{view.breach === "RISK_DAILY" ? t("Өдрийн хязгаарт хүрсэн: робот дараагийн өдөр хүртэл зогсоно.", "The daily limit was reached: the robot stays off until the next day.") : t("Нийт хязгаарт хүрсэн: дүрмээ шинэчилтэл робот асахгүй.", "The overall limit was reached: the robot stays off until you update the rules.")}</p>}
       {view.reading && (
         <div className="mt-4 space-y-3">

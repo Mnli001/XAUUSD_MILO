@@ -30,3 +30,11 @@ test("a stop is said plainly", () => {
   expect(screen.getByRole("alert")).toHaveTextContent("Нийт хязгаарт хүрсэн");
   expect(screen.queryByRole("button", { name: "Хязгаарыг арилгах" })).toBeNull();
 });
+
+test("prop mode with a robot older than protocol 17 says to get the new robot", () => {
+  const { unmount } = render(<RiskCard templates={TEMPLATES} view={{ login: "5001", rule, reading: null, breach: null, oldRobot: true }} />);
+  expect(screen.getByRole("status")).toHaveTextContent("шинэ XauBot.ex5");
+  unmount();
+  render(<RiskCard templates={TEMPLATES} view={{ login: "5001", rule, reading: null, breach: null }} />);
+  expect(screen.queryByText(/шинэ XauBot.ex5/)).toBeNull();
+});

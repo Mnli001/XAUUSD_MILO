@@ -324,7 +324,8 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   if (risk.closeAll) closeAll = true;
   if (r.positions.length === 0) closeAll = false; // nothing left to close
   if (state === "RUNNING" && r.finished) { state = "STOPPED"; stopReason = r.finished; stoppedAt = now; }
-  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, r.account, r.version, lang, await sessionOrdersAt(now));
+  // prop limits on (risk.fields.pOn): a robot older than PROP_ROBOT_VERSION would ignore them, so it is stopped as OLD_ROBOT
+  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, { ...r.account, prop: !!risk.fields?.pOn }, r.version, lang, await sessionOrdersAt(now));
   if (state === "RUNNING" && cmd.state === "STOPPED") { state = "STOPPED"; stopReason = cmd.reason; stoppedAt = now; }
 
   const jFrom = await journalFromCached(owner.id, live.login, now);

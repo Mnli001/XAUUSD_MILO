@@ -199,7 +199,7 @@ function gateFields(g: GateConfig) {
 }
 
 /** The command for a Setup-signals bot (sync moves every bot onto them): every live session order, the newest also as the single order older robots read. */
-export function commandFor(s: LiveState, account: { mode: AccountMode }, robotVersion?: number, lang: RobotLang = "mn", sessionOrders: SessionOrderFields[] = []): Command {
+export function commandFor(s: LiveState, account: { mode: AccountMode; prop?: boolean }, robotVersion?: number, lang: RobotLang = "mn", sessionOrders: SessionOrderFields[] = []): Command {
   const c = s.config;
   const gate = gateFields({ ...DEFAULT_GATE, ...c.gate });
   const tool = { runId: s.runId ?? "", lang, mode: c.mode, lots: c.rule.lots, maxPositions: 1, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: 0, maxLoss: 0 };
@@ -209,7 +209,7 @@ export function commandFor(s: LiveState, account: { mode: AccountMode }, robotVe
   const base = { ...tool, ...gate, ...order, ...orders };
   if (s.state !== "RUNNING") return { ...base, state: "STOPPED", closeAll: s.closeAll, reason: "" };
   if (account.mode === "REAL" && !c.allowReal) return { ...base, state: "STOPPED", closeAll: false, reason: "REAL_NOT_ALLOWED" };
-  if ((robotVersion ?? 1) < minRobotVersion(c.mode)) return { ...base, state: "STOPPED", closeAll: false, reason: "OLD_ROBOT" };
+  if ((robotVersion ?? 1) < Math.max(minRobotVersion(c.mode), account.prop ? PROP_ROBOT_VERSION : 0)) return { ...base, state: "STOPPED", closeAll: false, reason: "OLD_ROBOT" };
   return { ...base, state: "RUNNING", closeAll: false, reason: "" };
 }
 

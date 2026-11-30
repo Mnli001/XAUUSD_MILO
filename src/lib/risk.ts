@@ -6,7 +6,7 @@ import { sendPush, type PushMessage } from "./push";
 import { prefsOf } from "./prefsDb";
 import { viewer, type Viewer } from "./viewer";
 import { findUserById } from "./users";
-import { PROP_OFF_SERVER, type PropFields } from "./bot/live";
+import { PROP_OFF_SERVER, PROP_ROBOT_VERSION, type PropFields } from "./bot/live";
 import type { RiskView } from "@/components/RiskCard";
 
 /**
@@ -215,7 +215,7 @@ export async function getRiskRule(userId: string, login: string): Promise<RiskRu
 }
 
 /** The Robot page's risk card for an account: its rule and, once the robot reported, the meters as of its last report. */
-export async function riskViewFor(userId: string, live: { account: string; balance: number | null; equity: number | null }): Promise<RiskView | null> {
+export async function riskViewFor(userId: string, live: { account: string; balance: number | null; equity: number | null; robotVersion?: number | null }): Promise<RiskView | null> {
   if (!PROP_FIRM_MODE || !live.account) return null;
   const rule = await getRiskRule(userId, live.account);
   const day = rule?.dayKey && /^\d+$/.test(rule.dayKey) ? Number(rule.dayKey) : undefined;
@@ -228,6 +228,7 @@ export async function riskViewFor(userId: string, live: { account: string; balan
     reading: reading && { daily: reading.daily, max: reading.max, target: reading.target },
     // as of the last report: a daily stop belongs to the day that report was in
     breach: rule?.breach === "RISK_MAX" ? "RISK_MAX" : rule && rule.breach === `RISK_DAILY:${rule.dayKey}` ? "RISK_DAILY" : null,
+    oldRobot: !!rule && live.robotVersion != null && live.robotVersion < PROP_ROBOT_VERSION,
   };
 }
 
