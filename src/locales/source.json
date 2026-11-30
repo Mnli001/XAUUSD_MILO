@@ -3340,13 +3340,63 @@
   "file": "src/components/BotTradeHistory.tsx"
  },
  {
+  "h": "eaa73891",
+  "en": "Candles",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "9808f547",
+  "en": "Line",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
   "h": "1d881ee1",
   "en": "Timeframe",
   "file": "src/components/CandleChart.tsx"
  },
  {
-  "h": "e75b310a",
-  "en": "Levels",
+  "h": "309a2279",
+  "en": "Chart type",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "9f960452",
+  "en": "Undo (Ctrl+Z)",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "71fd4acf",
+  "en": "Undo",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "81ada48b",
+  "en": "Redo (Ctrl+Y)",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "7412e5e9",
+  "en": "Redo",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "cc462935",
+  "en": "Take a snapshot (PNG)",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "8185898b",
+  "en": "Take a snapshot",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "6d4681ab",
+  "en": "pane",
+  "file": "src/components/CandleChart.tsx"
+ },
+ {
+  "h": "24446c78",
+  "en": "Day levels (Pivot, R1, S1)",
   "file": "src/components/CandleChart.tsx"
  },
  {
@@ -3380,23 +3430,18 @@
   "file": "src/components/CandleChart.tsx"
  },
  {
-  "h": "88716f88",
-  "en": "Times in {0}.",
+  "h": "ff1537fa",
+  "en": "Percent",
   "file": "src/components/CandleChart.tsx"
  },
  {
-  "h": "cac3d793",
-  "en": "entry",
+  "h": "3f5e8ca4",
+  "en": "Logarithmic",
   "file": "src/components/CandleChart.tsx"
  },
  {
-  "h": "01147d8b",
-  "en": "robot entry",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "b966a7cb",
-  "en": "closed, profit/loss",
+  "h": "0e44b40d",
+  "en": "Fit the price scale automatically",
   "file": "src/components/CandleChart.tsx"
  },
  {
@@ -5815,6 +5860,11 @@
   "file": "src/components/SetupParts.tsx"
  },
  {
+  "h": "e75b310a",
+  "en": "Levels",
+  "file": "src/components/SetupParts.tsx"
+ },
+ {
   "h": "5e0e7d76",
   "en": "Conditions · {0}/{1} met",
   "file": "src/components/SetupParts.tsx"
@@ -5912,6 +5962,11 @@
  {
   "h": "e57f1bc7",
   "en": "Closed on time",
+  "file": "src/components/SignalExample.tsx"
+ },
+ {
+  "h": "cac3d793",
+  "en": "entry",
   "file": "src/components/SignalExample.tsx"
  },
  {
@@ -6280,8 +6335,48 @@
   "file": "src/components/TodayCards.tsx"
  },
  {
-  "h": "b473524a",
-  "en": "Trend line",
+  "h": "2ecca61d",
+  "en": "Colour",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "3b42dfbf",
+  "en": "Width",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "01be36b6",
+  "en": "Line style",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "6325e5e4",
+  "en": "Edit text",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "9c799975",
+  "en": "Unlock",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "71b42d62",
+  "en": "Lock",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "d143cd22",
+  "en": "Clone",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "43790c3c",
+  "en": "Delete (Delete)",
+  "file": "src/components/chart/DrawStyleBar.tsx"
+ },
+ {
+  "h": "af20b19a",
+  "en": "Extended line",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
@@ -6290,13 +6385,13 @@
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "87d1f087",
-  "en": "Zone (rectangle)",
+  "h": "c2fe95b5",
+  "en": "Horizontal ray",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "3e142d5e",
-  "en": "Text",
+  "h": "0af0875b",
+  "en": "Vertical line",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
@@ -6310,13 +6405,108 @@
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
+  "h": "10c2e326",
+  "en": "Arrow",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "731f8333",
+  "en": "Rectangle (zone)",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "812746a9",
+  "en": "Circle",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "b61e45f1",
+  "en": "Ellipse",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "e58886a5",
+  "en": "Triangle",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "25a855b4",
+  "en": "Curve",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "3e142d5e",
+  "en": "Text",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "68e6cb10",
+  "en": "Icon",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "97619c7f",
+  "en": "Measure",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "15a38d0c",
+  "en": "Zoom in (drag a box)",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "b663d53b",
+  "en": "Cross",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "386d9fc0",
+  "en": "Dot",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "700b2b05",
+  "en": "Eraser",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "8a1a00dc",
+  "en": "Lines",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "ba7684ce",
+  "en": "Patterns",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "5cc01088",
+  "en": "Positions and ranges",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "f71291b0",
+  "en": "Brushes and shapes",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "06ae7b6b",
+  "en": "More tools",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
   "h": "eea425de",
   "en": "Drawing tools",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "d35689e2",
-  "en": "Select / move the chart",
+  "h": "04bc80d4",
+  "en": "Cursors",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "15037b04",
+  "en": "Place an icon",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
@@ -6325,18 +6515,33 @@
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "2ecca61d",
-  "en": "Colour",
+  "h": "63c3fb8f",
+  "en": "Weak magnet (snaps when near)",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "e6221f6a",
-  "en": "Delete the selected drawing (Delete)",
+  "h": "706afa5f",
+  "en": "Strong magnet (always snaps)",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "97a78547",
-  "en": "Delete selected",
+  "h": "328667f8",
+  "en": "Keep drawing (use a tool again and again)",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "475a0f06",
+  "en": "Keep drawing",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "889ee170",
+  "en": "Lock all drawings",
+  "file": "src/components/chart/DrawToolbar.tsx"
+ },
+ {
+  "h": "5647b181",
+  "en": "Hide all drawings",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
@@ -6353,6 +6558,31 @@
   "h": "7feb0bcc",
   "en": "Use as order",
   "file": "src/components/chart/DrawingLayer.tsx"
+ },
+ {
+  "h": "791aed76",
+  "en": "Close the trade",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "80364bd8",
+  "en": "Cancel the order",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "cef1f6d8",
+  "en": "Remove the {0}",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "0a7a8596",
+  "en": "Drag up or down to set a target or a stop",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "35b1cbe2",
+  "en": "Drag to move it",
+  "file": "src/components/chart/TradeLines.tsx"
  },
  {
   "h": "17fd446d",
@@ -6885,8 +7115,23 @@
   "file": "src/components/demo/DemoTables.tsx"
  },
  {
+  "h": "0619d6df",
+  "en": "Trade closed",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "b7f7ef91",
+  "en": "Updated{0}{1}",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
   "h": "6c54bc7a",
   "en": "The plan is in the order ticket. Check the lots and send it.",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "36475f57",
+  "en": "{0} 0.01 lots opened",
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
@@ -6902,11 +7147,6 @@
  {
   "h": "01e39c06",
   "en": "Since the start",
-  "file": "src/components/demo/DemoTerminal.tsx"
- },
- {
-  "h": "9467292b",
-  "en": "Open P&L",
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
@@ -6965,6 +7205,16 @@
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
+  "h": "22c0ee0c",
+  "en": "Quick order",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "c2f15fe5",
+  "en": "New order",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
   "h": "85d59730",
   "en": "The stop is on the wrong side: for a {0} it goes {1} the price.",
   "file": "src/components/demo/OrderTicket.tsx"
@@ -7010,43 +7260,23 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "c2f15fe5",
-  "en": "New order",
+  "h": "c7cc0df9",
+  "en": "With One Click Order on, pressing SELL or BUY opens the trade at once, with no second question. It uses the lots, stop and target set here.",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "0954315d",
-  "en": "Order type",
+  "h": "65a0c5a7",
+  "en": "Turn on",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "5273f9ff",
-  "en": "{0} {1} price",
+  "h": "1d219433",
+  "en": "One Click is on: SELL or BUY opens the trade at once.",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "46292aa8",
-  "en": "Buy Limit: buys when the price comes down to this level (buying cheaper).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "3c6ce45c",
-  "en": "Sell Limit: sells when the price comes up to this level (selling dearer).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "91f43568",
-  "en": "Buy Stop: buys when the price breaks up through this level (following a breakout).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "6c3d3557",
-  "en": "Sell Stop: sells when the price breaks down through this level (following a breakout).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "016418c9",
-  "en": "You can click the chart to pick the price.",
+  "h": "b9fd31d8",
+  "en": "Amount in",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
@@ -7060,8 +7290,38 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "3d9dcebd",
-  "en": "$1 move = ±${0} · margin {1}",
+  "h": "583b0019",
+  "en": "$1 move = ±${0}",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "5273f9ff",
+  "en": "{0} {1} price",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "15c83bf6",
+  "en": "buys when the price comes down to this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "823f788b",
+  "en": "sells when the price comes up to this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "de68fefa",
+  "en": "buys when the price breaks up through this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "531d9701",
+  "en": "sells when the price breaks down through this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "016418c9",
+  "en": "You can click the chart to pick the price.",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
@@ -7085,6 +7345,16 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
+  "h": "fd6c0032",
+  "en": "Hide the note",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "2b2f356c",
+  "en": "+ Note why you are taking it",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
   "h": "e575d973",
   "en": "Why are you taking this trade?",
   "file": "src/components/demo/OrderTicket.tsx"
@@ -7105,13 +7375,23 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
+  "h": "23fe36ca",
+  "en": "I understand, place it",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
   "h": "967aa5dd",
   "en": "Sending…",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "23fe36ca",
-  "en": "I understand, place it",
+  "h": "239c61ea",
+  "en": "I understand the warnings",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "86876ea9",
+  "en": "Place it",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {

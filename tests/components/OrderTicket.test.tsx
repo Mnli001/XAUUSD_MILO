@@ -10,7 +10,9 @@ const view = (beginner = true): DemoView => ({
   positions: [], pending: [], history: [], cash: [], missions: [], price: { bid: 4000, ask: 4000.3, at: 0 },
 });
 const price = { bid: 4000, ask: 4000.3 };
-const ticket = (v = view(), onDone = vi.fn()) => render(<OrderTicket view={v} price={price} now={0} nextHigh={null} picked={null} onDone={onDone} />);
+type Extra = Partial<React.ComponentProps<typeof OrderTicket>>;
+const ticket = (v = view(), onDone = vi.fn(), extra: Extra = {}) =>
+  render(<OrderTicket view={v} price={price} now={0} nextHigh={null} picked={null} onDone={onDone} {...extra} />);
 
 test("the risk is worked out before the trade: a $5 stop, then 1% of the account sizes it at 0.20 lot", () => {
   ticket();
@@ -23,6 +25,22 @@ test("the risk is worked out before the trade: a $5 stop, then 1% of the account
   expect(screen.getByRole("textbox", { name: /^Take profit/ })).toHaveValue("4010.30");
   expect(screen.getByText("1:2.00")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "BUY 0.20 @ 4,000.30" })).toBeEnabled();
+});
+
+test("the margin the trade needs, and its share of the free margin", () => {
+  ticket();
+  fireEvent.change(screen.getByRole("textbox", { name: /^Lot/ }), { target: { value: "1" } });
+  expect(screen.getByText("$4,000.30")).toBeInTheDocument(); // 1 lot × 100 oz × 4,000.30 / 100
+  expect(screen.getByText("40.00%")).toBeInTheDocument();
+});
+
+test("the amount can be given in ounces: 50 oz is 0.50 lot", () => {
+  ticket();
+  fireEvent.click(screen.getByRole("button", { name: "Quantity" }));
+  expect(screen.getByRole("textbox", { name: /^oz/ })).toHaveValue("1");
+  fireEvent.change(screen.getByRole("textbox", { name: /^oz/ }), { target: { value: "50" } });
+  fireEvent.click(screen.getByRole("button", { name: "Lots" }));
+  expect(screen.getByRole("textbox", { name: /^Lot/ })).toHaveValue("0.50");
 });
 
 test("a beginner's trade without a stop is held for a second press; the trade then goes out", async () => {
@@ -49,11 +67,40 @@ test("an experienced trader's order goes out at once", async () => {
   vi.unstubAllGlobals();
 });
 
+test("with One Click Order on, pressing SELL or BUY opens the trade straight away", async () => {
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ view: view(false) })));
+  vi.stubGlobal("fetch", fetchMock);
+  ticket(view(false), vi.fn(), { oneClick: true, setOneClick: vi.fn() });
+  fireEvent.click(screen.getByRole("button", { name: /^SELL\s*4,000\.00/ }));
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toMatchObject({ side: "SELL", type: "MARKET" });
+  vi.unstubAllGlobals();
+});
+
+test("turning One Click Order on asks first", () => {
+  const set = vi.fn();
+  ticket(view(false), vi.fn(), { oneClick: false, setOneClick: set });
+  fireEvent.click(screen.getByRole("switch", { name: "One Click Order" }));
+  expect(set).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Асаах" }));
+  expect(set).toHaveBeenCalledWith(true);
+});
+
 test("a click on the chart below the ask makes a buy into a Buy Limit at that price", () => {
   const { rerender } = ticket();
   rerender(<OrderTicket view={view()} price={price} now={0} nextHigh={null} picked={{ price: 3990.5, n: 1 }} onDone={vi.fn()} />);
   expect(screen.getByLabelText("BUY Limit үнэ")).toHaveValue("3990.50");
   expect(screen.getByRole("button", { name: "BUY 0.01 Limit @ 3,990.50" })).toBeInTheDocument();
+});
+
+test("'Buy when price is': below the ask is a Buy Limit, above it a Buy Stop", () => {
+  ticket();
+  fireEvent.click(screen.getByRole("switch", { name: /Buy when price is/ }));
+  const box = () => screen.getByRole("textbox", { name: /^BUY (Limit|Stop) үнэ/ });
+  fireEvent.change(box(), { target: { value: "3990" } });
+  expect(screen.getByLabelText("BUY Limit үнэ")).toHaveValue("3990");
+  fireEvent.change(box(), { target: { value: "4010" } });
+  expect(screen.getByLabelText("BUY Stop үнэ")).toHaveValue("4010");
 });
 
 test("switching side clears a stop and target set for the other side; a wrong-side target is named, not scored", () => {
