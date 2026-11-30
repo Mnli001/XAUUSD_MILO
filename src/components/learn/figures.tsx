@@ -961,6 +961,71 @@ function EquityReality() {
   </Svg>;
 }
 
+
+// ── Chapter 9 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Site → robot → MT5 → broker, and the report back. */
+function RobotFlow() {
+  const node = (x: number, y: number, title: string, sub: string, c: string) => <g>
+    <Box x={x} y={y} w={150} h={52} c={c} />
+    <T x={x + 75} y={y + 19} s={13} w={700}>{title}</T>
+    <T x={x + 75} y={y + 37} s={11} c={MUTED}>{sub}</T>
+  </g>;
+  return <Svg h={200} label="Сайт дохио гаргана, робот токеноор асууна, MT5-аар брокерт захиалга тавина, үр дүнгээ сайт руу мэдээлнэ">
+    {node(10, 14, "Сайт", "дохио, stop, target", "fill-amber-300/15")}
+    {node(200, 14, "XauBot (MT5)", "таны компьютер", "fill-sky-400/15")}
+    {node(200, 130, "Брокер", "таны данс, мөнгө", "fill-emerald-400/15")}
+    {node(10, 130, "Робот хуудас", "журнал, гүйцэтгэл", PANEL)}
+    <Arrow x1={160} y1={34} x2={198} y2={34} />
+    <T x={180} y={20} s={11} c={MUTED}>токен</T>
+    <Arrow x1={275} y1={68} x2={275} y2={128} />
+    <T x={282} y={98} s={11} c={MUTED} a="start">захиалга</T>
+    <Arrow x1={198} y1={156} x2={162} y2={156} />
+    <T x={180} y={176} s={11} c={MUTED}>тайлан</T>
+  </Svg>;
+}
+
+/** The three manual steps. */
+function RobotSetup() {
+  const step = (y: number, n: string, title: string, sub: string) => <g>
+    <circle cx={30} cy={y + 18} r={14} className="fill-amber-300/25" />
+    <T x={30} y={y + 18} s={13} w={700} c={GOLD}>{n}</T>
+    <T x={54} y={y + 10} s={13} w={700} a="start">{title}</T>
+    <T x={54} y={y + 28} s={11} c={MUTED} a="start">{sub}</T>
+  </g>;
+  return <Svg h={170} label="1. XauBot.ex5-ийг MQL5/Experts-д хуулах. 2. Allow WebRequest-д сайтын хаягийг нэмэх. 3. BotToken оруулж Algo Trading асаах">
+    {step(6, "1", "Файл", "XauBot.ex5 → MQL5 → Experts → Refresh")}
+    {step(60, "2", "Хаяг зөвшөөрөх", "Tools → Options → Expert Advisors → WebRequest")}
+    {step(114, "3", "Токен ба асаах", "BotToken оруулах · Algo Trading асаах ●")}
+  </Svg>;
+}
+
+/** Two layers of safeguards. */
+function RobotGuards() {
+  const layer = (y: number, title: string, items: string, c: string) => <g>
+    <Box x={14} y={y} w={332} h={66} c={c} />
+    <T x={28} y={y + 20} s={13} w={700} a="start">{title}</T>
+    <T x={28} y={y + 44} s={11} c={MUTED} a="start">{items}</T>
+  </g>;
+  return <Svg h={170} label="Сайтын дүрэм: мэдээ, trend, өдрийн хязгаар, prop firm. Роботын өөрийн: spread, өдрийн 5%, оргилоос 15%, нээлттэй эрсдэл, netting, жинхэнэ данс">
+    {layer(8, "Сайтын дүрэм", "мэдээний цонх · trend · өдрийн хязгаар · prop firm", "fill-sky-400/15")}
+    {layer(86, "Роботын өөрийн (сайтгүй ч ажиллана)", "spread · өдөр 5% · оргилоос 15% · эрсдэл ×3 · netting", "fill-amber-300/15")}
+  </Svg>;
+}
+
+/** Four steps from demo to a growing real account. */
+function DemoToReal() {
+  const steps: [string, string, string, string][] = [["Demo", "2–4", "долоо хоног", "fill-sky-400/40"], ["Cent", "1–2 сар", "$50–100", "fill-violet-400/40"], ["Жижиг", "0.5–1%", "эрсдэл", "fill-amber-300/40"], ["Өсгөх", "аажмаар", "", "fill-emerald-400/45"]];
+  return <Svg h={186} label="Demo, дараа нь cent данс, дараа нь жижиг жинхэнэ данс, эцэст нь аажмаар өсгөх">
+    {steps.map(([name, a, b, c], i) => <g key={name}>
+      <rect x={14 + i * 86} y={110 - i * 26} width={76} height={34 + i * 26} rx={6} className={c} />
+      <T x={52 + i * 86} y={126 - i * 26} s={13} w={700}>{name}</T>
+      <T x={52 + i * 86} y={160} s={11} c={MUTED}>{a}</T>
+      <T x={52 + i * 86} y={175} s={11} c={MUTED}>{b}</T>
+    </g>)}
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
@@ -974,4 +1039,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "news-row": NewsRow, "news-spike": NewsSpike, "news-slippage": NewsSlippage, "macro-drivers": MacroDrivers,
   "session-windows": SessionWindows, "setup-example": SetupExample, "test-periods": TestPeriods, "backtest-vs-live": BacktestVsLive,
   "equity-reality": EquityReality,
+  "robot-flow": RobotFlow, "robot-setup": RobotSetup, "robot-guards": RobotGuards, "demo-to-real": DemoToReal,
 };
