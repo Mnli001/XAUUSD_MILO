@@ -5,6 +5,7 @@ import { CH2 } from "./ch2";
 import { CH3 } from "./ch3";
 import { CH4 } from "./ch4";
 import { CH5 } from "./ch5";
+import { CH6 } from "./ch6";
 
 /** A quiz passes at this share of right answers. */
 export const PASS_PCT = 80;
@@ -19,11 +20,7 @@ export const COURSE: Chapter[] = [
   CH3,
   CH4,
   CH5,
-  {
-    n: 6, title: "Эрсдэлийн менежмент", paid: false, lessons: [],
-    lede: "Хамгийн чухал бүлэг: хэдийг эрсдэлд оруулах, lot тооцох, урт хугацаанд амьд үлдэх.",
-    planned: ["Нэг арилжаанд хэдийг эрсдэлд оруулах вэ", "R ба R:R", "Lot тооцох", "Win rate ба R:R", "Уналтаас сэргэх математик", "Өдрийн алдагдлын хязгаар"],
-  },
+  CH6,
   {
     n: 7, title: "Мэдээ ба макро", paid: false, lessons: [],
     lede: "NFP, CPI, FOMC болон мэдээний үеэр алт хэрхэн хөдөлдөг вэ.",

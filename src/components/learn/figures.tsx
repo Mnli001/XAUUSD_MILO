@@ -716,6 +716,95 @@ function IndicatorClutter() {
   </Svg>;
 }
 
+
+// ── Chapter 6 ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** What is left after ten losses in a row at 1%, 5% and 10% a trade. */
+function RiskStreak() {
+  const x = (i: number) => 40 + i * 29, y = (v: number) => 180 - (v - 30) * 2.2;
+  const curve = (r: number, c: string) => <polyline points={Array.from({ length: 11 }, (_, i) => `${x(i)},${y(100 * (1 - r) ** i)}`).join(" ")} fill="none" className={c} strokeWidth={2.4} strokeLinejoin="round" />;
+  return <Svg h={204} label="10 дараалсан алдагдлын дараа 1% эрсдэлд 90%, 5%-д 60%, 10%-д 35% үлдэнэ">
+    {[100, 50].map((v) => <g key={v}><line x1={40} y1={y(v)} x2={330} y2={y(v)} className={LINE} strokeDasharray="3 4" /><T x={34} y={y(v)} s={11} c={MUTED} a="end">{v}%</T></g>)}
+    {curve(0.01, "stroke-emerald-400")}{curve(0.05, "stroke-amber-300")}{curve(0.1, "stroke-red-400")}
+    <T x={334} y={y(90) - 12} s={11} w={700} c={UP} a="end">1% → 90%</T>
+    <T x={334} y={y(60) - 12} s={11} w={700} c={GOLD} a="end">5% → 60%</T>
+    <T x={334} y={y(35) - 12} s={11} w={700} c={DOWN} a="end">10% → 35%</T>
+    <T x={185} y={194} s={11} c={MUTED}>дараалсан алдагдал: 0 → 10</T>
+  </Svg>;
+}
+
+/** Entry, a stop 1R below and a target 3R above. */
+function RrBox() {
+  return <Svg h={200} label="Орох үнэ 3,650, stop 3,645 (1R), target 3,665 (3R)">
+    <rect x={40} y={20} width={200} height={120} className="fill-emerald-400/15" />
+    <rect x={40} y={140} width={200} height={40} className="fill-red-400/15" />
+    <line x1={40} y1={140} x2={240} y2={140} className="stroke-amber-300" strokeWidth={2} />
+    <T x={250} y={20} s={12} w={700} c={UP} a="start">Target 3,665</T>
+    <T x={250} y={80} s={12} w={700} c={UP} a="start">+3R ($15)</T>
+    <T x={250} y={140} s={12} w={700} c={GOLD} a="start">Орох 3,650</T>
+    <T x={250} y={168} s={12} w={700} c={DOWN} a="start">Stop 3,645 · −1R</T>
+    {[1, 2].map((i) => <line key={i} x1={40} y1={140 - i * 40} x2={240} y2={140 - i * 40} className={LINE} strokeDasharray="3 4" />)}
+    <T x={140} y={120} s={11} c={MUTED}>1R</T><T x={140} y={80} s={11} c={MUTED}>2R</T><T x={140} y={40} s={11} c={MUTED}>3R</T>
+  </Svg>;
+}
+
+/** How much a $1 move is worth at each lot size. */
+function LotTable() {
+  const rows: [string, string, string][] = [["1 lot", "100 унц", "$100"], ["0.10 lot", "10 унц", "$10"], ["0.01 lot", "1 унц", "$1"]];
+  return <Svg h={170} label="Үнэ $1 хөдлөхөд 1 lot-д $100, 0.10 lot-д $10, 0.01 lot-д $1">
+    <T x={70} y={18} s={11} c={MUTED}>Lot</T><T x={180} y={18} s={11} c={MUTED}>Алт</T><T x={290} y={18} s={11} c={MUTED}>$1 хөдөлгөөнд</T>
+    {rows.map(([a, b, c], i) => <g key={a}>
+      <Box x={14} y={32 + i * 44} w={332} h={36} c={i === 2 ? "fill-amber-300/15" : PANEL} r={8} />
+      <T x={70} y={50 + i * 44} s={14} w={700}>{a}</T>
+      <T x={180} y={50 + i * 44} s={13} c={MUTED}>{b}</T>
+      <T x={290} y={50 + i * 44} s={14} w={700} c={GOLD}>{c}</T>
+    </g>)}
+  </Svg>;
+}
+
+/** The lowest win rate that breaks even at each R:R. */
+function BreakevenCurve() {
+  const rows: [string, number][] = [["1:1", 50], ["1:2", 33], ["1:3", 25], ["1:4", 20]];
+  return <Svg h={180} label="R:R 1:1 үед 50%, 1:2 үед 33%, 1:3 үед 25%, 1:4 үед 20% win rate хангалттай">
+    {rows.map(([rr, pct], i) => <g key={rr}>
+      <T x={40} y={24 + i * 40} s={13} w={700}>{rr}</T>
+      <rect x={70} y={12 + i * 40} width={pct * 4.5} height={24} rx={5} className="fill-sky-400/60" />
+      <T x={78 + pct * 4.5} y={24 + i * 40} s={13} w={700} a="start">{pct}%</T>
+    </g>)}
+    <T x={180} y={172} s={11} c={MUTED}>Тэгш үр дүнгийн win rate = 1 ÷ (1 + R:R), зардалгүйгээр</T>
+  </Svg>;
+}
+
+/** The gain needed to recover from each drawdown. */
+function Recovery() {
+  const rows: [number, number][] = [[10, 11], [20, 25], [30, 43], [50, 100], [80, 400]];
+  return <Svg h={220} label="10% уналтад 11%, 20%-д 25%, 30%-д 43%, 50%-д 100%, 80%-д 400% өсөлт хэрэгтэй">
+    <T x={90} y={14} s={11} c={DOWN}>Уналт</T><T x={230} y={14} s={11} c={UP}>Сэргэхэд хэрэгтэй</T>
+    {rows.map(([dd, need], i) => <g key={dd}>
+      <rect x={130 - dd * 0.9} y={28 + i * 36} width={dd * 0.9} height={24} rx={4} className="fill-red-400/60" />
+      <T x={124 - dd * 0.9} y={40 + i * 36} s={12} w={700} c={DOWN} a="end">−{dd}%</T>
+      <rect x={150} y={28 + i * 36} width={Math.min(need, 200) * 0.7} height={24} rx={4} className="fill-emerald-400/60" />
+      <T x={156 + Math.min(need, 200) * 0.7} y={40 + i * 36} s={12} w={700} c={UP} a="start">+{need}%{need > 200 ? " →" : ""}</T>
+    </g>)}
+  </Svg>;
+}
+
+/** A day's account curve that stops at the daily limit. */
+function DailyLimit() {
+  return <Svg h={180} label="Гурван алдагдлын дараа өдрийн −3% хязгаарт хүрч, тэр өдөр арилжаа зогсоно">
+    <line x1={30} y1={40} x2={340} y2={40} className={LINE} strokeDasharray="3 4" />
+    <T x={40} y={28} s={11} c={MUTED} a="start">0%</T>
+    <line x1={30} y1={130} x2={340} y2={130} className="stroke-red-400" strokeDasharray="6 4" strokeWidth={1.6} />
+    <T x={40} y={144} s={11} w={700} c={DOWN} a="start">−3% хязгаар</T>
+    <polyline points="30,40 80,70 130,100 180,130" fill="none" className="stroke-amber-300" strokeWidth={2.4} />
+    {[80, 130, 180].map((x) => <circle key={x} cx={x} cy={40 + (x - 30) * 0.6} r={4} className={DOWN} />)}
+    <rect x={180} y={50} width={160} height={70} rx={8} className="fill-zinc-800" />
+    <T x={260} y={76} s={13} w={700}>Өнөөдөр дууслаа</T>
+    <T x={260} y={98} s={11} c={MUTED}>маргааш шинээр эхэлнэ</T>
+    <T x={105} y={168} s={11} c={MUTED}>3 алдагдал × 1%</T>
+  </Svg>;
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   xauusd: Xauusd, chain: Chain, exchange: Exchange, bidask: BidAsk, "spread-cost": SpreadCost, lots: Lots, leverage: Leverage,
   equity: Equity, "buy-sell": BuySell, orders: Orders, sltp: SlTp, drawdown: Drawdown, "margin-level": MarginLevel,
@@ -725,4 +814,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   "candle-parts": CandleParts, "candle-shapes": CandleShapes, timeframes: Timeframes, "trend-types": TrendTypes, "hh-hl": HhHl,
   "support-resistance": SupportResistance, "role-reversal": RoleReversal, "breakout-anatomy": BreakoutAnatomy, fakeout: Fakeout,
   "ema-lines": EmaLines, "atr-bands": AtrBands, "rsi-panel": RsiPanel, divergence: Divergence, "indicator-clutter": IndicatorClutter,
+  "risk-streak": RiskStreak, "rr-box": RrBox, "lot-table": LotTable, "breakeven-curve": BreakevenCurve, recovery: Recovery, "daily-limit": DailyLimit,
 };
