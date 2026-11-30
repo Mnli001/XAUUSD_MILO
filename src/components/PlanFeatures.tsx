@@ -33,7 +33,8 @@ export const tierFeatures = (t: T): Record<Tier, PlanFeature[]> => ({
 /** Open to everyone registered, with no plan. */
 export const freeFeatures = (t: T): string[] => [
   t("Сургалтын 1–7, 10-р бүлэг", "Course chapters 1–7 and 10"),
-  t("Demo trade", "Demo trade"),
+  t("Demo trade ба сарын Demo тэмцээн", "Demo trade and the monthly Demo contest"),
+  t("lot тооцоолуур", "the lot calculator"),
   t("мэдээний календарь", "the news calendar"),
   t("гараар хөтлөх журнал", "the hand-written journal"),
   t("чарт, зураглал", "the chart and drawings"),

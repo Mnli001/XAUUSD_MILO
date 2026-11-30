@@ -85,8 +85,28 @@
   "file": "src/app/(app)/demo/page.tsx"
  },
  {
+  "h": "bf4bc5bf",
+  "en": "Contest",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
+  "h": "8240c7c8",
+  "en": "Lot calculator",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
   "h": "8496bde3",
   "en": "Replay a past day bar by bar and practise entering setups with no money at risk. Which day it is stays hidden until the end.",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
+  "h": "e2b9a72f",
+  "en": "Compete with your demo account every month. Placed by return; fail to protect the account and you are out.",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
+  "h": "9b5a3382",
+  "en": "Work out your lots before a trade: you choose what share of the account a stop may cost.",
   "file": "src/app/(app)/demo/page.tsx"
  },
  {
@@ -4285,11 +4305,6 @@
   "file": "src/components/LiveRecordView.tsx"
  },
  {
-  "h": "8240c7c8",
-  "en": "Lot calculator",
-  "file": "src/components/LotCalculator.tsx"
- },
- {
   "h": "bcb3b52d",
   "en": "Using the stop of {0}. ",
   "file": "src/components/LotCalculator.tsx"
@@ -4312,6 +4327,11 @@
  {
   "h": "d1943a02",
   "en": "Distance to stop ($)",
+  "file": "src/components/LotCalculator.tsx"
+ },
+ {
+  "h": "8843c9f3",
+  "en": "Distance to target ($)",
   "file": "src/components/LotCalculator.tsx"
  },
  {
@@ -4842,6 +4862,16 @@
  {
   "h": "a4384bab",
   "en": "Course chapters 1–7 and 10",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "223cda0a",
+  "en": "Demo trade and the monthly Demo contest",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "4788e2e9",
+  "en": "the lot calculator",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
@@ -6325,6 +6355,31 @@
   "file": "src/components/chart/TradeLines.tsx"
  },
  {
+  "h": "e3d06b2b",
+  "en": "Name shown on the board",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "c08e9b30",
+  "en": "Demo account to enter",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "cf936b69",
+  "en": "One moment…",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "056a5cfe",
+  "en": "Join the contest",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "6c4e1911",
+  "en": "One entry a month, with one account. Resetting or deleting the account after joining voids the entry for the month.",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
   "h": "17fd446d",
   "en": "Money added",
   "file": "src/components/demo/DemoAccountTab.tsx"
@@ -6560,6 +6615,146 @@
   "file": "src/components/demo/DemoBot.tsx"
  },
  {
+  "h": "f64b0874",
+  "en": "{0}/{1} trades",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "0da660ff",
+  "en": "Out",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "c8e3517f",
+  "en": "Void",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "1be16a16",
+  "en": "Demo contest",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "a0dbdfbc",
+  "en": "{0} days left · {1} entered",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "0a8d25a0",
+  "en": "Compete with your demo account every month. No money at risk, and the rules are a prop firm challenge's: the winner makes a good return and protects the account while doing it.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "77eb0235",
+  "en": "Score",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "3c533e62",
+  "en": "each trade's profit over the balance at the time, compounded, as a return (%). Adding money gives no edge.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "9c18505d",
+  "en": "What counts",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "348842da",
+  "en": "trades opened and closed by hand after joining, within the month. The bot's trades do not count.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "6d03b496",
+  "en": "To be placed",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "ab6c350a",
+  "en": "at least {0} closed trades.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "b5a0e90a",
+  "en": "a drawdown of more than {0}% from your best point puts you out for the month.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "714711d5",
+  "en": "The contest is for practice. There is no cash prize, and a demo result does not promise real trading profits.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "a1a88227",
+  "en": "My entry",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "9ad2489c",
+  "en": "Place",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "40f009ec",
+  "en": "The entered account was reset or deleted, so this month's entry is void. You can enter again next month.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "e0b6ccbf",
+  "en": "The drawdown passed {0}%, so you are out this month. You can enter again next month; chapter 6 of the course (risk management) is worth another read.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "b8d8b670",
+  "en": "{0} more trades and you are placed.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "1a9131ed",
+  "en": "You are on the board. Protect the account.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "eaebf6bc",
+  "en": "Go and trade",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "7d99ee78",
+  "en": "Open a demo account first, then enter it in the contest.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "f9611442",
+  "en": "Open a demo account",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "77a5b95c",
+  "en": "The board",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "50b8d09c",
+  "en": "you",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "d0a548bf",
+  "en": "{0} trades · {1}% won · DD {2}%",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "4b6ded4d",
+  "en": "No one has entered this month yet. Be the first.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "b08658ce",
+  "en": "Last month's top three",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
   "h": "f50effc8",
   "en": "A first trade with a stop loss",
   "file": "src/components/demo/DemoLearn.tsx"
@@ -6703,11 +6898,6 @@
   "h": "f77386a9",
   "en": "How a trade works: 6 steps",
   "file": "src/components/demo/DemoLearn.tsx"
- },
- {
-  "h": "f9611442",
-  "en": "Open a demo account",
-  "file": "src/components/demo/DemoOpenForm.tsx"
  },
  {
   "h": "fef2334e",
@@ -7453,6 +7643,26 @@
   "h": "3f16ebe9",
   "en": "Picture removed",
   "file": "src/lib/actions/avatar.ts"
+ },
+ {
+  "h": "c1e54b6e",
+  "en": "Enter a name of 1–20 characters.",
+  "file": "src/lib/actions/contest.ts"
+ },
+ {
+  "h": "7e54fe35",
+  "en": "Choose your demo account.",
+  "file": "src/lib/actions/contest.ts"
+ },
+ {
+  "h": "9ebef5b3",
+  "en": "You are already in this month's contest.",
+  "file": "src/lib/actions/contest.ts"
+ },
+ {
+  "h": "bafb036a",
+  "en": "You are in. Good luck!",
+  "file": "src/lib/actions/contest.ts"
  },
  {
   "h": "111b141b",

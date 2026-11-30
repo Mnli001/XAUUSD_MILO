@@ -430,6 +430,20 @@ export const demoCash = pgTable("demo_cash", {
   at: ts("at").notNull().defaultNow(),
 }, (t) => [index("demo_cash_account").on(t.accountId, t.at)]);
 
+/**
+ * The monthly Demo contest (lib/demo/contest): a member enters one of their demo accounts for a UTC calendar month
+ * under a nickname. One entry a member a month; the account going away (deleted) leaves the entry, voided.
+ */
+export const demoContestEntries = pgTable("demo_contest_entries", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  accountId: text("account_id").references(() => demoAccounts.id, { onDelete: "set null" }),
+  month: text("month").notNull(), // "2026-12"
+  nick: text("nick").notNull(), // the name shown on the board
+  joinedAt: ts("joined_at").notNull().defaultNow(),
+}, (t) => [uniqueIndex("demo_contest_user_month").on(t.userId, t.month), index("demo_contest_month").on(t.month)]);
+export type DemoContestEntry = typeof demoContestEntries.$inferSelect;
+
 /** A member's chart drawings (lines, zones, Fibonacci, notes, long/short plans), one list shared by Chart and Demo trade. */
 export const chartDrawings = pgTable("chart_drawings", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),

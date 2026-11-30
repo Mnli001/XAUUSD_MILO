@@ -28,7 +28,7 @@ function Seal({ cx, cy }: { cx: number; cy: number }) {
       <circle cx={cx} cy={cy} r={54} fill="none" stroke={PAPER} strokeWidth={1.2} opacity={0.8} />
       <circle cx={cx} cy={cy} r={34} fill="none" stroke={PAPER} strokeWidth={1} opacity={0.8} />
       <text fontSize={9} fontWeight={700} fill={PAPER}>
-        <textPath href="#seal-ring" startOffset="0" textLength={272} lengthAdjust="spacing">XAU ANALYTICS · АЛТНЫ СУРГАЛТ · XAU ANALYTICS · АЛТНЫ СУРГАЛТ ·</textPath>
+        <textPath href="#seal-ring" startOffset="0" textLength={272} lengthAdjust="spacing">XAU ANALYTICS · АЛТНЫ АРИЛЖААНЫ СУРГАЛТ ·</textPath>
       </text>
       <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={26} fill={PAPER} style={{ fontFamily: "var(--font-display)" }}>Au</text>
     </g>
