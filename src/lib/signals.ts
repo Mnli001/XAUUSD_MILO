@@ -15,6 +15,7 @@ import { prefsOf } from "./prefsDb";
 import { eventTitle } from "./data/calendarProvider";
 import type { T } from "./i18n";
 import { MN_VIEWER, viewer, type Viewer } from "./viewer";
+import { ORDER_SLIP_R } from "./bot/live";
 import { plain, pushUserIds, sendPush, type PushMessage } from "./push";
 
 const px = (v: number) => v.toFixed(2);
@@ -49,6 +50,8 @@ export function signalText(s: Setup, candleAt: Date | null, now: Date, v: Viewer
   const h = s.history;
   const lag = candleAt ? Math.max(0, Math.round((now.getTime() - candleAt.getTime()) / 6e4)) : null;
   const buy = s.side === "BUY";
+  const limit = entry + (buy ? 1 : -1) * ORDER_SLIP_R * Math.abs(entry - stop);
+  const validTo = candleAt ? new Date(candleAt.getTime() + ENTRY_FRESH_MS) : null;
   const side = buy ? t("🟢 <b>BUY · АВАХ</b>", "🟢 <b>BUY</b>") : t("🔴 <b>SELL · ЗАРАХ</b>", "🔴 <b>SELL</b>");
   const avg = h.avgR === null ? "" : `${h.avgR > 0 ? "+" : ""}${h.avgR.toFixed(2)}R`;
   const link = setupLink(t, base);
@@ -59,6 +62,8 @@ export function signalText(s: Setup, candleAt: Date | null, now: Date, v: Viewer
     t(`Орох: <b>${px(entry)}</b> орчим`, `Entry: around <b>${px(entry)}</b>`),
     `Stop: <b>${px(stop)}</b>`,
     `Target: <b>${px(target)}</b>`,
+    // The robot's own entry limits (TakeOrder): the same for a manual trader, so a late reader knows when to skip it.
+    t(`Орох хязгаар: үнэ <b>${px(limit)}</b>-аас ${buy ? "дээш" : "доош"} гарсан бол орохгүй (${ORDER_SLIP_R}R)${validTo ? ` · ${v.time(validTo)} (${esc(v.zone)}) хүртэл хүчинтэй` : ""}`, `Entry limit: skip it if price is ${buy ? "above" : "below"} <b>${px(limit)}</b> (${ORDER_SLIP_R}R)${validTo ? ` · valid until ${v.time(validTo)} (${esc(v.zone)})` : ""}`),
     t(`0.01 lot: эрсдэл ${usd(risk)}, ашиг ${usd(reward)}${rr === null ? "" : ` · R:R 1 : ${rr.toFixed(1)}`}`, `0.01 lot: risk ${usd(risk)}, reward ${usd(reward)}${rr === null ? "" : ` · R:R 1 : ${rr.toFixed(1)}`}`),
     ...(s.size && s.size !== 1 ? [s.size > 1
       ? t(`Тренд хүчтэй: lot-оо ердийнхөөс ${s.size}× болгоно (робот өөрөө тооцно)`, `Strong trend: size this trade ${s.size}× your usual (the robot does it)`)

@@ -63,7 +63,8 @@ export const DEFAULT_BASKET: BasketConfig = { lots: 0.01, count: 5, profit: 5, l
  * A new bot runs the site's Setup signals (ASIAN) and sizes each trade at 1% of the balance. The entry filter's own
  * defaults stay in DEFAULT_GATE: the Setup signals send it switched off (see gateFields), the older tools still read it.
  */
-export const DEFAULT_RISK_PCT = 1;
+// 0.75%: the largest risk whose Monte Carlo 95th-percentile drawdown stays well under 20% (docs/robustness-2026-12.md).
+export const DEFAULT_RISK_PCT = 0.75;
 export const DEFAULT_LIVE_CONFIG: LiveConfig = { mode: "ASIAN", basket: DEFAULT_BASKET, rule: { lots: 0.01 }, gate: { ...DEFAULT_GATE, riskMode: "PCT", riskValue: DEFAULT_RISK_PCT }, lots: 0.01, maxPositions: 3, slAtr: 1.5, tpAtr: 2, profitTarget: null, maxLoss: null, allowReal: false };
 
 const blank = (v: unknown) => (v === "" || v === undefined || v === null ? null : v);
@@ -202,6 +203,8 @@ function gateFields(g: GateConfig) {
 export function commandFor(s: LiveState, account: { mode: AccountMode; prop?: boolean }, robotVersion?: number, lang: RobotLang = "mn", sessionOrders: SessionOrderFields[] = []): Command {
   const c = s.config;
   const gate = gateFields({ ...DEFAULT_GATE, ...c.gate });
+  // maxPositions only drives the old Scalper/Basket tools. Session orders have their own cap in the robot:
+  // one per session, at most 3 open (EntryBlockedWhy), the same 3 the backtests assume (scripts/export-equity-curves.ts).
   const tool = { runId: s.runId ?? "", lang, mode: c.mode, lots: c.rule.lots, maxPositions: 1, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: 0, maxLoss: 0 };
   const f = sessionOrders[0]; // dId = its bar's close, as before
   const order = f ? { dId: f.legacyId, dDir: f.dir, dRisk: f.risk, dRR: f.rr, dAge: f.ageSec, dExit: f.exitAt ?? 0 } : { dId: 0, dDir: 0, dRisk: 0, dRR: 2, dAge: 0, dExit: 0 };

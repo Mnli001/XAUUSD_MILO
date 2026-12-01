@@ -102,8 +102,8 @@ test("a real account without permission says so next to Start; an old robot file
 
 test("the risk card offers % of balance or a fixed lot, with the dollar risk worked out from the balance", () => {
   panel(view(connected));
-  expect(screen.getByLabelText(/балансын хэдэн хувийг/)).toHaveValue(1);
-  expect(screen.getByText(/≈ \$20\.00 эрсдэл нэг арилжаанд/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/балансын хэдэн хувийг/)).toHaveValue(0.75);
+  expect(screen.getByText(/≈ \$15\.00 эрсдэл нэг арилжаанд/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText(/балансын хэдэн хувийг/), { target: { value: "2.5" } });
   expect(screen.getByText(/≈ \$50\.00 эрсдэл нэг арилжаанд/)).toBeInTheDocument();
   fireEvent.click(screen.getByLabelText("Тогтмол lot"));
@@ -124,7 +124,7 @@ test("a small account gets a plain note with the smallest lot's risk and the cen
   const notes = screen.getAllByRole("note");
   const risk = notes.find((n) => n.closest("form"))!;
   expect(risk).toHaveTextContent("Данс жижиг байна ($200.00)");
-  expect(risk).toHaveTextContent("5%–10%-ийг эрсдэлд оруулна, таны сонгосон 1%-аас их");
+  expect(risk).toHaveTextContent("5%–10%-ийг эрсдэлд оруулна, таны сонгосон 0.75%-аас их");
   expect(risk).toHaveTextContent("Робот сайтын бүх дохиог авна");
   expect(risk).toHaveTextContent("дансны 5%-иас илүү эрсдэлтэй бол алгасна");
   expect(risk).toHaveTextContent(/cent/i);

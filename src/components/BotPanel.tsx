@@ -56,7 +56,7 @@ const money = (v: number | null) => (v === null ? "—" : `${v < 0 ? "-" : ""}$$
 const tone = (v: number | null) => (v === null || v === 0 ? "text-zinc-50" : v > 0 ? "text-emerald-400" : "text-red-400");
 const signedMoney = (v: number | null) => (v === null ? "—" : <>{v !== 0 && <><Dir d={v} />{" "}</>}{signedUsd(v)}</>);
 
-const pctText = (x: number) => `${Number(x.toFixed(1))}%`;
+const pctText = (x: number) => `${Number(x.toFixed(2))}%`; // two decimals: the 0.75% default must not read as 0.8%
 
 /**
  * On a small standard account the smallest XAUUSD trade (0.01 lot) already risks several % of the balance: says so

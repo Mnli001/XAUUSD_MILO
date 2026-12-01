@@ -11,7 +11,7 @@ export default async function BotResearchPage() {
   const v = await getViewer();
   const { t } = v;
   const stops: [string, string, string][] = [
-    ["/admin/bot/backtest", "Backtest", t("Дүрмийг өнгөрсөн дата дээр шалгах.", "Test a rule on past data.")],
+    ["/admin/bot/backtest", "Backtest", t("Хуучин ATR стратегийг өнгөрсөн дата дээр шалгах (live дүрэм биш).", "Test the old ATR strategy on past data (not the live rules).")],
     ["/admin/bot/paper", t("Цаасан арилжаа", "Paper trading"), t("Сонгосон дүрмийг урагшаа, мөнгөгүйгээр шалгах.", "Test the chosen rule going forward, without money.")],
   ];
   return (

@@ -2,7 +2,7 @@ import { commandFor, reportSchema, ASIAN_ROBOT_VERSION, DEFAULT_GATE, DEFAULT_LI
 
 describe("the entry filter's settings", () => {
   test("a new bot sizes at 1% of the balance; the filter's own checks keep their defaults", () => {
-    expect(DEFAULT_LIVE_CONFIG).toMatchObject({ mode: "ASIAN", gate: { ...DEFAULT_GATE, riskMode: "PCT", riskValue: 1 } });
+    expect(DEFAULT_LIVE_CONFIG).toMatchObject({ mode: "ASIAN", gate: { ...DEFAULT_GATE, riskMode: "PCT", riskValue: 0.75 } });
     expect(DEFAULT_GATE).toMatchObject({ on: true, trend: true, sessionStartUb: 15, sessionEndUb: 1, newsBeforeMin: 30, newsAfterMin: 60, maxTradesDay: 6, dailyLossPct: 3 });
   });
 });

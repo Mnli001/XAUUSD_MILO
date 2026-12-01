@@ -157,7 +157,7 @@ describe("the entry filter", () => {
     await getLive(admin.id);
     await db.execute(sql`UPDATE bot_live SET config = config - 'gate' WHERE user_id = ${admin.id}`);
     expect((await getLive(admin.id)).config.gate).toEqual(DEFAULT_LIVE_CONFIG.gate);
-    expect(DEFAULT_LIVE_CONFIG.gate).toEqual({ ...DEFAULT_GATE, riskMode: "PCT", riskValue: 1 });
+    expect(DEFAULT_LIVE_CONFIG.gate).toEqual({ ...DEFAULT_GATE, riskMode: "PCT", riskValue: 0.75 });
   });
   test("the page shows why the robot is not entering, today's count and the loss stop", async () => {
     await handleSync(token, report({ gateOn: true, block: "NEWS", blockDetail: "25 min", tradesToday: 3, dayPnl: -40.5, dailyLossHit: false }), now);
