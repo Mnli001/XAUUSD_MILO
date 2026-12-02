@@ -49,11 +49,11 @@ test("who to contact: plans ending this week and those who did not renew", () =>
   expect(within(screen.getByRole("region", { name: /Сунгаагүй/ })).getByText("c@x.mn")).toBeInTheDocument();
 });
 
-test("the plan mix lists Plus, Pro and Max with counts and revenue", () => {
+test("the plan mix lists the tiers and the old plans that still have payments, with counts and revenue", () => {
   render(<RevenueView r={report} v={MN_VIEWER} />);
   const mix = screen.getByRole("region", { name: /Багцаар/ });
   expect(within(mix).getByText("Plus").closest("tr")!.textContent).toMatch(/3.*150,000₮/);
-  expect(within(mix).getByText("Max").closest("tr")!.textContent).toMatch(/0.*0₮/);
+  expect(within(mix).getByText("Robot").closest("tr")!.textContent).toMatch(/0.*0₮/);
 });
 
 test("the user flow shows the funnel and signups month by month", () => {

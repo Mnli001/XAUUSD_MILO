@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { ROBOT_FILE_VERSION } from "@/lib/bot/live";
 import { capReport, forgetSyncCaches, getLiveView, handleSync, MAX_REPORT_DEALS, MAX_REPORT_POSITIONS, rotateToken, startBot, syncTiming } from "@/lib/bot/liveDb";
-import { forgetRiskRules, riskTiming, saveRiskRule } from "@/lib/risk";
+import { DEFAULT_RULES, forgetRiskRules, riskTiming, saveRiskRule } from "@/lib/risk";
 import { memoryLimiter } from "@/lib/rateLimit";
 import { robotLimiter } from "@/lib/bot/syncLimit";
 import { POST } from "@/app/api/bot/sync/route";
@@ -54,7 +54,7 @@ describe("a robot's steady reports", () => {
   test("cost no token, user, risk, journal or news reads and no writes once warm", async () => {
     cachesOn();
     await startBot(u.id, t0);
-    await saveRiskRule(u.id, "51234567", { accountSize: 10_000, dailyLossPct: 5, maxLossPct: 10, profitTargetPct: null, closeOnBreach: true });
+    await saveRiskRule(u.id, "51234567", { ...DEFAULT_RULES, accountSize: 10_000, profitTarget: null, template: null });
     await handleSync(token, report(), at(0)); // warms every cache, writes the bot row
     await handleSync(token, report(), at(1000));
     const qs = await statements(() => handleSync(token, report({ bid: 4101, ask: 4101.3, account: { login: "51234567", mode: "DEMO", balance: 10000, equity: 10020, currency: "USD" } }), at(2000)));

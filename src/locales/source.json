@@ -40,6 +40,16 @@
   "file": "src/app/(app)/bot/page.tsx"
  },
  {
+  "h": "000f6758",
+  "en": "Your prop firm limits still apply. Changing them needs the Pro plan; you can remove them",
+  "file": "src/app/(app)/bot/page.tsx"
+ },
+ {
+  "h": "1bdc4c68",
+  "en": "Prop firm mode (loss limits and the target) opens with the Pro plan",
+  "file": "src/app/(app)/bot/page.tsx"
+ },
+ {
   "h": "00df38eb",
   "en": "Chart",
   "file": "src/app/(app)/chart/page.tsx"
@@ -80,8 +90,28 @@
   "file": "src/app/(app)/demo/page.tsx"
  },
  {
+  "h": "bf4bc5bf",
+  "en": "Contest",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
+  "h": "8240c7c8",
+  "en": "Lot calculator",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
   "h": "8496bde3",
   "en": "Replay a past day bar by bar and practise entering setups with no money at risk. Which day it is stays hidden until the end.",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
+  "h": "e2b9a72f",
+  "en": "Compete with your demo account every month. Placed by return; fail to protect the account and you are out.",
+  "file": "src/app/(app)/demo/page.tsx"
+ },
+ {
+  "h": "9b5a3382",
+  "en": "Work out your lots before a trade: you choose what share of the account a stop may cost.",
   "file": "src/app/(app)/demo/page.tsx"
  },
  {
@@ -143,6 +173,136 @@
   "h": "c4815392",
   "en": "Write your trades down by hand, or let the robot send your MT5 account's closed trades: both go into one analysis that shows where you make and lose money.",
   "file": "src/app/(app)/journal/page.tsx"
+ },
+ {
+  "h": "febeda78",
+  "en": "Course",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "93a74fde",
+  "en": "All chapters",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "4a0ce6c8",
+  "en": "Chapter {0}",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "970e1348",
+  "en": "Lesson {0}/{1} · ~{2} min read",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "a360e94c",
+  "en": "This chapter is open with a plan.",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "484492b6",
+  "en": "Choose a plan",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "1d4cfe96",
+  "en": "Lessons",
+  "file": "src/app/(app)/learn/[id]/page.tsx"
+ },
+ {
+  "h": "4bce2b10",
+  "en": "Certificate",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "752f427d",
+  "en": "The certificate is not earned yet",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "8ea67c84",
+  "en": "It opens once every one of the {0} lesson quizzes is passed. Now {1}/{2}.",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "7b3a5f50",
+  "en": "Continue the course",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "efd5a427",
+  "en": "Use “Print / save as PDF” to print on A4 landscape or keep a PDF. Anyone can check the certificate is real on the site by its number.",
+  "file": "src/app/(app)/learn/certificate/page.tsx"
+ },
+ {
+  "h": "52f50eae",
+  "en": "Home",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "4f7a06a9",
+  "en": "Gold trading from zero, with examples and drawings (lessons are in Mongolian). Each lesson ends with a short quiz; pass it and the lesson gets a ✓.",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "ab43d664",
+  "en": "Continue",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "0ae8097f",
+  "en": "Start",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "92e4aac4",
+  "en": "{0}/{1} lessons done",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "a301426c",
+  "en": "Congratulations! You passed every lesson and the final exam.",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "fb60c63f",
+  "en": "Open your certificate",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "3439c6b5",
+  "en": "Pass every one of the {0} lesson quizzes (chapters 8–9 and the final exam included) to earn the certificate. Left: {1}.",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "3692dec1",
+  "en": "With a plan",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "1eab5e32",
+  "en": "Plan",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "91ee7fb9",
+  "en": "Coming soon",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "9a0dca6b",
+  "en": "Chapter {0} progress",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "e88dc518",
+  "en": " (done)",
+  "file": "src/app/(app)/learn/page.tsx"
+ },
+ {
+  "h": "613435ed",
+  "en": "{0} min",
+  "file": "src/app/(app)/learn/page.tsx"
  },
  {
   "h": "c419aa3f",
@@ -405,8 +565,8 @@
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
-  "h": "1f64bece",
-  "en": "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand and Demo trade stay open without a plan.",
+  "h": "19502ceb",
+  "en": "Three plans, all monthly: Signal opens the signals, setups and every number; Robot adds the MT5 robot; Pro adds prop firm mode and condition alerts. It turns on the moment the payment is confirmed. Most of the course, Demo trade and the hand-written journal stay open without a plan.",
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
@@ -432,11 +592,6 @@
  {
   "h": "cdee68ef",
   "en": "Historical test (backtest)",
-  "file": "src/app/(app)/plans/page.tsx"
- },
- {
-  "h": "78cdadbb",
-  "en": "In every plan (Plus, Pro and Max are the same; only the length differs)",
   "file": "src/app/(app)/plans/page.tsx"
  },
  {
@@ -535,11 +690,6 @@
   "file": "src/app/(app)/profile/page.tsx"
  },
  {
-  "h": "1eab5e32",
-  "en": "Plan",
-  "file": "src/app/(app)/profile/page.tsx"
- },
- {
   "h": "b2fb36c1",
   "en": "until {0}",
   "file": "src/app/(app)/profile/page.tsx"
@@ -547,11 +697,6 @@
  {
   "h": "caf608ad",
   "en": "no end date",
-  "file": "src/app/(app)/profile/page.tsx"
- },
- {
-  "h": "484492b6",
-  "en": "Choose a plan",
   "file": "src/app/(app)/profile/page.tsx"
  },
  {
@@ -1185,23 +1330,23 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "9c5ffa9a",
-  "en": "One plan opens everything.",
+  "h": "6ef2056c",
+  "en": "Three plans, month by month.",
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "8e6bad65",
-  "en": "Plus, Pro and Max open the same things; only the length differs. A longer plan costs less a month.",
+  "h": "0017f4c0",
+  "en": "Signal opens the signals, setups and every number. Robot adds the MT5 robot; Pro adds prop firm mode and condition alerts. Each plan holds everything in the one below it.",
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "ea591ade",
-  "en": "{0} month{1}",
+  "h": "503c6ebc",
+  "en": "/ month",
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "3c97826a",
-  "en": "{0} a month · {1}% less",
+  "h": "dd58a21d",
+  "en": "Everything in {0}, plus:",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1210,8 +1355,13 @@
   "file": "src/app/(public)/page.tsx"
  },
  {
-  "h": "3a554907",
-  "en": "Register free first, then choose a plan and pay by QPay / a bank app (cards and Toki work too). It opens the moment you pay. Keeping your journal by hand is free for anyone registered.",
+  "h": "662a31d3",
+  "en": "Free:",
+  "file": "src/app/(public)/page.tsx"
+ },
+ {
+  "h": "24a10189",
+  "en": "Register free first, then choose a plan and pay by QPay / a bank app (cards and Toki work too). It opens the moment you pay.",
   "file": "src/app/(public)/page.tsx"
  },
  {
@@ -1330,6 +1480,41 @@
   "file": "src/app/(public)/reset/[token]/page.tsx"
  },
  {
+  "h": "50faa6db",
+  "en": "Check a certificate",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "892538a1",
+  "en": "Certificate number",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "0e42c10e",
+  "en": "A genuine certificate",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "b67f244d",
+  "en": "{0} completed the 10-chapter gold (XAUUSD) trading course and passed every quiz. Issued on {1}.",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "adf059ae",
+  "en": "No such certificate",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "80651182",
+  "en": "Our site has issued no certificate with this number. Check it is written right (XAU-xxxxxxxx).",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
+  "h": "c59ee6e5",
+  "en": "The certificate vouches for the course's knowledge. It is not a financial licence or a promise of trading profit.",
+  "file": "src/app/(public)/verify/[code]/page.tsx"
+ },
+ {
   "h": "92e23510",
   "en": "Too early to judge",
   "file": "src/app/admin/bot/backtest/page.tsx"
@@ -1440,8 +1625,8 @@
   "file": "src/app/admin/bot/backtest/page.tsx"
  },
  {
-  "h": "ed29bcdd",
-  "en": "Bot — backtest",
+  "h": "e3cf592d",
+  "en": "Bot — legacy strategy backtest",
   "file": "src/app/admin/bot/backtest/page.tsx"
  },
  {
@@ -1452,6 +1637,16 @@
  {
   "h": "cce775ae",
   "en": "Paper trading →",
+  "file": "src/app/admin/bot/backtest/page.tsx"
+ },
+ {
+  "h": "8da2ee75",
+  "en": "Note: this is the old ATR/score strategy. The live three-session breakouts' record is on the Setup page. Do not quote these numbers as the live bot's.",
+  "file": "src/app/admin/bot/backtest/page.tsx"
+ },
+ {
+  "h": "3d164e70",
+  "en": "Setup →",
   "file": "src/app/admin/bot/backtest/page.tsx"
  },
  {
@@ -1605,8 +1800,8 @@
   "file": "src/app/admin/bot/backtest/page.tsx"
  },
  {
-  "h": "022a5059",
-  "en": "Test a rule on past data.",
+  "h": "f4b3ea18",
+  "en": "Test the old ATR strategy on past data (not the live rules).",
   "file": "src/app/admin/bot/page.tsx"
  },
  {
@@ -2970,6 +3165,21 @@
   "file": "src/components/BotPanel.tsx"
  },
  {
+  "h": "374e217a",
+  "en": "Close to a prop firm limit: no new trades; open trades stay.",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
+  "h": "2bca8771",
+  "en": "Prop firm daily limit reached: trades closed and stopped for today. It resumes tomorrow.",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
+  "h": "f0d74f4c",
+  "en": "Prop firm overall limit reached: trades closed and stopped. Check the rules and start again.",
+  "file": "src/components/BotPanel.tsx"
+ },
+ {
   "h": "8ed0034c",
   "en": "This is a netting account: the robot needs a hedging account. Open a hedging account with your broker.",
   "file": "src/components/BotPanel.tsx"
@@ -3172,11 +3382,6 @@
  {
   "h": "2f65fcd2",
   "en": "The robot's safeguard has stepped in",
-  "file": "src/components/BotPanel.tsx"
- },
- {
-  "h": "0ae8097f",
-  "en": "Start",
   "file": "src/components/BotPanel.tsx"
  },
  {
@@ -3390,26 +3595,6 @@
   "file": "src/components/BotTradeHistory.tsx"
  },
  {
-  "h": "1d881ee1",
-  "en": "Timeframe",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "e75b310a",
-  "en": "Levels",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "d88f264a",
-  "en": "My trades",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "00e71986",
-  "en": "Robot trades",
-  "file": "src/components/CandleChart.tsx"
- },
- {
   "h": "2e7e4ae3",
   "en": "Loading…",
   "file": "src/components/CandleChart.tsx"
@@ -3427,26 +3612,6 @@
  {
   "h": "53d32b4c",
   "en": "Could not load chart data. Reload the page.",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "88716f88",
-  "en": "Times in {0}.",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "cac3d793",
-  "en": "entry",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "01147d8b",
-  "en": "robot entry",
-  "file": "src/components/CandleChart.tsx"
- },
- {
-  "h": "b966a7cb",
-  "en": "closed, profit/loss",
   "file": "src/components/CandleChart.tsx"
  },
  {
@@ -3507,6 +3672,11 @@
  {
   "h": "cca3205e",
   "en": "Condition",
+  "file": "src/components/ConditionAlerts.tsx"
+ },
+ {
+  "h": "1d881ee1",
+  "en": "Timeframe",
   "file": "src/components/ConditionAlerts.tsx"
  },
  {
@@ -4315,11 +4485,6 @@
   "file": "src/components/LiveRecordView.tsx"
  },
  {
-  "h": "8240c7c8",
-  "en": "Lot calculator",
-  "file": "src/components/LotCalculator.tsx"
- },
- {
   "h": "bcb3b52d",
   "en": "Using the stop of {0}. ",
   "file": "src/components/LotCalculator.tsx"
@@ -4342,6 +4507,11 @@
  {
   "h": "d1943a02",
   "en": "Distance to stop ($)",
+  "file": "src/components/LotCalculator.tsx"
+ },
+ {
+  "h": "8843c9f3",
+  "en": "Distance to target ($)",
   "file": "src/components/LotCalculator.tsx"
  },
  {
@@ -4750,11 +4920,6 @@
   "file": "src/components/Onboarding.tsx"
  },
  {
-  "h": "e88dc518",
-  "en": " (done)",
-  "file": "src/components/Onboarding.tsx"
- },
- {
   "h": "e81b4eae",
   "en": "Opens with a plan.",
   "file": "src/components/Onboarding.tsx"
@@ -4775,43 +4940,73 @@
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "9fde1bc4",
-  "en": "6 months",
-  "file": "src/components/Paywall.tsx"
- },
- {
-  "h": "4d0a98a5",
-  "en": "1 year",
-  "file": "src/components/Paywall.tsx"
- },
- {
   "h": "3feda42c",
   "en": "QPay / a bank app (cards and Toki work too)",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "1d88d51a",
-  "en": "A plan opens the signals, the robot and every number",
+  "h": "40ec5a2a",
+  "en": "{0} / month",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "56a9e67b",
-  "en": "from {0}",
+  "h": "ba5caac9",
+  "en": "Signals, setups and every number open with the {0} plan",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "11b141e8",
-  "en": "Renew your plan",
+  "h": "04ead4a5",
+  "en": "The MT5 robot opens with the {0} plan",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "e4a95c9d",
-  "en": "Your access runs until {0}. Renew now and the days left are kept, the new ones added on top.",
+  "h": "2d99083c",
+  "en": "This opens with the {0} plan",
   "file": "src/components/Paywall.tsx"
  },
  {
-  "h": "724f27c5",
-  "en": "Telegram signals, the MT5 robot, rise/fall odds and setup entries open the moment you pay.",
+  "h": "efb2b2c7",
+  "en": "Your plan: {0}.",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "34cabfdf",
+  "en": "Renew or change your plan",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "bb830ea1",
+  "en": "Your {0} plan runs until {1}. Renewing it adds the days on top. Moving to another plan keeps the days left, turned into the new plan's days by price.",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "6159dd35",
+  "en": "All monthly. Each plan holds everything in the one below it. It opens the moment the payment is confirmed.",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "ef0beb85",
+  "en": "Your plan",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "f4a4ccb8",
+  "en": "a month · {0} days",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "77da5053",
+  "en": "Your {0} days left become {1} days. ",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "2ebdb9e1",
+  "en": "Until {0}",
+  "file": "src/components/Paywall.tsx"
+ },
+ {
+  "h": "2431a49c",
+  "en": "Renew {0}",
   "file": "src/components/Paywall.tsx"
  },
  {
@@ -4840,6 +5035,51 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
+  "h": "72d5c9bf",
+  "en": "The 3 session breakouts on the live chart: range, entry, stop, target.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "1514b2aa",
+  "en": "The leading side, hourly rise/fall odds, key levels, why a signal came.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "463ade19",
+  "en": "Morning brief and news heads-ups",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "5e4065cd",
+  "en": "A Telegram brief at 08:00 Monday to Friday, and a heads-up before key releases.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "25a93aa3",
+  "en": "To your phone and Telegram when the price reaches your level.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "4d538017",
+  "en": "Course chapters 8–9 and the certificate",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "41bdc298",
+  "en": "The advanced lessons on the system and using its signals. Finish every chapter for a certificate anyone can check.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "35bf1e26",
+  "en": "Demo robot",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "5d9de1ac",
+  "en": "The robot trades the signals on a Demo trade account by itself. Try it with no money at risk.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
   "h": "22b4c007",
   "en": "MT5 robot (XauBot)",
   "file": "src/components/PlanFeatures.tsx"
@@ -4850,48 +5090,88 @@
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "8d67028e",
-  "en": "Morning brief at 08:00",
+  "h": "8d28980e",
+  "en": "Robot notices",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "7353dd88",
-  "en": "Monday to Friday on Telegram: price, trends, today's 3 setups, the key releases.",
+  "h": "4459ae10",
+  "en": "On Telegram the moment the robot stops, goes quiet or hits an error.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "72d5c9bf",
-  "en": "The 3 session breakouts on the live chart: range, entry, stop, target.",
+  "h": "f7333bc8",
+  "en": "Automatic journal and performance",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "0e1783d5",
-  "en": "The leading side, hourly rise/fall odds, key levels.",
+  "h": "a8f042d7",
+  "en": "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "8de4119e",
-  "en": "NFP, CPI, FOMC: when they land and how gold moved after them before.",
+  "h": "ff75083f",
+  "en": "Prop firm mode",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "c5f1901f",
-  "en": "Journal and performance",
+  "h": "596c88ac",
+  "en": "Daily and total loss limits and the target: the robot stops before a limit is reached.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "59a7b4a9",
-  "en": "Your MT5 closed trades arrive on their own, with win rate, P&L and drawdown broken down. The hand-written journal and Demo trade at the live price are open without a plan too.",
+  "h": "1612fa30",
+  "en": "Conditions, not prices: a notice when EMA50/200 cross, on RSI, when yesterday's high or low breaks or is swept.",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "18996e5e",
-  "en": "Alerts",
+  "h": "854fa33c",
+  "en": "Cloud robot 24/5",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
-  "h": "74dddc17",
-  "en": "Price and condition alerts to your phone and Telegram.",
+  "h": "41fcda1c",
+  "en": "The robot runs without your computer staying on.",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "a4384bab",
+  "en": "Course chapters 1–7 and 10",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "223cda0a",
+  "en": "Demo trade and the monthly Demo contest",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "4788e2e9",
+  "en": "the lot calculator",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "34ff2093",
+  "en": "the news calendar",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "09f86708",
+  "en": "the hand-written journal",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "895d8d80",
+  "en": "the chart and drawings",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "d4fec64f",
+  "en": "signal history older than 24 hours",
+  "file": "src/components/PlanFeatures.tsx"
+ },
+ {
+  "h": "e85afaf2",
+  "en": "soon",
   "file": "src/components/PlanFeatures.tsx"
  },
  {
@@ -5062,6 +5342,16 @@
  {
   "h": "7d1416e7",
   "en": "Clear the {0} entry",
+  "file": "src/components/PriceAlertsCard.tsx"
+ },
+ {
+  "h": "60a846cd",
+  "en": "Condition alerts (EMA, RSI, high/low breaks) come with Pro.",
+  "file": "src/components/PriceAlertsCard.tsx"
+ },
+ {
+  "h": "d4a315e7",
+  "en": "See the plans",
   "file": "src/components/PriceAlertsCard.tsx"
  },
  {
@@ -5420,33 +5710,78 @@
   "file": "src/components/RevenueView.tsx"
  },
  {
-  "h": "e26f152d",
-  "en": "Risk manager",
+  "h": "6b3d7548",
+  "en": "Set your challenge's daily and overall loss limits. The robot enforces them itself: at the safety level it opens nothing new, at the close level it closes everything and stops. The site checks every report as well.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "deee5a66",
-  "en": "Set a daily and an overall loss limit like a prop firm. At 80% you are warned, at 100% the robot stops. Measured on the account's equity (open trades included).",
+  "h": "a206ad47",
+  "en": "Prop firm mode needs the new robot: download the new XauBot.ex5 above, replace it and press Start.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "dac1e498",
-  "en": "Today's loss limit was reached: the robot stays off until tomorrow.",
+  "h": "6c52305d",
+  "en": "The daily limit was reached: the robot stays off until the next day.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "eb438770",
-  "en": "The overall loss limit was reached: the robot stays off until you update the rules.",
+  "h": "90bc8ab3",
+  "en": "The overall limit was reached: the robot stays off until you update the rules.",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "97e60a97",
-  "en": "Today's loss",
+  "h": "ed08ec33",
+  "en": "Daily limit: {0}% used",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "18228c41",
-  "en": "Overall loss",
+  "h": "6aa78fca",
+  "en": "Overall limit: {0}%",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8e3f532e",
+  "en": "{0} to the profit target",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "bed3b702",
+  "en": "Profit target reached",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "43cafb88",
+  "en": "Templates",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "9525b78e",
+  "en": "Custom",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "a88cdb91",
+  "en": "Firms change their rules: check your firm's current rules and adjust the numbers.",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "2d74d935",
+  "en": "Checked on {0}",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "e8180073",
+  "en": " (some values unverified)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "1bcf29d8",
+  "en": "source",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8e24a318",
+  "en": "Initial balance ($)",
   "file": "src/components/RiskCard.tsx"
  },
  {
@@ -5455,38 +5790,108 @@
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "e8511c37",
-  "en": "Presets",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "fe228a66",
-  "en": "Account size ($)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "94419c07",
-  "en": "Daily limit (%)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "f593dd53",
-  "en": "Overall limit (%)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
-  "h": "7c381352",
-  "en": "Profit target (%)",
-  "file": "src/components/RiskCard.tsx"
- },
- {
   "h": "49c5d8f9",
   "en": "optional",
   "file": "src/components/RiskCard.tsx"
  },
  {
-  "h": "7cdef1af",
-  "en": "Close the robot's open trades when a limit is reached",
+  "h": "f9d19e46",
+  "en": "Target unit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "6cb9ada9",
+  "en": "Daily limit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "04d5b8a1",
+  "en": "Daily limit unit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "c59abc99",
+  "en": "Overall limit (from the initial balance)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "237acbe5",
+  "en": "Overall limit unit",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "6db5e0c6",
+  "en": "The day is measured from",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "ae465e80",
+  "en": "the day's starting balance",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "891e1437",
+  "en": "the day's starting equity",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "a5fe2e4a",
+  "en": "whichever is larger (balance or equity)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8c9b2d03",
+  "en": "The daily % is of",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "1790a01c",
+  "en": "the initial balance",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "84d91de4",
+  "en": "the day's start",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "8f7690cb",
+  "en": "The day resets at",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "bb5f80fd",
+  "en": "Clock",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "a694318c",
+  "en": "broker server time",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "99082b52",
+  "en": "Safety buffer (% of a limit)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "b9c9cf87",
+  "en": "Stop new trades at",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "21b67f44",
+  "en": "Close all and stop at",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "3789cda7",
+  "en": "Include open trades (measure on equity)",
+  "file": "src/components/RiskCard.tsx"
+ },
+ {
+  "h": "be8a82a3",
+  "en": "Close the robot's open trades at the close level",
   "file": "src/components/RiskCard.tsx"
  },
  {
@@ -5705,6 +6110,11 @@
   "file": "src/components/SetupParts.tsx"
  },
  {
+  "h": "e75b310a",
+  "en": "Levels",
+  "file": "src/components/SetupParts.tsx"
+ },
+ {
   "h": "5e0e7d76",
   "en": "Conditions · {0}/{1} met",
   "file": "src/components/SetupParts.tsx"
@@ -5802,6 +6212,11 @@
  {
   "h": "e57f1bc7",
   "en": "Closed on time",
+  "file": "src/components/SignalExample.tsx"
+ },
+ {
+  "h": "cac3d793",
+  "en": "entry",
   "file": "src/components/SignalExample.tsx"
  },
  {
@@ -6170,79 +6585,69 @@
   "file": "src/components/TodayCards.tsx"
  },
  {
-  "h": "b473524a",
-  "en": "Trend line",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "9f6da601",
-  "en": "Horizontal line",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "87d1f087",
-  "en": "Zone (rectangle)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "3e142d5e",
-  "en": "Text",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "400e7120",
-  "en": "Long position (BUY plan)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "b9281166",
-  "en": "Short position (SELL plan)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "eea425de",
-  "en": "Drawing tools",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "d35689e2",
-  "en": "Select / move the chart",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "4f3c59e6",
-  "en": "Magnet: snaps to the candle's high, low, open or close",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "2ecca61d",
-  "en": "Colour",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "e6221f6a",
-  "en": "Delete the selected drawing (Delete)",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
-  "h": "97a78547",
-  "en": "Delete selected",
-  "file": "src/components/chart/DrawToolbar.tsx"
- },
- {
   "h": "36fb2bb4",
   "en": "Press again to remove all",
   "file": "src/components/chart/DrawToolbar.tsx"
  },
  {
-  "h": "51e55251",
-  "en": "Remove all drawings",
-  "file": "src/components/chart/DrawToolbar.tsx"
+  "h": "3e142d5e",
+  "en": "Text",
+  "file": "src/components/chart/DrawingLayer.tsx"
  },
  {
   "h": "7feb0bcc",
   "en": "Use as order",
   "file": "src/components/chart/DrawingLayer.tsx"
+ },
+ {
+  "h": "791aed76",
+  "en": "Close the trade",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "80364bd8",
+  "en": "Cancel the order",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "cef1f6d8",
+  "en": "Remove the {0}",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "0a7a8596",
+  "en": "Drag up or down to set a target or a stop",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "35b1cbe2",
+  "en": "Drag to move it",
+  "file": "src/components/chart/TradeLines.tsx"
+ },
+ {
+  "h": "e3d06b2b",
+  "en": "Name shown on the board",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "c08e9b30",
+  "en": "Demo account to enter",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "cf936b69",
+  "en": "One moment…",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "056a5cfe",
+  "en": "Join the contest",
+  "file": "src/components/demo/ContestJoin.tsx"
+ },
+ {
+  "h": "6c4e1911",
+  "en": "One entry a month, with one account. Resetting or deleting the account after joining voids the entry for the month.",
+  "file": "src/components/demo/ContestJoin.tsx"
  },
  {
   "h": "17fd446d",
@@ -6420,11 +6825,6 @@
   "file": "src/components/demo/DemoBot.tsx"
  },
  {
-  "h": "d4a315e7",
-  "en": "See the plans",
-  "file": "src/components/demo/DemoBot.tsx"
- },
- {
   "h": "3da89ac3",
   "en": "Bot: {0} open, {1} closed · net ",
   "file": "src/components/demo/DemoBot.tsx"
@@ -6483,6 +6883,146 @@
   "h": "f81327db",
   "en": "While the live price is not coming in (weekends, or the feed is down) the bot waits too. You do not need to keep the site open.",
   "file": "src/components/demo/DemoBot.tsx"
+ },
+ {
+  "h": "f64b0874",
+  "en": "{0}/{1} trades",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "0da660ff",
+  "en": "Out",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "c8e3517f",
+  "en": "Void",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "1be16a16",
+  "en": "Demo contest",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "a0dbdfbc",
+  "en": "{0} days left · {1} entered",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "0a8d25a0",
+  "en": "Compete with your demo account every month. No money at risk, and the rules are a prop firm challenge's: the winner makes a good return and protects the account while doing it.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "77eb0235",
+  "en": "Score",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "3c533e62",
+  "en": "each trade's profit over the balance at the time, compounded, as a return (%). Adding money gives no edge.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "9c18505d",
+  "en": "What counts",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "348842da",
+  "en": "trades opened and closed by hand after joining, within the month. The bot's trades do not count.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "6d03b496",
+  "en": "To be placed",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "ab6c350a",
+  "en": "at least {0} closed trades.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "b5a0e90a",
+  "en": "a drawdown of more than {0}% from your best point puts you out for the month.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "714711d5",
+  "en": "The contest is for practice. There is no cash prize, and a demo result does not promise real trading profits.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "a1a88227",
+  "en": "My entry",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "9ad2489c",
+  "en": "Place",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "40f009ec",
+  "en": "The entered account was reset or deleted, so this month's entry is void. You can enter again next month.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "e0b6ccbf",
+  "en": "The drawdown passed {0}%, so you are out this month. You can enter again next month; chapter 6 of the course (risk management) is worth another read.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "b8d8b670",
+  "en": "{0} more trades and you are placed.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "1a9131ed",
+  "en": "You are on the board. Protect the account.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "eaebf6bc",
+  "en": "Go and trade",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "7d99ee78",
+  "en": "Open a demo account first, then enter it in the contest.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "f9611442",
+  "en": "Open a demo account",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "77a5b95c",
+  "en": "The board",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "50b8d09c",
+  "en": "you",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "d0a548bf",
+  "en": "{0} trades · {1}% won · DD {2}%",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "4b6ded4d",
+  "en": "No one has entered this month yet. Be the first.",
+  "file": "src/components/demo/DemoContest.tsx"
+ },
+ {
+  "h": "b08658ce",
+  "en": "Last month's top three",
+  "file": "src/components/demo/DemoContest.tsx"
  },
  {
   "h": "f50effc8",
@@ -6630,11 +7170,6 @@
   "file": "src/components/demo/DemoLearn.tsx"
  },
  {
-  "h": "f9611442",
-  "en": "Open a demo account",
-  "file": "src/components/demo/DemoOpenForm.tsx"
- },
- {
   "h": "fef2334e",
   "en": "Trade XAUUSD at the live price with no real money at risk. It works like a broker's demo account: bid/ask, spread, margin and stop-out are all real.",
   "file": "src/components/demo/DemoOpenForm.tsx"
@@ -6770,11 +7305,6 @@
   "file": "src/components/demo/DemoTables.tsx"
  },
  {
-  "h": "613435ed",
-  "en": "{0} min",
-  "file": "src/components/demo/DemoTables.tsx"
- },
- {
   "h": "dea4afaf",
   "en": "{0}h {1}m",
   "file": "src/components/demo/DemoTables.tsx"
@@ -6785,8 +7315,23 @@
   "file": "src/components/demo/DemoTables.tsx"
  },
  {
+  "h": "0619d6df",
+  "en": "Trade closed",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "b7f7ef91",
+  "en": "Updated{0}{1}",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
   "h": "6c54bc7a",
   "en": "The plan is in the order ticket. Check the lots and send it.",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "36475f57",
+  "en": "{0} 0.01 lots opened",
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
@@ -6802,11 +7347,6 @@
  {
   "h": "01e39c06",
   "en": "Since the start",
-  "file": "src/components/demo/DemoTerminal.tsx"
- },
- {
-  "h": "9467292b",
-  "en": "Open P&L",
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
@@ -6865,6 +7405,16 @@
   "file": "src/components/demo/DemoTerminal.tsx"
  },
  {
+  "h": "22c0ee0c",
+  "en": "Quick order",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
+  "h": "c2f15fe5",
+  "en": "New order",
+  "file": "src/components/demo/DemoTerminal.tsx"
+ },
+ {
   "h": "85d59730",
   "en": "The stop is on the wrong side: for a {0} it goes {1} the price.",
   "file": "src/components/demo/OrderTicket.tsx"
@@ -6910,43 +7460,23 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "c2f15fe5",
-  "en": "New order",
+  "h": "c7cc0df9",
+  "en": "With One Click Order on, pressing SELL or BUY opens the trade at once, with no second question. It uses the lots, stop and target set here.",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "0954315d",
-  "en": "Order type",
+  "h": "65a0c5a7",
+  "en": "Turn on",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "5273f9ff",
-  "en": "{0} {1} price",
+  "h": "1d219433",
+  "en": "One Click is on: SELL or BUY opens the trade at once.",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "46292aa8",
-  "en": "Buy Limit: buys when the price comes down to this level (buying cheaper).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "3c6ce45c",
-  "en": "Sell Limit: sells when the price comes up to this level (selling dearer).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "91f43568",
-  "en": "Buy Stop: buys when the price breaks up through this level (following a breakout).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "6c3d3557",
-  "en": "Sell Stop: sells when the price breaks down through this level (following a breakout).",
-  "file": "src/components/demo/OrderTicket.tsx"
- },
- {
-  "h": "016418c9",
-  "en": "You can click the chart to pick the price.",
+  "h": "b9fd31d8",
+  "en": "Amount in",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
@@ -6960,8 +7490,38 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "3d9dcebd",
-  "en": "$1 move = ±${0} · margin {1}",
+  "h": "583b0019",
+  "en": "$1 move = ±${0}",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "5273f9ff",
+  "en": "{0} {1} price",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "15c83bf6",
+  "en": "buys when the price comes down to this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "823f788b",
+  "en": "sells when the price comes up to this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "de68fefa",
+  "en": "buys when the price breaks up through this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "531d9701",
+  "en": "sells when the price breaks down through this level.",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "016418c9",
+  "en": "You can click the chart to pick the price.",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
@@ -6985,6 +7545,16 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
+  "h": "fd6c0032",
+  "en": "Hide the note",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "2b2f356c",
+  "en": "+ Note why you are taking it",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
   "h": "e575d973",
   "en": "Why are you taking this trade?",
   "file": "src/components/demo/OrderTicket.tsx"
@@ -7005,13 +7575,23 @@
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
+  "h": "23fe36ca",
+  "en": "I understand, place it",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
   "h": "967aa5dd",
   "en": "Sending…",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
-  "h": "23fe36ca",
-  "en": "I understand, place it",
+  "h": "239c61ea",
+  "en": "I understand the warnings",
+  "file": "src/components/demo/OrderTicket.tsx"
+ },
+ {
+  "h": "86876ea9",
+  "en": "Place it",
   "file": "src/components/demo/OrderTicket.tsx"
  },
  {
@@ -7140,6 +7720,101 @@
   "file": "src/components/demo/common.ts"
  },
  {
+  "h": "c91c7e60",
+  "en": "say",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "12931341",
+  "en": "Example",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "c21cf202",
+  "en": "Remember",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "813659c7",
+  "en": "Careful",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "ec65ee90",
+  "en": "Practice",
+  "file": "src/components/learn/LessonBlocks.tsx"
+ },
+ {
+  "h": "286be1e4",
+  "en": "Print / save as PDF",
+  "file": "src/components/learn/PrintButton.tsx"
+ },
+ {
+  "h": "d1b3e314",
+  "en": "Quiz",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "a7e587f5",
+  "en": "{0} questions. Get {1}% or more right to finish the lesson.",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "8f1b876c",
+  "en": "Your best",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "a87cc8c3",
+  "en": "Right. ",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "44ec3498",
+  "en": "Wrong. ",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "75fccbc7",
+  "en": "Answer every question, then check.",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "732bdad5",
+  "en": "Checking…",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "0f0da888",
+  "en": "Check my answers",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "78e32de5",
+  "en": "right",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "603fe7da",
+  "en": "Lesson done!",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "250b09ac",
+  "en": "Try again: {0}% needed.",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "8a9b381c",
+  "en": "Next lesson",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
+  "h": "05831de5",
+  "en": "Back to the course",
+  "file": "src/components/learn/Quiz.tsx"
+ },
+ {
   "h": "89a3a062",
   "en": "Exit full screen",
   "file": "src/components/useFullscreen.tsx"
@@ -7195,8 +7870,8 @@
   "file": "src/lib/actions/alerts.ts"
  },
  {
-  "h": "228b2e92",
-  "en": "Alerts come with a plan.",
+  "h": "1e00611e",
+  "en": "Condition alerts come with the Pro plan.",
   "file": "src/lib/actions/alerts.ts"
  },
  {
@@ -7238,6 +7913,26 @@
   "h": "3f16ebe9",
   "en": "Picture removed",
   "file": "src/lib/actions/avatar.ts"
+ },
+ {
+  "h": "c1e54b6e",
+  "en": "Enter a name of 1–20 characters.",
+  "file": "src/lib/actions/contest.ts"
+ },
+ {
+  "h": "7e54fe35",
+  "en": "Choose your demo account.",
+  "file": "src/lib/actions/contest.ts"
+ },
+ {
+  "h": "9ebef5b3",
+  "en": "You are already in this month's contest.",
+  "file": "src/lib/actions/contest.ts"
+ },
+ {
+  "h": "bafb036a",
+  "en": "You are in. Good luck!",
+  "file": "src/lib/actions/contest.ts"
  },
  {
   "h": "111b141b",
@@ -7335,8 +8030,13 @@
   "file": "src/lib/actions/register.ts"
  },
  {
-  "h": "39387bcb",
-  "en": "The risk manager comes with a plan.",
+  "h": "0eef7971",
+  "en": "Limits removed.",
+  "file": "src/lib/actions/risk.ts"
+ },
+ {
+  "h": "004826a1",
+  "en": "Prop firm mode comes with the Pro plan.",
   "file": "src/lib/actions/risk.ts"
  },
  {
@@ -7345,28 +8045,33 @@
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "0eef7971",
-  "en": "Limits removed.",
+  "h": "1d5b4baf",
+  "en": "Enter the initial balance as a number above 0.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "6c9300ef",
-  "en": "Enter the account size as a number above 0.",
+  "h": "c74301eb",
+  "en": "The daily limit must be 0–50%, or dollars below the initial balance.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "54c91a13",
-  "en": "The daily limit must be 0–50%.",
+  "h": "630af432",
+  "en": "The overall limit must be 0–100% (or dollars) and not below the daily limit.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "213fbe9f",
-  "en": "The overall limit must be 0–100% and not below the daily limit.",
+  "h": "7c626d06",
+  "en": "The profit target must be above 0.",
   "file": "src/lib/actions/risk.ts"
  },
  {
-  "h": "6f1c8f34",
-  "en": "The profit target must be a percent above 0.",
+  "h": "921dc2ea",
+  "en": "The safety buffer must be 0–100%, with the close level not below the stop-new-trades level.",
+  "file": "src/lib/actions/risk.ts"
+ },
+ {
+  "h": "23886d57",
+  "en": "Choose when the day resets.",
   "file": "src/lib/actions/risk.ts"
  },
  {
@@ -7467,6 +8172,11 @@
  {
   "h": "ed13c0d9",
   "en": "Invalid number of days",
+  "file": "src/lib/admin.ts"
+ },
+ {
+  "h": "af1d52a3",
+  "en": "Invalid plan",
   "file": "src/lib/admin.ts"
  },
  {
@@ -8000,6 +8710,41 @@
   "file": "src/lib/backup.ts"
  },
  {
+  "h": "7ad7315a",
+  "en": "Your robot has a problem",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "6fb0c095",
+  "en": "Your robot is back to normal",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "93b323bb",
+  "en": "<b>This signal was skipped</b> because {0}",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "cb7d9f00",
+  "en": "⚠️ <b>Many robots went offline at once</b>\n{0}/{1} robots have not synced for over 5 minutes. The site or its connection may be down, so members were not told.",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "00e3a6e0",
+  "en": "✅ Robots are syncing again.",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "323a5356",
+  "en": "the robot did not open the trade within 30 minutes",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
+  "h": "9bf68ed1",
+  "en": "The robot said",
+  "file": "src/lib/bot/health.ts"
+ },
+ {
   "h": "03e78c5c",
   "en": "Enter the risk percent",
   "file": "src/lib/bot/live.ts"
@@ -8038,6 +8783,26 @@
   "h": "eb1eced9",
   "en": "The robot closed a trade",
   "file": "src/lib/bot/liveDb.ts"
+ },
+ {
+  "h": "df2d116b",
+  "en": "MT5 is off or its internet is down — turn MT5 back on",
+  "file": "src/lib/bot/problem.ts"
+ },
+ {
+  "h": "0ab42f83",
+  "en": "Algo Trading is off in MT5 or the broker has closed trading — switch on the Algo Trading button at the top of MT5",
+  "file": "src/lib/bot/problem.ts"
+ },
+ {
+  "h": "ad57127e",
+  "en": "a loss limit was reached and the robot opens no new trades — see the Robot page for details",
+  "file": "src/lib/bot/problem.ts"
+ },
+ {
+  "h": "402e9470",
+  "en": "the robot file is old — download the new XauBot.ex5 from the Robot page, replace it and press Start",
+  "file": "src/lib/bot/problem.ts"
  },
  {
   "h": "94aec663",
@@ -8745,13 +9510,13 @@
   "file": "src/lib/methods.ts"
  },
  {
-  "h": "e54d95bf",
-  "en": "⚠️ <b>The MT5 live price stopped</b>\nPrices now come from the backup source. Demo trade, the web bot and price alerts carry on. MT5 takes over again as soon as it is back.",
+  "h": "cd73e98c",
+  "en": "⚠️ <b>The MT5 feed stopped</b>\nThe live price now comes from the backup source, so Demo trade, the web bot and price alerts carry on. New candles come only from the MT5 feed robot, so new chart candles and setup signals pause until it is back. Check MT5 and XauFeed on the VPS.",
   "file": "src/lib/monitor.ts"
  },
  {
-  "h": "589aeffb",
-  "en": "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade and the web bot are paused; the chart and signals carry on from candles.",
+  "h": "7d4cf6f0",
+  "en": "🛑 <b>The live price is gone</b>\nNeither MT5 nor the backup source gives a price. Demo trade, the web bot, new candles and setup signals are all paused. Check MT5 and XauFeed on the VPS.",
   "file": "src/lib/monitor.ts"
  },
  {
@@ -8860,6 +9625,11 @@
   "file": "src/lib/relativeTime.ts"
  },
  {
+  "h": "11b141e8",
+  "en": "Renew your plan",
+  "file": "src/lib/renewal.ts"
+ },
+ {
   "h": "c37c712e",
   "en": "⏳ <b>{0} plan ends in {1} day{2}</b> ({3}).",
   "file": "src/lib/renewal.ts"
@@ -8875,43 +9645,68 @@
   "file": "src/lib/renewal.ts"
  },
  {
-  "h": "037f1e88",
-  "en": "⚠️ <b>Past 80% of today's loss limit</b>",
+  "h": "061300ec",
+  "en": "Today −{0} of {1} ({2}%).",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "a2d3a45f",
-  "en": "Today −{0} of {1}. At the limit the robot stops for the day.",
+  "h": "292f89c0",
+  "en": "Overall −{0} of {1} ({2}%).",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "4d73a433",
-  "en": "⚠️ <b>Past 80% of the overall loss limit</b>",
+  "h": "f6f5be5b",
+  "en": "At {0}% the robot opens no new trades.",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "84593b0a",
-  "en": "Overall −{0} of {1}.",
+  "h": "b0c56601",
+  "en": "⚠️ <b>{0}% of today's loss limit used</b>",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "f3d4df21",
-  "en": "⛔ <b>Today's loss limit reached</b>",
+  "h": "81a70e38",
+  "en": "⚠️ <b>{0}% of the overall loss limit used</b>",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "e74da0c8",
-  "en": "Today −{0}. The robot has stopped for the day{1}. It can run again tomorrow.",
+  "h": "01b2d6c6",
+  "en": "🟠 <b>{0}% of today's loss limit: no new trades</b>",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "3081ed9f",
-  "en": "⛔ <b>Overall loss limit reached</b>",
+  "h": "cc496a93",
+  "en": "Open trades are kept. New trades resume tomorrow.",
   "file": "src/lib/risk.ts"
  },
  {
-  "h": "c4535d53",
-  "en": "Overall −{0}. The robot has stopped{1}. It stays off until you update the rules.",
+  "h": "6555e307",
+  "en": "🟠 <b>{0}% of the overall loss limit: no new trades</b>",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "1544c3f8",
+  "en": "Open trades are kept.",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "87c8e220",
+  "en": "⛔ <b>Daily limit: the robot has stopped</b>",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "a233bfe4",
+  "en": "The robot has stopped for the day{0}. It can run again tomorrow.",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "f54c1168",
+  "en": "⛔ <b>Overall limit: the robot has stopped</b>",
+  "file": "src/lib/risk.ts"
+ },
+ {
+  "h": "d23a767f",
+  "en": "The robot has stopped{0}. It stays off until you update the rules.",
   "file": "src/lib/risk.ts"
  },
  {
@@ -9435,6 +10230,11 @@
   "file": "src/lib/signals.ts"
  },
  {
+  "h": "1e3d88e2",
+  "en": "Entry limit: skip it if price is {0} <b>{1}</b> ({2}R){3}",
+  "file": "src/lib/signals.ts"
+ },
+ {
   "h": "facfcf3c",
   "en": "0.01 lot: risk {0}, reward {1}{2}",
   "file": "src/lib/signals.ts"
@@ -9690,8 +10490,8 @@
   "file": "src/lib/telegram.ts"
  },
  {
-  "h": "c9f74256",
-  "en": "Your access runs until {0}.",
+  "h": "db703fce",
+  "en": "Your {0} plan runs until {1}.",
   "file": "src/lib/telegram.ts"
  },
  {

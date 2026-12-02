@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth";
 import { getT, getViewer } from "@/lib/prefs.server";
 import { avatarUrl } from "@/lib/avatar";
-import { botSummary, latestPaidPlan, planSummary, tradeSummary, type PlanSummary } from "@/lib/dashboard";
+import { botSummary, planSummary, tradeSummary, type PlanSummary } from "@/lib/dashboard";
 import { botTrades } from "@/lib/botPerformance";
 import { listAccounts } from "@/lib/bot/liveDb";
 import { paymentsOf } from "@/lib/payments";
-import { PLANS, isPlanId, tugrik } from "@/lib/plans";
+import { PLANS, planName, tugrik } from "@/lib/plans";
+import { tierOf } from "@/lib/tiers";
 import { referralCodeFor, referralStats, REFERRAL_DAYS } from "@/lib/referral";
 import { siteUrl } from "@/lib/telegram";
 import { listTrades } from "@/lib/trades";
@@ -60,13 +61,13 @@ export default async function ProfilePage() {
   const v = await getViewer();
   const { t } = v;
   const now = new Date();
-  const [avatar, paidPlan, pays, code, stats, accounts, bot, journal] = await Promise.all([
-    avatarUrl(user.id), latestPaidPlan(user.id), paymentsOf(user.id, 6), referralCodeFor(user.id), referralStats(user.id),
+  const [avatar, pays, code, stats, accounts, bot, journal] = await Promise.all([
+    avatarUrl(user.id), paymentsOf(user.id, 6), referralCodeFor(user.id), referralStats(user.id),
     listAccounts(user.id, now), botSummary(user.id, now), listTrades(user.id),
   ]);
   const closed = bot.account ? await botTrades(user.id, bot.account) : [];
   const month = tradeSummary(closed, bot.positions, now);
-  const plan = planSummary(user, paidPlan, now);
+  const plan = planSummary(user, tierOf(user, now), now);
   const site = siteUrl();
   const running = accounts.filter((a) => a.state === "RUNNING").length;
   const planDays = plan.kind === "active" && plan.plan ? PLANS[plan.plan].days : null;
@@ -136,7 +137,7 @@ export default async function ProfilePage() {
                 return (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2.5" style={{ borderColor: "var(--hairline)" }}>
                     <span className="text-zinc-500 tabular-nums">{v.date(p.createdAt)}</span>
-                    <span className="font-semibold text-zinc-100">{isPlanId(p.plan) ? PLANS[p.plan].name : p.plan}</span>
+                    <span className="font-semibold text-zinc-100">{planName(p.plan)}</span>
                     <span className="text-zinc-300 tabular-nums">{tugrik(p.amount)}</span>
                     <span className={`ml-auto ${p.status === "PAID" ? "text-emerald-400" : open ? "text-amber-300" : "text-zinc-500"}`}>{statusWord(p.status, expired)}</span>
                     {open && <Link href={`/pay/${p.id}`} className="font-semibold text-amber-300 hover:text-amber-200">{t("Төлөх", "Pay")}</Link>}

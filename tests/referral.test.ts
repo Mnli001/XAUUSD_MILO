@@ -15,7 +15,7 @@ const cfg: WireConfig = { baseUrl: "https://api.wire.mn", apiKey: "sk_live_test"
 const userBy = async (email: string) => (await db.select().from(schema.users).where(eq(schema.users.email, email)))[0];
 const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); f.set("consent", "on"); return f; };
 let w: ReturnType<typeof fakeWire>;
-async function pay(userId: string, plan: "PLUS" | "PRO" = "PLUS", at = now) {
+async function pay(userId: string, plan: "SIGNAL" | "PRO" = "SIGNAL", at = now) {
   const p = await startPayment(userId, plan, at, cfg, "https://site.mn");
   w.pay();
   await refreshPayment(p.id, at, cfg, { force: true });
@@ -57,9 +57,21 @@ describe("the reward", () => {
     expect(await referralStats(a.id)).toEqual({ invited: 1, paid: 1, daysEarned: REFERRAL_DAYS });
   });
 
+  it("the days are on the inviter's own tier; an inviter with no plan gets them as Signal", async () => {
+    const { a, f } = await invited();
+    await pay(f.id);
+    expect((await userBy("a@x.mn")).tier).toBe("SIGNAL");
+    const b = await makeUser("b@x.mn");
+    await db.update(schema.users).set({ tier: "ROBOT", accessUntil: new Date(now.getTime() + 3 * DAY) }).where(eq(schema.users.id, b.id));
+    await registerUser(fd({ name: "G", email: "g@x.mn", password: "password1", ref: await referralCodeFor(b.id) }));
+    await pay((await userBy("g@x.mn")).id);
+    expect(await userBy("b@x.mn")).toMatchObject({ tier: "ROBOT", accessUntil: new Date(now.getTime() + (3 + REFERRAL_DAYS) * DAY) });
+    expect(a.id).toBeTruthy();
+  });
+
   it("only once per friend, however many plans the friend buys", async () => {
     const { f } = await invited();
-    await pay(f.id, "PLUS");
+    await pay(f.id, "SIGNAL");
     await pay(f.id, "PRO", new Date(now.getTime() + DAY));
     expect((await userBy("a@x.mn")).accessUntil!.getTime()).toBe(now.getTime() + REFERRAL_DAYS * DAY);
   });

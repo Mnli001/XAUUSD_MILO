@@ -4,7 +4,7 @@ import { db, schema } from "./db";
 import { deliver, esc, siteUrl, telegramConfigured, telegramTiming } from "./telegram";
 import { prefsOf } from "./prefsDb";
 import { viewer } from "./viewer";
-import { latestPaidPlan } from "./dashboard";
+import { tierOf } from "./tiers";
 import { PLANS } from "./plans";
 
 /** A Telegram reminder this many days before a plan ends, once per end date. */
@@ -36,7 +36,7 @@ export async function emitRenewalReminders(now: Date, opts: { send?: Send } = {}
     const v = viewer(prefsOf(m));
     const { t } = v;
     const days = Math.max(1, Math.ceil((m.accessUntil!.getTime() - now.getTime()) / DAY));
-    const plan = await latestPaidPlan(m.id);
+    const plan = tierOf(m, now);
     const until = esc(v.date(m.accessUntil!));
     const plural = days === 1 ? "" : "s";
     const link = base ? `<a href="${esc(`${base}/plans`)}">${esc(t("Багц сунгах", "Renew your plan"))}</a>` : "";

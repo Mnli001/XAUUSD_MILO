@@ -47,8 +47,11 @@ beforeEach(async () => {
 
 test("the message says what to do, where, how much is at risk, and how the rule has done", () => {
   const text = signalText(setup(), new Date(now.getTime() - 15 * 6e4), now, undefined, "https://xau.example");
-  for (const part of ["BUY · АВАХ", "XAUUSD", "<b>Азийн хүрээний breakout</b>", "4006.00", "4000.00", "4018.00", "0.01 lot: эрсдэл $6.00, ашиг $12.00", "R:R 1 : 2.0", "Trend breakout-тай нэг чиглэлд", "152", "34.1%", "16:45 (УБ)", "15 минут", '<a href="https://xau.example/setup">', "зөвлөгөө биш"]) expect(text).toContain(part);
-  expect(signalText(setup({ side: "SELL", entry: 3994, stop: 4000, target: 3982 }), null, now)).toContain("SELL · ЗАРАХ");
+  for (const part of ["BUY · АВАХ", "XAUUSD", "<b>Азийн хүрээний breakout</b>", "4006.00", "4000.00", "4018.00", "0.01 lot: эрсдэл $6.00, ашиг $12.00", "R:R 1 : 2.0", "<b>4007.80</b>-аас дээш гарсан бол орохгүй (0.3R)", "хүртэл хүчинтэй", "Trend breakout-тай нэг чиглэлд", "152", "34.1%", "16:45 (УБ)", "15 минут", '<a href="https://xau.example/setup">', "зөвлөгөө биш"]) expect(text).toContain(part);
+  const sell = signalText(setup({ side: "SELL", entry: 3994, stop: 4000, target: 3982 }), null, now);
+  expect(sell).toContain("SELL · ЗАРАХ");
+  expect(sell).toContain("<b>3992.20</b>-аас доош гарсан бол орохгүй");
+  expect(sell).not.toContain("хүчинтэй"); // no candle time, no validity line
   expect(signalText(setup({ history: { n: 4, winPct: null, avgR: null, profitFactor: null } }), null, now)).toContain("дата хангалтгүй");
   // no site address known: no link, nothing broken
   expect(signalText(setup(), null, now, undefined, null)).not.toContain("<a ");

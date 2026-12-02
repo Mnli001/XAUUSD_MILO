@@ -56,6 +56,14 @@ test("a user whose access ran out cannot keep the bot running", async () => {
   expect(await handleSync(userToken, report(), later)).toMatchObject({ state: "STOPPED", reason: "NO_ACCESS" });
   expect(await getLive(user.id)).toMatchObject({ state: "STOPPED", stopReason: "NO_ACCESS" });
 });
+test("a Signal member cannot run the MT5 robot: it is a Robot-tier feature", async () => {
+  await db.execute(sql`UPDATE users SET access_until = ${new Date(now.getTime() + 30 * 864e5)}, tier = 'SIGNAL' WHERE id = ${user.id}`);
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "STOPPED", reason: "NO_ACCESS" });
+  await db.execute(sql`UPDATE users SET tier = 'ROBOT' WHERE id = ${user.id}`);
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "RUNNING" });
+});
 test("deleting a user removes their bot and deals", async () => {
   await handleSync(userToken, report({ deals: [{ ticket: "1", side: "BUY", lots: 0.05, openPrice: 1, closePrice: 2, profit: 1, closeTime: "2026-11-23T09:59:00Z" }] }), now);
   await db.execute(sql`DELETE FROM users WHERE id = ${user.id}`);
@@ -149,7 +157,7 @@ describe("the entry filter", () => {
     await getLive(admin.id);
     await db.execute(sql`UPDATE bot_live SET config = config - 'gate' WHERE user_id = ${admin.id}`);
     expect((await getLive(admin.id)).config.gate).toEqual(DEFAULT_LIVE_CONFIG.gate);
-    expect(DEFAULT_LIVE_CONFIG.gate).toEqual({ ...DEFAULT_GATE, riskMode: "PCT", riskValue: 1 });
+    expect(DEFAULT_LIVE_CONFIG.gate).toEqual({ ...DEFAULT_GATE, riskMode: "PCT", riskValue: 0.75 });
   });
   test("the page shows why the robot is not entering, today's count and the loss stop", async () => {
     await handleSync(token, report({ gateOn: true, block: "NEWS", blockDetail: "25 min", tradesToday: 3, dayPnl: -40.5, dailyLossHit: false }), now);
@@ -244,4 +252,46 @@ describe("the Bot page: Setup signals only, with one risk setting", () => {
     await startBot(admin.id, now);
     expect(await handleSync(token, report({ version: 12 }), now)).toMatchObject({ state: "STOPPED", reason: "OLD_ROBOT" });
   });
+});
+
+test("prop firm mode: the limits ride in the command, and the server stops the bot past the close level", async () => {
+  const { saveRiskRule, DEFAULT_RULES } = await import("@/lib/risk");
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report(), now)).toMatchObject({ state: "RUNNING", pOn: false });
+  await saveRiskRule(user.id, "51234567", { ...DEFAULT_RULES, accountSize: 10_000, profitTarget: null, template: "ftmo" });
+  const day = Date.UTC(2026, 10, 23) / 1000;
+  const on = (equity: number, o: Record<string, unknown> = {}) => report({ account: { login: "51234567", mode: "DEMO", balance: 10000, equity }, pDay: day, pDayBal: 10000, pDayEq: 10000, ...o });
+  expect(await handleSync(userToken, on(9_700), now)).toMatchObject({ state: "RUNNING", pOn: true, pDaily: 500, pMax: 1000, pSize: 10_000, pBlock: 85, pClose: 95, pCloseAll: true });
+  // past 95% of the $500 daily limit: the usual Stop, closing the trades
+  expect(await handleSync(userToken, on(9_520), now)).toMatchObject({ state: "STOPPED", closeAll: true, pOn: true });
+  expect(await getLive(user.id)).toMatchObject({ state: "STOPPED", stopReason: "RISK_DAILY" });
+  // an older robot (no day fields) still gets the same check
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report({ account: { login: "51234567", mode: "DEMO", balance: 10000, equity: 9_500 }, version: 16 }), now)).toMatchObject({ state: "STOPPED" });
+});
+
+test("prop firm mode needs robot protocol 17: an older file is stopped as OLD_ROBOT, without prop limits it runs", async () => {
+  const { saveRiskRule, DEFAULT_RULES, riskViewFor } = await import("@/lib/risk");
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report({ version: 16 }), now)).toMatchObject({ state: "RUNNING" }); // no prop limits: today's minimum
+  await saveRiskRule(user.id, "51234567", { ...DEFAULT_RULES, accountSize: 10_000, profitTarget: null, template: "ftmo" });
+  expect(await handleSync(userToken, report({ version: 16 }), now)).toMatchObject({ state: "STOPPED", reason: "OLD_ROBOT" });
+  expect(await getLive(user.id)).toMatchObject({ state: "STOPPED", stopReason: "OLD_ROBOT" });
+  const view = await getLiveView(user.id, now);
+  expect(view.problem).toBe("OLD_ROBOT");
+  expect(await riskViewFor(user.id, view)).toMatchObject({ oldRobot: true });
+  await startBot(user.id, now);
+  expect(await handleSync(userToken, report({ version: 17 }), now)).toMatchObject({ state: "RUNNING", pOn: true });
+  expect(await riskViewFor(user.id, await getLiveView(user.id, now))).toMatchObject({ oldRobot: false });
+});
+
+test("the robot's algo flag (v3.97) is kept in the status and read back; older reports leave it out", async () => {
+  await startBot(user.id, now);
+  await handleSync(userToken, report({ algo: 0, positions: [] }), now);
+  const [row] = await db.select({ status: schema.botLive.status }).from(schema.botLive).where(sql`user_id = ${user.id}`);
+  expect(row.status).toMatchObject({ algo: 0 });
+  expect((await getLiveView(user.id, now)).problem).toBe("ALGO_OFF");
+  expect(await handleSync(userToken, report({ algo: 2 }), now)).toBeNull(); // not a robot's report
+  await handleSync(userToken, report({ algo: undefined, reason: "fine" }), new Date(now.getTime() + 60_000));
+  expect((await getLiveView(user.id, new Date(now.getTime() + 60_000))).problem).toBeNull();
 });

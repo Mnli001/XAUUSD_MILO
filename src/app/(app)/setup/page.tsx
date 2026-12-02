@@ -37,7 +37,7 @@ export default async function SetupPage() {
   const { t } = v;
   const now = new Date();
   const user = await requireUser();
-  const { paid, payOn, contact } = paywallFor(user, now);
+  const { paid, tier, payOn, contact } = paywallFor(user, now);
   const [view, next, reasoning, live] = await Promise.all([getSetupsCached(now, v), getNextHighEvent(now), paid ? getReasoning(now, v.locale) : Promise.resolve(null), paid ? signalHistory(now, SIGNAL_WINDOW) : Promise.resolve([])]);
   const candles = view.candles.map((c) => ({ ...c, time: c.time.toISOString() }));
 
@@ -83,7 +83,7 @@ export default async function SetupPage() {
         </div>
       </header>
 
-      {!paid && <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} compact />}
+      {!paid && <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} tier={tier} compact />}
 
       {paid && sorted[0] && <NowCard w={nowWindow(sorted[0], now, view.candles.at(-1)?.close ?? null, v)} t={t} />}
 

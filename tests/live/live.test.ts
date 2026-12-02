@@ -15,7 +15,7 @@ test("a running bot sends every field older robot files read, as flat numbers", 
   expect(commandFor({ ...running(cfg()), runId: "r1" }, demo, V)).toEqual({
     state: "RUNNING", runId: "r1", lang: "mn", closeAll: false, mode: "ASIAN", lots: 0.01, maxPositions: 1, slAtr: 1.5, tpAtr: 2, profitTarget: 0, maxLoss: 0, reason: "",
     gateOn: false, gTrend: false, gSessionStart: 15, gSessionEnd: 15, gAtrMin: 0, gAtrMax: 0, gSpreadPct: 0, gRsiMax: 0, gExtAtr: 0, gMaxTrades: 0, gDailyLossPct: 0, blackouts: "",
-    cMin: 0, cBuy: 0, cSell: 0, cTotal: 0, rMode: 2, rVal: 1, sMode: 0, sAtr: 0, sStop: 1.5, sRR: 2, protect: false, dId: 0, dDir: 0, dRisk: 0, dRR: 2, dAge: 0, dExit: 0, orders: "", oMaxAge: 1800, oSlipR: 0.3,
+    cMin: 0, cBuy: 0, cSell: 0, cTotal: 0, rMode: 2, rVal: 0.75, sMode: 0, sAtr: 0, sStop: 1.5, sRR: 2, protect: false, dId: 0, dDir: 0, dRisk: 0, dRR: 2, dAge: 0, dExit: 0, orders: "", oMaxAge: 1800, oSlipR: 0.3,
   });
 });
 test("a real account is traded only when the owner switched that on", () => {

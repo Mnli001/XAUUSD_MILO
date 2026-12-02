@@ -25,9 +25,9 @@ import { rrRange, signedR } from "@/lib/backtestCurves";
 import { loadCurves } from "@/components/backtestCurves.server";
 import { BacktestResults } from "@/components/BacktestResults";
 import { BacktestNote, KeyStats, ProofLine, RejectedIdeas, RejectedLink, YearBars, outOfSampleText } from "@/components/BacktestFacts";
-import { PlanFeatureList } from "@/components/PlanFeatures";
+import { TierFeatureList, freeFeatures } from "@/components/PlanFeatures";
 import { SignalExample, exampleSignal } from "@/components/SignalExample";
-import { PLANS, PLAN_IDS, tugrik, type PlanId } from "@/lib/plans";
+import { PLANS, PLAN_IDS, tugrik } from "@/lib/plans";
 import type { Candle } from "@/lib/analysis/indicators";
 import { getPublicRecord, type PublicRecord } from "@/lib/publicRecord";
 import { LiveRecord } from "@/components/LiveRecord";
@@ -67,8 +67,6 @@ const faq = (t: T, perWeek: string, minYear: { year: number; r: string }) => [
   [t("Төлбөрөө яаж төлөх вэ? Буцаалт бий юу?", "How do I pay? Are there refunds?"), <>{t("Төгрөгөөр, QPay / банкны аппаар (мөн карт, Toki). Төлбөр баталгаажмагц эрх шууд нээгдэнэ. Эрх нээгдсэний дараа буцаалт хийхгүй; давхар эсвэл алдаатай гүйлгээг шалгаж буцаана. Дэлгэрэнгүй ", "In tögrög, by QPay / a bank app (cards and Toki work too). Access opens the moment the payment is confirmed. Payments are not refunded once access has opened; a duplicate or mistaken payment is checked and returned. Details in the ")}<Link href="/terms" className={LINK}>{t("үйлчилгээний нөхцөлд", "terms of service")}</Link>.</>],
   [t("Яаж эхлэх вэ?", "How do I start?"), <>{t("1) Үнэгүй бүртгүүлнэ. 2) Багцаа сонгож төлнө. 3) Тохиргоо хуудсанд Telegram ботоо холбоно. 4) Робот хуудасны алхмаар XauBot-оо MT5-даа холбоно. Эхлээд demo эсвэл cent дансаар туршихыг зөвлөе.", "1) Register for free. 2) Choose a plan and pay. 3) Link the Telegram bot on the Settings page. 4) Connect XauBot to your MT5 with the steps on the Robot page. We suggest trying a demo or cent account first.")}</>],
 ] as const;
-
-const months: Record<PlanId, number> = { PLUS: 1, PRO: 6, MAX: 12 };
 
 export default async function LandingPage() {
   const v = await getViewer();
@@ -294,30 +292,26 @@ export default async function LandingPage() {
 
         {/* What a plan opens, and what it costs. */}
         <section id="plans" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-16 sm:px-8 sm:py-24" aria-labelledby="plans-h">
-          <Head id="plans-h" eyebrow={t("Багц", "Plans")} title={t("Нэг багц, бүх зүйл нээлттэй.", "One plan opens everything.")}
-            lede={t("Plus, Pro, Max гурвуулаа ижил боломжтой, зөвхөн хугацаа нь өөр. Урт хугацаагаар авбал сар бүр хямд.", "Plus, Pro and Max open the same things; only the length differs. A longer plan costs less a month.")} />
-          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
-            <div className="card min-w-0"><PlanFeatureList t={t} /></div>
-            <ul className="grid content-start gap-3 max-lg:order-first">
-              {PLAN_IDS.map((id) => {
-                const p = PLANS[id];
-                const perMonth = Math.round(p.amount / months[id]);
-                const saving = Math.round((1 - perMonth / PLANS.PLUS.amount) * 100);
-                const best = id === "PRO";
-                return (
-                  <li key={id} className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[22px] border p-5 ${best ? "border-amber-400/40 bg-amber-400/[0.06]" : ""}`} style={best ? undefined : { borderColor: "var(--hairline)", background: "var(--glass-inset)" }}>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-2xl text-zinc-50">{p.name} <span className="font-sans text-sm text-zinc-400">· {t(`${months[id]} сар`, `${months[id]} month${months[id] > 1 ? "s" : ""}`)}</span></h3>
-                      <p className="mt-1 text-xl font-semibold text-amber-300 tabular-nums">{tugrik(p.amount)}</p>
-                      <p className="text-xs text-zinc-500 tabular-nums">{months[id] > 1 ? t(`сард ${tugrik(perMonth)} · ${saving}% хэмнэлт`, `${tugrik(perMonth)} a month · ${saving}% less`) : t(`${p.days} хоног`, `${p.days} days`)}</p>
-                    </div>
-                    <Link href="/register" className={`${best ? "btn" : "btn-ghost"} max-sm:w-full`}>{t(`${p.name} сонгох`, `Choose ${p.name}`)}</Link>
-                  </li>
-                );
-              })}
-              <li className="px-1 text-sm leading-relaxed text-zinc-400">{t("Эхлээд үнэгүй бүртгүүлнэ, дараа нь багцаа сонгож QPay / банкны аппаар (мөн карт, Toki) төлнө. Төлмөгц шууд нээгдэнэ. Журналаа гараар хөтлөх нь бүртгэлтэй хэн бүхэнд үнэгүй.", "Register free first, then choose a plan and pay by QPay / a bank app (cards and Toki work too). It opens the moment you pay. Keeping your journal by hand is free for anyone registered.")}</li>
-            </ul>
-          </div>
+          <Head id="plans-h" eyebrow={t("Багц", "Plans")} title={t("Гурван багц, сар бүрээр.", "Three plans, month by month.")}
+            lede={t("Signal нь дохио, setup, бүх тоог нээнэ. Robot нь дээр нь MT5 роботыг, Pro нь prop firm горим, нөхцөлийн сэрэмжлүүлгийг нэмнэ. Дээд багц доод багцынхаа бүх зүйлийг агуулна.", "Signal opens the signals, setups and every number. Robot adds the MT5 robot; Pro adds prop firm mode and condition alerts. Each plan holds everything in the one below it.")} />
+          <ul className="mt-10 grid gap-4 lg:grid-cols-3">
+            {PLAN_IDS.map((id, i) => {
+              const p = PLANS[id];
+              const best = id === "ROBOT";
+              return (
+                <li key={id} className={`flex flex-col rounded-[22px] border p-5 ${best ? "border-amber-400/40 bg-amber-400/[0.06]" : ""}`} style={best ? undefined : { borderColor: "var(--hairline)", background: "var(--glass-inset)" }}>
+                  <h3 className="font-display text-2xl text-zinc-50">{p.name}</h3>
+                  <p className="mt-1 text-xl font-semibold text-amber-300 tabular-nums">{tugrik(p.amount)} <span className="text-sm font-normal text-zinc-400">{t("/ сар", "/ month")}</span></p>
+                  {i > 0 && <p className="mt-3 text-xs font-semibold text-zinc-300">{t(`${PLANS[PLAN_IDS[i - 1]].name}-ийн бүх зүйл, дээр нь:`, `Everything in ${PLANS[PLAN_IDS[i - 1]].name}, plus:`)}</p>}
+                  <TierFeatureList t={t} tier={id} className={i > 0 ? "mt-2" : "mt-3"} />
+                  <div className="mt-auto pt-5"><Link href="/register" className={`${best ? "btn" : "btn-ghost"} w-full`}>{t(`${p.name} сонгох`, `Choose ${p.name}`)}</Link></div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-5 max-w-prose text-sm leading-relaxed text-zinc-400">
+            <span className="font-semibold text-zinc-200">{t("Үнэгүй:", "Free:")}</span> {freeFeatures(t).join(", ")}. {t("Эхлээд үнэгүй бүртгүүлнэ, дараа нь багцаа сонгож QPay / банкны аппаар (мөн карт, Toki) төлнө. Төлмөгц шууд нээгдэнэ.", "Register free first, then choose a plan and pay by QPay / a bank app (cards and Toki work too). It opens the moment you pay.")}
+          </p>
         </section>
 
         {/* What to expect, said plainly. */}

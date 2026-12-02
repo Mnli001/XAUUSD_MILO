@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db, schema } from "@/lib/db";
 import { resetDb } from "./helpers/db";
 import { makeUser } from "./helpers/users";
-import { planSummary, tradeSummary, botSummary, latestPaidPlan } from "@/lib/dashboard";
+import { planSummary, tradeSummary, botSummary } from "@/lib/dashboard";
 
 const DAY = 864e5;
 const now = new Date("2026-11-26T10:00:00Z");
@@ -16,13 +16,13 @@ describe("planSummary", () => {
     const until = new Date(now.getTime() + 141.2 * DAY);
     expect(planSummary({ role: "USER", accessUntil: until }, "PRO", now)).toEqual({ kind: "active", plan: "PRO", until, daysLeft: 142 });
   });
-  it("an active plan with no payment on record (granted by the admin) has no plan name", () => {
+  it("an active plan with no tier known has no plan name", () => {
     const until = new Date(now.getTime() + 2 * DAY);
     expect(planSummary({ role: "USER", accessUntil: until }, null, now)).toMatchObject({ kind: "active", plan: null, daysLeft: 2 });
   });
   it("a plan that ran out says when", () => {
     const until = ago(3);
-    expect(planSummary({ role: "USER", accessUntil: until }, "PLUS", now)).toEqual({ kind: "expired", until });
+    expect(planSummary({ role: "USER", accessUntil: until }, "SIGNAL", now)).toEqual({ kind: "expired", until });
   });
   it("someone who never had a plan has none", () => {
     expect(planSummary({ role: "USER", accessUntil: null }, null, now)).toEqual({ kind: "none" });
@@ -82,17 +82,3 @@ describe("botSummary", () => {
   });
 });
 
-describe("latestPaidPlan", () => {
-  beforeEach(async () => { await resetDb(); });
-  it("is the plan of the newest paid payment, ignoring pending and expired ones", async () => {
-    const u = await makeUser("a@x.mn");
-    const base = { userId: u.id, amount: 1, days: 1, expiresAt: now };
-    await db.insert(schema.payments).values([
-      { ...base, plan: "PLUS", status: "PAID", senderInvoiceNo: "1", createdAt: ago(40), paidAt: ago(40) },
-      { ...base, plan: "PRO", status: "PAID", senderInvoiceNo: "2", createdAt: ago(5), paidAt: ago(5) },
-      { ...base, plan: "MAX", status: "PENDING", senderInvoiceNo: "3", createdAt: ago(1) },
-    ]);
-    expect(await latestPaidPlan(u.id)).toBe("PRO");
-    expect(await latestPaidPlan((await makeUser("b@x.mn")).id)).toBeNull();
-  });
-});

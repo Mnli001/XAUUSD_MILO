@@ -22,6 +22,7 @@ import { beat, reportError, watchFeedMode } from "./monitor";
 import { sendDailyBackup } from "./backup";
 import { sendMonthlyReport } from "./monthly";
 import { reviewMethods } from "./methods";
+import { checkRobotHealth } from "./bot/health";
 
 export type Job = "fast" | "hourly" | "calendar";
 /** When each job last ran: fast = the start of its quarter hour (epoch ms), hourly = "YYYY-MM-DDTHH", calendar = "YYYY-MM-DD" (UTC). */
@@ -143,6 +144,8 @@ export function startScheduler(): void {
       // proof of life for /api/health, and a note to the admins when the live price source changes
       try { await beat(new Date()); } catch (e) { console.error("[scheduler] beat failed", e); }
       try { const m = await watchFeedMode(new Date()); if (m) console.log(`[scheduler] live price now from ${m}`); } catch (e) { console.error("[scheduler] feed mode watch failed", e); }
+      // members' robots: offline, Algo Trading off, a loss stop, an old file, a signal not taken
+      try { const n = await checkRobotHealth(new Date()); if (n) console.log(`[scheduler] ${n} robot health notice(s)`); } catch (e) { console.error("[scheduler] robot health failed", e); }
     } finally {
       busy = false;
     }

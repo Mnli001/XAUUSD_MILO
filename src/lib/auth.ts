@@ -1,8 +1,8 @@
+import { can, type Feature } from "./tiers";
 import { cache } from "react";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { redirect, notFound } from "next/navigation";
-import { hasAccess } from "./access";
 import { userForSession } from "./users";
 import { authorizeCredentials } from "./credentials";
 import type { User } from "./db/schema";
@@ -70,10 +70,10 @@ export async function requireUser(): Promise<User> {
   return u;
 }
 
-/** Signed in AND on a plan (admins always); otherwise to /login or the plans page. For actions only members may take. */
-export async function requirePaid(): Promise<User> {
+/** Signed in AND on a tier that opens the feature (admins always); otherwise to /login or the plans page. */
+export async function requirePaid(feature: Feature = "signals"): Promise<User> {
   const u = await requireUser();
-  if (!hasAccess(u, new Date())) redirect("/plans");
+  if (!can(u, feature, new Date())) redirect("/plans");
   return u;
 }
 

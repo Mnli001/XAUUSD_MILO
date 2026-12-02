@@ -3,12 +3,14 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin, requireUser, signIn } from "../auth";
 import { grantAccess, revokeAccess, saveEvent, deleteEvent, changePassword, changeName, adminResetPassword } from "../admin";
 import { getT } from "../prefs.server";
+import { isTier } from "../tiers";
 
 export type AdminState = { error?: string; ok?: string; password?: string };
 
 export async function grantAction(form: FormData) {
   const admin = await requireAdmin();
-  await grantAccess(admin.id, String(form.get("userId")), Number(form.get("days")), new Date(), await getT());
+  const tier = form.get("tier");
+  await grantAccess(admin.id, String(form.get("userId")), Number(form.get("days")), new Date(), await getT(), isTier(tier) ? tier : undefined);
   revalidatePath("/admin/users");
 }
 

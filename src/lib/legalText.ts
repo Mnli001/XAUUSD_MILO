@@ -100,7 +100,7 @@ export const TERMS: Doc = {
       ] },
       { h: "Бүртгэл", p: ["18 нас хүрсэн байх, үнэн мэдээлэл өгөх, нууц үгээ хамгаалах, бүртгэлээ бусдад ашиглуулахгүй байх. Дүрэм зөрчсөн, бусдад хохирол учруулсан бүртгэлийг бид хааж болно."] },
       { h: "Багц ба төлбөр", p: [
-        "Plus 1 сар 50,000₮, Pro 6 сар 150,000₮, Max 1 жил 300,000₮. Төлбөр Wire төлбөрийн системээр, төлбөр баталгаажмагц эрх автоматаар нээгдэнэ. Хугацаатай үед дахин төлбөл үлдсэн хугацаан дээр нэмэгдэнэ. Автоматаар сунгагдахгүй.",
+        "Багц сар бүрээр (30 хоног): Signal 30,000₮, Robot 50,000₮, Pro 90,000₮. Дээд багц доод багцынхаа бүх боломжийг агуулна. Төлбөр Wire төлбөрийн системээр, төлбөр баталгаажмагц эрх автоматаар нээгдэнэ. Ижил багцаа хугацаатай үед дахин төлбөл үлдсэн хугацаан дээр нэмэгдэнэ. Өөр багц руу шилжвэл үлдсэн хугацааг хоёр багцын үнийн харьцаагаар шинэ багцын хугацаа болгон шилжүүлнэ. Автоматаар сунгагдахгүй.",
         "Эрх нээгдсэний дараа төлбөрийг буцаан олгохгүй. Давхар эсвэл алдаатай гүйлгээ, эсвэл бидний буруугаас үйлчилгээ удаан хугацаанд ажиллаагүй тохиолдолд {contact} хаягаар хандвал шалгаж буцаана.",
         "Үнэ өөрчлөгдвөл аль хэдийн төлсөн хугацаанд нөлөөлөхгүй.",
       ] },
@@ -121,7 +121,7 @@ export const TERMS: Doc = {
       ] },
       { h: "Your account", p: ["Be 18 or older, give true details, keep your password safe, and do not let others use your account. We may close an account that breaks these rules or harms others."] },
       { h: "Plans and payment", p: [
-        "Plus 1 month 50,000₮, Pro 6 months 150,000₮, Max 1 year 300,000₮. Payment is through the Wire payment system, and access opens by itself once it is confirmed. Paying again while a plan runs adds to its end. Plans do not renew automatically.",
+        "Plans are monthly (30 days): Signal 30,000₮, Robot 50,000₮, Pro 90,000₮. Each plan includes everything in the plans below it. Payment is through the Wire payment system, and access opens by itself once it is confirmed. Paying for the same plan while it runs adds to its end. Moving to another plan turns the time left into time on the new plan by the ratio of the two prices. Plans do not renew automatically.",
         "Payments are not refunded once access has opened. For a duplicate or mistaken payment, or a long outage that was our fault, contact {contact} and we will check and refund.",
         "A price change does not affect time already paid for.",
       ] },

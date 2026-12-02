@@ -20,7 +20,7 @@ export default async function BotHistoryPage() {
   const v = await getViewer();
   const { t } = v;
   const now = new Date();
-  const { paid, payOn, contact } = paywallFor(await requireUser(), now);
+  const { paid, tier, payOn, contact } = paywallFor(await requireUser(), now);
   // Without a plan the same record shows, a day late.
   const rows = await signalHistory(now, SIGNAL_WINDOW, paid ? {} : { delayMs: PUBLIC_DELAY_MS });
   return (
@@ -29,7 +29,7 @@ export default async function BotHistoryPage() {
         <h1 className="page-title">{t("Дохионы түүх", "Signal history")}</h1>
         <p className="page-lede mt-3">{t("Setup-ийн гаргасан дохио бүр болон хэрхэн дууссан нь. Ногоон: ашигтай хаагдсан, улаан: алдагдалтай хаагдсан. Target, Stop: аль нь эхэлж хүрсэн; Цагаар: аль нь ч хүрээгүй, цагаар хаагдсан.", "Every signal the setups gave and how it ended. Green: closed in profit, red: closed at a loss. Target, Stop: which was reached first; On time: neither, closed at the set hour.")}</p>
       </div>
-      {!paid && <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} compact />}
+      {!paid && <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} tier={tier} compact />}
       <SignalTotals rows={rows} t={t} caption={signalWindowLabel(t)} />
       <section className="table-card" aria-labelledby="signals-h">
         <h2 id="signals-h" className="px-4 pt-4 pb-2 text-[15px] font-semibold text-zinc-100 sm:px-5 sm:pt-5">{signalWindowLabel(t)}</h2>

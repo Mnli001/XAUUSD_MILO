@@ -37,7 +37,7 @@ describe("Wire webhook", () => {
   it("opens access on a signed payment_intent.succeeded, after asking Wire itself", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", new Date(), cfg, "https://site.mn");
+    const p = await startPayment(u.id, "SIGNAL", new Date(), cfg, "https://site.mn");
     w.pay();
     const before = w.retrieves();
     const res = await webhook(signed(succeeded("pi_1")));
@@ -49,7 +49,7 @@ describe("Wire webhook", () => {
   it("a signed event claiming payment opens nothing while Wire's own record says unpaid", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", new Date(), cfg, "https://site.mn");
+    const p = await startPayment(u.id, "SIGNAL", new Date(), cfg, "https://site.mn");
     expect((await webhook(signed(succeeded("pi_1")))).status).toBe(200);
     expect((await status(u, p.id)).status).toBe("PENDING");
     expect(w.retrieves()).toBeGreaterThan(0);
@@ -58,7 +58,7 @@ describe("Wire webhook", () => {
   it("rejects a bad signature with 400 and asks Wire nothing", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    await startPayment(u.id, "PLUS", new Date(), cfg, "https://site.mn");
+    await startPayment(u.id, "SIGNAL", new Date(), cfg, "https://site.mn");
     w.pay();
     expect((await webhook(signed(succeeded("pi_1"), "whsec_wrong"))).status).toBe(400);
     const unsigned = new Request("https://site.mn/api/payments/wire/webhook", { method: "POST", body: JSON.stringify(succeeded("pi_1")) });
@@ -76,7 +76,7 @@ describe("Wire webhook", () => {
   it("refund.failed and dispute.won take nothing back: no money went out", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", new Date(), cfg, "https://site.mn");
+    const p = await startPayment(u.id, "SIGNAL", new Date(), cfg, "https://site.mn");
     w.pay();
     await webhook(signed(succeeded("pi_1")));
     const paid = await status(u, p.id);
@@ -98,7 +98,7 @@ describe("Wire webhook", () => {
   it("answers 500 when Wire cannot be asked, so the delivery is retried", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    await startPayment(u.id, "PLUS", new Date(), cfg, "https://site.mn");
+    await startPayment(u.id, "SIGNAL", new Date(), cfg, "https://site.mn");
     w.fail(502);
     expect((await webhook(signed(succeeded("pi_1")))).status).toBe(500);
   });
@@ -108,7 +108,7 @@ describe("payment status for the payment page", () => {
   it("is 401 signed out and 404 for someone else's payment, without asking Wire", async () => {
     const w = fakeWire();
     const a = await makeUser("a@x.mn"), b = await makeUser("b@x.mn");
-    const p = await startPayment(a.id, "PLUS", new Date(), cfg, "https://site.mn");
+    const p = await startPayment(a.id, "SIGNAL", new Date(), cfg, "https://site.mn");
     expect((await statusGET(new Request("https://site.mn"), { params: Promise.resolve({ id: p.id }) })).status).toBe(401);
     session = b;
     expect((await statusGET(new Request("https://site.mn"), { params: Promise.resolve({ id: p.id }) })).status).toBe(404);
@@ -128,11 +128,11 @@ describe("choosing a plan", () => {
   it("goes back to the plans page with a note when payments are not set up, or Wire refuses", async () => {
     session = await makeUser("a@x.mn");
     vi.unstubAllEnvs();
-    await expect(choosePlanAction(form("PLUS"))).rejects.toThrow("REDIRECT:/plans?pay=off");
+    await expect(choosePlanAction(form("SIGNAL"))).rejects.toThrow("REDIRECT:/plans?pay=off");
     env();
     const w = fakeWire();
     w.fail(403, "connector_required");
-    await expect(choosePlanAction(form("PLUS"))).rejects.toThrow("REDIRECT:/plans?pay=error");
+    await expect(choosePlanAction(form("SIGNAL"))).rejects.toThrow("REDIRECT:/plans?pay=error");
   });
 
   it("ignores an unknown plan", async () => {

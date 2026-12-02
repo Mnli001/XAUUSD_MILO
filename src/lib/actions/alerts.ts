@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "../auth";
 import { getT } from "../prefs.server";
 import { hasAccess } from "../access";
+import { can } from "../tiers";
 import { getQuote } from "../feed";
 import { MAX_ACTIVE_ALERTS, createPriceAlert, deletePriceAlert } from "../priceAlerts";
 import { hit, LIMITS } from "../rateLimit";
@@ -37,7 +38,7 @@ export async function createConditionAlertAction(_prev: AlertState, form: FormDa
   const user = await requireUser();
   const t = await getT();
   const now = new Date();
-  if (!hasAccess(user, now)) return { error: t("Сэрэмжлүүлэг багцтай хэрэглэгчдэд.", "Alerts come with a plan.") };
+  if (!can(user, "conditionAlerts", now)) return { error: t("Нөхцөлийн сэрэмжлүүлэг Pro багцтай хэрэглэгчдэд.", "Condition alerts come with the Pro plan.") };
   if (!(await hit("price-alert", user.id, LIMITS.priceAlert, now))) return { error: t("Хэт олон оролдлого. Цагийн дараа дахин оролдоно уу.", "Too many tries. Try again in an hour.") };
   const raw = String(form.get("value") ?? "").trim();
   const r = await createConditionAlert(user.id, {

@@ -5,7 +5,7 @@ import { db, schema } from "./db";
  * The date of the current privacy policy and terms. Change it when either changes materially:
  * everyone is then asked to accept again (the banner in the app).
  */
-export const LEGAL_VERSION = "2026-11-26";
+export const LEGAL_VERSION = "2026-11-30";
 
 export const needsConsent = (u: { consentVersion: string | null }) => u.consentVersion !== LEGAL_VERSION;
 

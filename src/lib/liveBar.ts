@@ -25,3 +25,23 @@ export function withLive<C extends { time: Date | number; open: number; high: nu
   const time = (typeof last.time === "number" ? openMs : new Date(openMs)) as C["time"];
   return [...candles, { ...last, time, open: price, high: price, low: price, close: price }];
 }
+
+const msOf = (t: Date | number) => (typeof t === "number" ? t : t.getTime());
+
+/**
+ * Whether the bar the page shows last has closed by `at`: the server then holds it (and any bars after it) as
+ * closed candles, so an open chart fetches them rather than building the next bars from the prices it happened to
+ * see — a hidden tab or a sleeping computer sees none, and the chart would jump straight to the current bar.
+ */
+export function barClosedSince(rows: readonly { time: Date | number }[], tf: Timeframe | ChartTf, at: number): boolean {
+  const last = rows.at(-1);
+  return !!last && at >= msOf(last.time) + CHART_TF_MS[tf];
+}
+
+/** Freshly fetched stored candles, then the page's own bars newer than the newest stored one (not stored yet). */
+export function mergeRows<C extends { time: Date | number }>(server: C[], local: C[]): C[] {
+  const newest = server.at(-1);
+  if (!newest) return local;
+  const cut = msOf(newest.time);
+  return [...server, ...local.filter((r) => msOf(r.time) > cut)];
+}

@@ -15,7 +15,7 @@ const view = (o: Record<string, unknown> = {}, config: Partial<LiveConfig> = {})
   account: "", accounts: [], accountServer: null, state: "STOPPED", stopReason: null, startedAt: null, stoppedAt: null, closeAllPending: false,
   config: { ...DEFAULT_LIVE_CONFIG, ...config }, hasToken: false, online: false, lastSeenAt: null,
   accountMode: null, accountLogin: null, balance: null, equity: null, currency: "USD", symbol: null, bid: null, ask: null, signal: null, reason: null, runPnl: null,
-  robotVersion: null, plannedSeconds: null, elapsedSeconds: null, positions: [], gateOn: null, block: null, blockDetail: null, tradesToday: null, dayPnl: null, dailyLossHit: null, guard: null, guardDetail: null,
+  robotVersion: null, plannedSeconds: null, elapsedSeconds: null, positions: [], gateOn: null, block: null, blockDetail: null, tradesToday: null, dayPnl: null, dailyLossHit: null, guard: null, guardDetail: null, problem: null,
   deals: [], dealCount: 0, pnl24h: 0, ...o,
 }) as Props["initial"];
 const setup = { lines: ["Ази: хүрээ 07:00–15:00", "Нью-Йорк нээлт", "Нью-Йорк орой"], record: { n: 209, winPct: 48, profitFactor: 1.44, from: "2019-01", source: "MT5 broker XAUUSD", checkedOn: "2026-11-26" } }; // i18n-ok: sample rule lines
@@ -102,8 +102,8 @@ test("a real account without permission says so next to Start; an old robot file
 
 test("the risk card offers % of balance or a fixed lot, with the dollar risk worked out from the balance", () => {
   panel(view(connected));
-  expect(screen.getByLabelText(/балансын хэдэн хувийг/)).toHaveValue(1);
-  expect(screen.getByText(/≈ \$20\.00 эрсдэл нэг арилжаанд/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/балансын хэдэн хувийг/)).toHaveValue(0.75);
+  expect(screen.getByText(/≈ \$15\.00 эрсдэл нэг арилжаанд/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText(/балансын хэдэн хувийг/), { target: { value: "2.5" } });
   expect(screen.getByText(/≈ \$50\.00 эрсдэл нэг арилжаанд/)).toBeInTheDocument();
   fireEvent.click(screen.getByLabelText("Тогтмол lot"));
@@ -124,7 +124,7 @@ test("a small account gets a plain note with the smallest lot's risk and the cen
   const notes = screen.getAllByRole("note");
   const risk = notes.find((n) => n.closest("form"))!;
   expect(risk).toHaveTextContent("Данс жижиг байна ($200.00)");
-  expect(risk).toHaveTextContent("5%–10%-ийг эрсдэлд оруулна, таны сонгосон 1%-аас их");
+  expect(risk).toHaveTextContent("5%–10%-ийг эрсдэлд оруулна, таны сонгосон 0.75%-аас их");
   expect(risk).toHaveTextContent("Робот сайтын бүх дохиог авна");
   expect(risk).toHaveTextContent("дансны 5%-иас илүү эрсдэлтэй бол алгасна");
   expect(risk).toHaveTextContent(/cent/i);
@@ -195,4 +195,13 @@ test("the panel asks for the robot's state every 5 s while it runs and every 30 
   expect(f).toHaveBeenCalledTimes(1);
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+test("the health check's problem leads the status card in one line, with what to do", () => {
+  panel(view({ ...connected, state: "RUNNING", problem: "OFFLINE" }));
+  expect(screen.getByTestId("robot-problem")).toHaveTextContent("MT5-аа асаана уу");
+  cleanup();
+  panel(view({ ...connected, state: "STOPPED", stopReason: "OLD_ROBOT", problem: "OLD_ROBOT" }));
+  expect(screen.getByTestId("robot-problem")).toHaveTextContent("XauBot.ex5");
+  expect(screen.queryByText(/Зогссон шалтгаан/)).toBeNull(); // said once
 });

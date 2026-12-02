@@ -15,6 +15,7 @@ export function LotCalculator({ stop, target, source }: { stop: number | null; t
   const [balance, setBalance] = useState("");
   const [risk, setRisk] = useState("1");
   const [dist, setDist] = useState(stop === null ? "" : String(Math.round(stop * 100) / 100));
+  const [goal, setGoal] = useState(""); // the member's own distance to the target, when no setup gives one
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as { balance?: string; risk?: string } | null;
@@ -24,7 +25,8 @@ export function LotCalculator({ stop, target, source }: { stop: number | null; t
     } catch { /* storage unavailable */ }
   }, []);
   const remember = (b: string, r: string) => { try { localStorage.setItem(KEY, JSON.stringify({ balance: b, risk: r })); } catch { /* storage unavailable */ } };
-  const r = lotSize({ balance: Number(balance), riskPct: Number(risk), stop: Number(dist), target: stop !== null && dist === String(Math.round(stop * 100) / 100) ? target : null });
+  const r = lotSize({ balance: Number(balance), riskPct: Number(risk), stop: Number(dist), target: stop !== null && dist === String(Math.round(stop * 100) / 100) ? target : stop === null && Number(goal) > 0 ? Number(goal) : null });
+  const rr = r && r.reward !== null && r.risk > 0 ? r.reward / r.risk : null;
   const field = "input tabular-nums";
   return (
     <section className="card" aria-labelledby="lot-h">
@@ -33,7 +35,7 @@ export function LotCalculator({ stop, target, source }: { stop: number | null; t
         {source ? t(`${source}-ийн stop-оор тооцов. `, `Using the stop of ${source}. `) : ""}
         {t("Stop цохигдвол дансныхаа хэдэн хувийг алдахыг та өөрөө сонгоно.", "You choose what share of the account a stop may cost.")}
       </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className={`mt-4 grid gap-3 ${stop === null ? "grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         <div>
           <label className="label" htmlFor="lot-balance">{t("Дансны үлдэгдэл ($)", "Account balance ($)")}</label>
           <input id="lot-balance" className={field} type="number" inputMode="decimal" min="0" step="any" value={balance} placeholder="1000"
@@ -49,6 +51,13 @@ export function LotCalculator({ stop, target, source }: { stop: number | null; t
           <input id="lot-stop" className={field} type="number" inputMode="decimal" min="0" step="any" value={dist} placeholder="5.00"
             onChange={(e) => setDist(e.target.value)} />
         </div>
+        {stop === null && (
+          <div>
+            <label className="label" htmlFor="lot-target">{t("Target хүртэлх зай ($)", "Distance to target ($)")}</label>
+            <input id="lot-target" className={field} type="number" inputMode="decimal" min="0" step="any" value={goal} placeholder="10.00"
+              onChange={(e) => setGoal(e.target.value)} />
+          </div>
+        )}
       </div>
       <div className="mt-5 flex flex-wrap items-end gap-x-8 gap-y-3" aria-live="polite">
         <div>
@@ -59,6 +68,7 @@ export function LotCalculator({ stop, target, source }: { stop: number | null; t
           <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
             <div><dt className="text-zinc-400">{t("Stop цохигдвол", "If the stop is hit")}</dt><dd className="font-semibold text-red-400">−{usd(r.risk)} ({r.riskPct}%)</dd></div>
             {r.reward !== null && <div><dt className="text-zinc-400">{t("Target-д хүрвэл", "If the target is reached")}</dt><dd className="font-semibold text-emerald-400">+{usd(r.reward)}</dd></div>}
+            {rr !== null && <div><dt className="text-zinc-400">R:R</dt><dd className="font-semibold text-zinc-100">1:{rr.toFixed(2)}</dd></div>}
           </dl>
         )}
       </div>

@@ -10,6 +10,7 @@ import { usePoll } from "./usePoll";
 import { Icon } from "./TodayIcons";
 import { ConnectSteps, CopyField, EX5_HREF, INSTALLER_HREF } from "./BotConnect";
 import { MINLOT_MAX_RISK_PCT, SETUP_STOP, smallAccount } from "@/lib/lot";
+import { problemText } from "@/lib/bot/problem";
 
 /** The robot file the Setup signals need (minRobotVersion("ASIAN") on the server, which the browser cannot load). */
 export type RobotNeeds = { need: number; file?: string }; // file: the label of the robot file the site serves now
@@ -37,6 +38,9 @@ const stopReasons = (t: T, file: string | null): Record<string, string> => ({
 export const guardTexts = (t: T): Record<string, string> => ({
   LOSS_DAY: t("Өдрийн алдагдлын хязгаар (5%) хүрсэн: өнөөдөр шинэ арилжаа нээхгүй, нээлттэй позицуудыг хаасан.", "Daily loss limit (5%) reached: no new trades today, and open positions were closed."),
   LOSS_DD: t("Оргилоосоо 15%-ийн уналтад хүрсэн: робот түр зогссон. Дахин эхлүүлэхийн тулд роботын Inputs дээрх ResetLossLock-ийг асаана.", "A 15% fall from the peak was reached: the robot is paused. To resume, switch on ResetLossLock in the robot's Inputs."),
+  PROP_BLOCK: t("Prop firm хязгаарт ойртсон: шинэ арилжаа нээхгүй, нээлттэй арилжаа хэвээр.", "Close to a prop firm limit: no new trades; open trades stay."),
+  PROP_DAY: t("Prop firm-ийн өдрийн хязгаарт хүрсэн: арилжааг хааж, өнөөдөр зогссон. Маргааш өөрөө үргэлжилнэ.", "Prop firm daily limit reached: trades closed and stopped for today. It resumes tomorrow."),
+  PROP_MAX: t("Prop firm-ийн нийт хязгаарт хүрсэн: арилжааг хааж зогссон. Дүрмээ шалгаад дахин эхлүүлнэ үү.", "Prop firm overall limit reached: trades closed and stopped. Check the rules and start again."),
   NETTING: t("Энэ нь netting данс: робот hedging данс шаарддаг. Брокероосоо hedging данс нээнэ үү.", "This is a netting account: the robot needs a hedging account. Open a hedging account with your broker."),
   OPEN_RISK: t("Нээлттэй позицуудын нийт эрсдэл нэг арилжааны эрсдэлийн 3 дахинаас хэтрэх байсан тул шинэ арилжаа нээгээгүй.", "The open positions' total risk would have gone over 3× the per-trade risk, so no new trade was opened."),
 });
@@ -52,7 +56,7 @@ const money = (v: number | null) => (v === null ? "—" : `${v < 0 ? "-" : ""}$$
 const tone = (v: number | null) => (v === null || v === 0 ? "text-zinc-50" : v > 0 ? "text-emerald-400" : "text-red-400");
 const signedMoney = (v: number | null) => (v === null ? "—" : <>{v !== 0 && <><Dir d={v} />{" "}</>}{signedUsd(v)}</>);
 
-const pctText = (x: number) => `${Number(x.toFixed(1))}%`;
+const pctText = (x: number) => `${Number(x.toFixed(2))}%`; // two decimals: the 0.75% default must not read as 0.8%
 
 /**
  * On a small standard account the smallest XAUUSD trade (0.01 lot) already risks several % of the balance: says so
@@ -212,6 +216,8 @@ export function BotPanel({ initial, origin, syncUrl, robot, setup, installer = t
   // A protective stop the robot reports (status.guard / guardDetail): named in plain words, the detail as the robot gave it.
   const guardCode = v.guard ?? (v.block && v.block in guardTexts(t) ? v.block : null);
   const guard = guardCode ? { text: guardTexts(t)[guardCode] ?? guardCode, detail: v.guard ? v.guardDetail ?? null : v.blockDetail ?? null } : null;
+  // The health check's problem (lib/bot/problem), one line on top; the stop and guard texts above say it in their own words.
+  const problem = !v.problem ? null : v.problem === "OLD_ROBOT" ? STOP_REASON.OLD_ROBOT : v.problem === "LOSS_STOP" ? (guard ? null : STOP_REASON[v.stopReason ?? ""] ?? problemText(t, v.problem)) : problemText(t, v.problem);
 
   // The risk form: % of balance or a fixed lot. A dollar amount saved by the old form shows as % until it is saved again.
   const g = c.gate;
@@ -267,6 +273,7 @@ export function BotPanel({ initial, origin, syncUrl, robot, setup, installer = t
 
       <section className="card relative overflow-hidden p-5 sm:p-7" aria-labelledby="state-h"
         style={{ background: `${running ? "radial-gradient(70% 120% at 0% 0%, rgb(111 207 163 / 0.11), transparent 62%), " : ""}radial-gradient(60% 120% at 100% 100%, rgb(217 181 102 / 0.1), transparent 60%), var(--panel-bg)` }}>
+        {problem && <p role="alert" data-testid="robot-problem" className="mb-4 flex items-start gap-2 text-sm font-semibold text-amber-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0" />{problem}</p>}
         <div className="flex items-center gap-4 sm:gap-6">
           <StatusOrb tone={running ? (v.online ? "run" : "warn") : "stop"} />
           <div className="min-w-0">
@@ -281,7 +288,7 @@ export function BotPanel({ initial, origin, syncUrl, robot, setup, installer = t
               {v.accountMode && <span className={`rounded-full px-2.5 py-0.5 font-semibold ${real ? "bg-red-500/15 text-red-400" : "bg-white/[0.06] text-zinc-300"}`}>{real ? t("Жинхэнэ данс", "Real account") : t("Demo данс", "Demo account")}</span>}
               {stale && <span className="text-amber-300">{t("самбар шинэчлэгдэхгүй байна", "the panel is not updating")}</span>}
             </p>
-            {!running && v.stopReason && <p className="mt-2 text-sm text-zinc-400">{t("Зогссон шалтгаан", "Why it stopped")}: {STOP_REASON[v.stopReason] ?? v.stopReason}</p>}
+            {!running && v.stopReason && !problem && <p className="mt-2 text-sm text-zinc-400">{t("Зогссон шалтгаан", "Why it stopped")}: {STOP_REASON[v.stopReason] ?? v.stopReason}</p>}
           </div>
         </div>
 

@@ -63,7 +63,8 @@ export const DEFAULT_BASKET: BasketConfig = { lots: 0.01, count: 5, profit: 5, l
  * A new bot runs the site's Setup signals (ASIAN) and sizes each trade at 1% of the balance. The entry filter's own
  * defaults stay in DEFAULT_GATE: the Setup signals send it switched off (see gateFields), the older tools still read it.
  */
-export const DEFAULT_RISK_PCT = 1;
+// 0.75%: the largest risk whose Monte Carlo 95th-percentile drawdown stays well under 20% (docs/robustness-2026-12.md).
+export const DEFAULT_RISK_PCT = 0.75;
 export const DEFAULT_LIVE_CONFIG: LiveConfig = { mode: "ASIAN", basket: DEFAULT_BASKET, rule: { lots: 0.01 }, gate: { ...DEFAULT_GATE, riskMode: "PCT", riskValue: DEFAULT_RISK_PCT }, lots: 0.01, maxPositions: 3, slAtr: 1.5, tpAtr: 2, profitTarget: null, maxLoss: null, allowReal: false };
 
 const blank = (v: unknown) => (v === "" || v === undefined || v === null ? null : v);
@@ -132,6 +133,22 @@ export type Command = {
   oMaxAge: number; // seconds an order stays valid after its bar closed (ENTRY_FRESH_MS)
   oSlipR: number; // no entry once price has run this share of the risk past the entry toward the target
   jFrom?: number; // robot v3.90+: report closed trades after this time (UTC unix seconds) for the journal
+} & Partial<PropFields>;
+
+/** pOff: the robot keeps its day on the broker server's clock. */
+export const PROP_OFF_SERVER = 9999;
+/**
+ * The member's prop-firm limits (lib/risk), robot v3.96+ (protocol 17; older robots ignore them). Absent from a
+ * command when the server could not check: the robot keeps the last ones it had. Money in the account currency.
+ * pDaily: the daily limit in $ (0 when it is pDailyPct of the day's start); pBase: the day's start is its 0 balance,
+ * 1 equity, 2 the higher; pSize: the initial balance, pMax: the overall limit in $ below it; pOpen: open trades count
+ * (equity) or not (balance); pBlock / pClose: % of a limit at which nothing new opens / everything is closed (when
+ * pCloseAll) and the robot stops; pHour: the day's reset hour on the clock pOff minutes ahead of UTC (PROP_OFF_SERVER:
+ * the broker server's clock).
+ */
+export type PropFields = {
+  pOn: boolean; pDaily: number; pDailyPct: number; pBase: number; pSize: number; pMax: number; pOpen: boolean;
+  pBlock: number; pClose: number; pHour: number; pOff: number; pCloseAll: boolean;
 };
 
 /** The first robot file that knows each tool. Older files would run it as the scalper. */
@@ -156,8 +173,10 @@ export type SessionOrderFields = DayOrderFields & { legacyId: number; entry: num
 /** Robot v3.80 (protocol 15) is the first that reads an order's 8th field, the size factor; experimental orders need it. */
 export const SIZE_ROBOT_VERSION = 15;
 /** The robot file the site serves (mt5/XauBot.mq5): its version number and the label people see. */
-export const ROBOT_FILE_VERSION = 16;
-export const ROBOT_FILE_LABEL = "3.95";
+export const ROBOT_FILE_VERSION = 18;
+export const ROBOT_FILE_LABEL = "3.97";
+/** Robot v3.96 (protocol 17) is the first that enforces the prop firm limits itself: an account with prop limits needs it. */
+export const PROP_ROBOT_VERSION = 17;
 /** Order freshness and price-run limits, the same ones Telegram uses (see ENTRY_FRESH_MS in lib/setup/build). */
 export const ORDER_MAX_AGE_SEC = 30 * 60;
 export const ORDER_SLIP_R = 0.3;
@@ -183,9 +202,11 @@ function gateFields(g: GateConfig) {
 }
 
 /** The command for a Setup-signals bot (sync moves every bot onto them): every live session order, the newest also as the single order older robots read. */
-export function commandFor(s: LiveState, account: { mode: AccountMode }, robotVersion?: number, lang: RobotLang = "mn", sessionOrders: SessionOrderFields[] = []): Command {
+export function commandFor(s: LiveState, account: { mode: AccountMode; prop?: boolean }, robotVersion?: number, lang: RobotLang = "mn", sessionOrders: SessionOrderFields[] = []): Command {
   const c = s.config;
   const gate = gateFields({ ...DEFAULT_GATE, ...c.gate });
+  // maxPositions only drives the old Scalper/Basket tools. Session orders have their own cap in the robot:
+  // one per session, at most 3 open (EntryBlockedWhy), the same 3 the backtests assume (scripts/export-equity-curves.ts).
   const tool = { runId: s.runId ?? "", lang, mode: c.mode, lots: c.rule.lots, maxPositions: 1, slAtr: c.slAtr, tpAtr: c.tpAtr, profitTarget: 0, maxLoss: 0 };
   const f = sessionOrders[0]; // dId = its bar's close, as before
   const order = f ? { dId: f.legacyId, dDir: f.dir, dRisk: f.risk, dRR: f.rr, dAge: f.ageSec, dExit: f.exitAt ?? 0 } : { dId: 0, dDir: 0, dRisk: 0, dRR: 2, dAge: 0, dExit: 0 };
@@ -193,7 +214,7 @@ export function commandFor(s: LiveState, account: { mode: AccountMode }, robotVe
   const base = { ...tool, ...gate, ...order, ...orders };
   if (s.state !== "RUNNING") return { ...base, state: "STOPPED", closeAll: s.closeAll, reason: "" };
   if (account.mode === "REAL" && !c.allowReal) return { ...base, state: "STOPPED", closeAll: false, reason: "REAL_NOT_ALLOWED" };
-  if ((robotVersion ?? 1) < minRobotVersion(c.mode)) return { ...base, state: "STOPPED", closeAll: false, reason: "OLD_ROBOT" };
+  if ((robotVersion ?? 1) < Math.max(minRobotVersion(c.mode), account.prop ? PROP_ROBOT_VERSION : 0)) return { ...base, state: "STOPPED", closeAll: false, reason: "OLD_ROBOT" };
   return { ...base, state: "RUNNING", closeAll: false, reason: "" };
 }
 
@@ -233,6 +254,15 @@ export const reportSchema = z.object({
   // robot refuses to trade. guardDetail holds the numbers. Older robots send neither; the code is also sent as block.
   guard: z.string().max(20).optional(),
   guardDetail: z.string().max(MAX_REASON_CHARS).transform((s) => s.slice(0, 120)).optional(),
+  // Robot v3.96 and newer, with prop limits on: its trading day (start, UTC unix seconds) and that day's starting
+  // balance and equity, which the server's check then uses. Its guard is then also PROP_BLOCK (nothing new opens),
+  // PROP_DAY or PROP_MAX (closed and stopped on the daily / overall limit).
+  pDay: num.optional(),
+  pDayBal: num.optional(),
+  pDayEq: num.optional(),
+  // Robot v3.97 and newer, every report: 1 = it may trade (Algo Trading on in MT5 and for the robot, the account allows
+  // expert and any trading, the symbol is not disabled), 0 = it may not. Older robots omit it (then only their reason says so).
+  algo: z.number().int().min(0).max(1).optional(),
   // Robot v3.90 and newer: the account's closed trades after the command's jFrom, by hand or any robot, for the journal.
   journal: z.array(z.object({
     ticket: z.string().max(40), position: z.string().max(40).optional(), symbol: z.string().min(1).max(40), side,

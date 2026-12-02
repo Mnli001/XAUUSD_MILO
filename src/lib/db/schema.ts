@@ -16,6 +16,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("USER"),
   accessUntil: ts("access_until"),
+  tier: text("tier").$type<"SIGNAL" | "ROBOT" | "PRO">(), // the plan tier accessUntil is for; null = access from before the tiers (counts as Pro) or none
   telegramChatId: text("telegram_chat_id"), // where setup signals are sent
   telegramLinkCode: text("telegram_link_code"), // one-time code the user presses Start with
   telegramLinkExpiresAt: ts("telegram_link_expires_at"), // the code above stops working after this
@@ -210,7 +211,7 @@ export const paymentStatusEnum = pgEnum("payment_status", ["PENDING", "PAID", "E
 export const payments = pgTable("payments", {
   id: id(),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // null once the payer deleted their account: the record of money stays
-  plan: text("plan").notNull(), // PLUS | PRO | MAX
+  plan: text("plan").notNull(), // SIGNAL | ROBOT | PRO (before the tiers: PLUS | PRO | MAX, all of which opened everything)
   amount: integer("amount").notNull(), // tögrög
   days: integer("days").notNull(),
   status: paymentStatusEnum("status").notNull().default("PENDING"),
@@ -222,6 +223,8 @@ export const payments = pgTable("payments", {
   checkedAt: ts("checked_at"),
   paidAt: ts("paid_at"),
   accessUntil: ts("access_until"), // the end of access this payment produced
+  prevTier: text("prev_tier"), // the payer's tier just before this payment activated (a full refund puts it back)
+  prevUntil: ts("prev_until"), // and their access end then
   refundedAt: ts("refunded_at"), // Wire reported the money returned (refund or chargeback)
   adminNote: text("admin_note"), // something the admin must look at, e.g. what a refund did to access
 }, (t) => [uniqueIndex("payments_sender_no").on(t.senderInvoiceNo), uniqueIndex("payments_provider_ref").on(t.providerRef), index("payments_user_created").on(t.userId, t.createdAt)]);
@@ -300,20 +303,34 @@ export const conditionAlerts = pgTable("condition_alerts", {
 export type ConditionAlert = typeof conditionAlerts.$inferSelect;
 
 /**
- * A member's own limits for one MT5 account, the way prop firms set them: a daily loss limit and an overall loss
- * limit as % of the account size, and an optional profit target. Checked on every robot report against equity.
+ * A member's own limits for one MT5 account, the way prop firms set them (lib/risk): a daily and an overall loss limit
+ * (% or $), an optional profit target, what each is measured from, and the safety buffer. Checked on every robot report;
+ * the robot gets the limits in its command and enforces them itself too. The *_pct columns hold dollars when the
+ * matching unit is "USD" (named before $ limits existed).
  */
 export const riskRules = pgTable("risk_rules", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   login: text("login").notNull(),
-  accountSize: doublePrecision("account_size").notNull(),
-  dailyLossPct: doublePrecision("daily_loss_pct").notNull(),
-  maxLossPct: doublePrecision("max_loss_pct").notNull(),
-  profitTargetPct: doublePrecision("profit_target_pct"),
+  accountSize: doublePrecision("account_size").notNull(), // the initial balance
+  dailyLoss: doublePrecision("daily_loss_pct").notNull(),
+  dailyUnit: text("daily_unit").notNull().default("PCT"), // "PCT" | "USD"
+  dailyPctOf: text("daily_pct_of").notNull().default("INITIAL"), // a % daily limit is of: "INITIAL" balance | the "DAY"'s start
+  dailyBase: text("daily_base").notNull().default("EQUITY"), // the day's start: "BALANCE" | "EQUITY" | "HIGHER" of the two
+  maxLoss: doublePrecision("max_loss_pct").notNull(),
+  maxUnit: text("max_unit").notNull().default("PCT"),
+  profitTarget: doublePrecision("profit_target_pct"),
+  targetUnit: text("target_unit").notNull().default("PCT"),
+  countOpen: boolean("count_open").notNull().default(true), // measure equity (open trades included), not balance
+  blockAt: doublePrecision("block_at").notNull().default(85), // % of a limit used: no new entries
+  closeAt: doublePrecision("close_at").notNull().default(95), // % of a limit used: close all and stop
+  resetHour: integer("reset_hour").notNull().default(0),
+  resetZone: text("reset_zone").notNull().default("SERVER"), // "SERVER" (the broker's clock) | "CET" (CE(S)T) | "UTC"
+  template: text("template"), // the firm template the values came from, if any
   closeOnBreach: boolean("close_on_breach").notNull().default(true),
-  dayKey: text("day_key").notNull().default(""), // the UTC day dayStartEquity belongs to
+  dayKey: text("day_key").notNull().default(""), // the day dayStart* belong to: its start, UTC unix seconds
   dayStartEquity: doublePrecision("day_start_equity").notNull().default(0),
-  warned: text("warned").notNull().default(""), // notices already sent: "<day>:daily", "max", "target"
+  dayStartBalance: doublePrecision("day_start_balance").notNull().default(0),
+  warned: text("warned").notNull().default(""), // notices already sent: "<event>:<day>", "target"
   breach: text("breach"), // "RISK_MAX", or "RISK_DAILY:<day>"
   updatedAt: ts("updated_at").notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.userId, t.login] })]);
@@ -414,6 +431,20 @@ export const demoCash = pgTable("demo_cash", {
   at: ts("at").notNull().defaultNow(),
 }, (t) => [index("demo_cash_account").on(t.accountId, t.at)]);
 
+/**
+ * The monthly Demo contest (lib/demo/contest): a member enters one of their demo accounts for a UTC calendar month
+ * under a nickname. One entry a member a month; the account going away (deleted) leaves the entry, voided.
+ */
+export const demoContestEntries = pgTable("demo_contest_entries", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  accountId: text("account_id").references(() => demoAccounts.id, { onDelete: "set null" }),
+  month: text("month").notNull(), // "2026-12"
+  nick: text("nick").notNull(), // the name shown on the board
+  joinedAt: ts("joined_at").notNull().defaultNow(),
+}, (t) => [uniqueIndex("demo_contest_user_month").on(t.userId, t.month), index("demo_contest_month").on(t.month)]);
+export type DemoContestEntry = typeof demoContestEntries.$inferSelect;
+
 /** A member's chart drawings (lines, zones, Fibonacci, notes, long/short plans), one list shared by Chart and Demo trade. */
 export const chartDrawings = pgTable("chart_drawings", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
@@ -433,3 +464,13 @@ export const methodInterviews = pgTable("method_interviews", {
   updatedAt: ts("updated_at").notNull().defaultNow(),
 }, (t) => [index("method_interviews_user").on(t.userId, t.status)]);
 export type MethodInterview = typeof methodInterviews.$inferSelect;
+
+/** The course: each member's best quiz score per lesson (lib/learn). */
+export const lessonProgress = pgTable("lesson_progress", {
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  lessonId: text("lesson_id").notNull(),
+  best: integer("best").notNull(),
+  total: integer("total").notNull(),
+  passed: boolean("passed").notNull().default(false),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.lessonId] })]);

@@ -2,7 +2,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { Payment } from "./db/schema";
-import { PLANS, extendAccess, type PlanId } from "./plans";
+import { PLANS, applyPlan, tierForPlan, type PlanId } from "./plans";
 import { REFERRAL_DAYS, rewardReferrer, takeBackReferral } from "./referral";
 import { notifyReferrer } from "./referralNotify";
 import { cancelIntent, createCheckout, createIntent, retrieveIntent, wireConfig, type WireConfig } from "./wire";
@@ -70,11 +70,11 @@ async function activate(id: string, now: Date): Promise<void> {
       console.warn(`[wire] payment ${id} was paid after its account was deleted; the admin must refund it`);
       return;
     }
-    const [u] = await tx.execute<{ access_until: Date | string | null }>(sql`SELECT access_until FROM users WHERE id = ${won.userId} FOR UPDATE`).then((r) => r.rows);
+    const [u] = await tx.execute<{ access_until: Date | string | null; tier: string | null }>(sql`SELECT access_until, tier FROM users WHERE id = ${won.userId} FOR UPDATE`).then((r) => r.rows);
     const current = u?.access_until ? new Date(u.access_until) : null;
-    const until = extendAccess(current, now, won.days);
-    await tx.update(schema.users).set({ accessUntil: until }).where(eq(schema.users.id, won.userId));
-    await tx.update(schema.payments).set({ accessUntil: until }).where(eq(schema.payments.id, id));
+    const next = applyPlan({ tier: u?.tier ?? null, until: current }, now, tierForPlan(won.plan), won.days);
+    await tx.update(schema.users).set({ accessUntil: next.until, tier: next.tier }).where(eq(schema.users.id, won.userId));
+    await tx.update(schema.payments).set({ accessUntil: next.until, prevTier: u?.tier ?? null, prevUntil: current }).where(eq(schema.payments.id, id));
     rewarded = await rewardReferrer(tx, won.userId, now);
   });
   if (rewarded) await notifyReferrer(rewarded).catch((e) => console.warn("[referral] could not tell the inviter", e));
@@ -152,8 +152,8 @@ export const isRefundEvent = (type: string) => MONEY_OUT.has(type);
 
 /**
  * Wire reported a refund or chargeback for this intent (signed webhook). A PAID payment becomes REFUNDED, the
- * access it bought is taken back (the user's access end moves back by the plan's days; it never moves before
- * what is already past) and an admin note records exactly what changed. If this payment earned an inviter their
+ * access it bought is taken back: when nothing was bought since, the tier and access end from before the payment
+ * come back; otherwise the end moves back by the plan's days (never before what is already past) and an admin note records exactly what changed. If this payment earned an inviter their
  * referral days, those are taken back too. A partial refund changes no access and keeps the payment PAID (a later
  * full refund still revokes): it is only noted for the admin. Repeated events change nothing. Returns the payment, or null if not ours.
  */
@@ -182,7 +182,12 @@ export async function markRefunded(ref: string, now: Date, ev: { type: string; a
       const [u] = await tx.execute<{ access_until: Date | string | null; role: string }>(sql`SELECT access_until, role FROM users WHERE id = ${won.userId} FOR UPDATE`).then((r) => r.rows);
       const before = u?.access_until ? new Date(u.access_until) : null;
       if (!before || u.role === "ADMIN") note += ": user had no access end to move";
-      else {
+      else if (won.accessUntil && before.getTime() === won.accessUntil.getTime()) {
+        // nothing was bought or given since: put back exactly what this payment replaced (tier and end, never past now)
+        const after = won.prevUntil && won.prevUntil.getTime() > now.getTime() ? won.prevUntil : new Date(Math.min(before.getTime(), now.getTime()));
+        await tx.update(schema.users).set({ accessUntil: after, tier: won.prevTier as "SIGNAL" | "ROBOT" | "PRO" | null }).where(eq(schema.users.id, won.userId));
+        note += `: tier and access end from before the payment put back (${won.prevTier ?? "none"}), ${before.toISOString()} -> ${after.toISOString()}`;
+      } else {
         const after = new Date(Math.max(before.getTime() - won.days * 864e5, Math.min(before.getTime(), now.getTime())));
         await tx.update(schema.users).set({ accessUntil: after }).where(eq(schema.users.id, won.userId));
         note += `: access end moved back ${won.days} days, ${before.toISOString()} -> ${after.toISOString()}`;

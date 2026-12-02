@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getT, getViewer } from "@/lib/prefs.server";
 import { paywallFor } from "@/lib/paywall.server";
 import { paymentsOf } from "@/lib/payments";
-import { PLANS, isPlanId, tugrik } from "@/lib/plans";
+import { planName, tugrik } from "@/lib/plans";
 import { PlansCard } from "@/components/Paywall";
 import { choosePlanAction } from "@/lib/actions/payments";
 import { InviteCard } from "@/components/InviteCard";
@@ -11,7 +11,6 @@ import { referralCodeFor, referralStats, REFERRAL_DAYS } from "@/lib/referral";
 import { siteUrl } from "@/lib/telegram";
 import { BacktestNote, ProofLine, RejectedIdeas, RejectedLink, RiskLadder, outOfSampleText } from "@/components/BacktestFacts";
 import { loadCurves } from "@/components/backtestCurves.server";
-import { PlanFeatureList } from "@/components/PlanFeatures";
 import { getPublicRecord } from "@/lib/publicRecord";
 import { LiveRecord } from "@/components/LiveRecord";
 
@@ -26,7 +25,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const { t } = v;
   const user = await requireUser();
   const now = new Date();
-  const { paid, payOn, contact } = paywallFor(user, now);
+  const { paid, tier, payOn, contact } = paywallFor(user, now);
   const { pay } = await searchParams;
   const [mine, code, stats, curves, live] = await Promise.all([
     paymentsOf(user.id, 6), referralCodeFor(user.id), referralStats(user.id), loadCurves(),
@@ -34,14 +33,14 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   ]);
   const oos = outOfSampleText(t, curves);
   const site = siteUrl();
-  const until = user.role !== "ADMIN" && paid && user.accessUntil ? v.date(user.accessUntil) : null;
+  const current = user.role !== "ADMIN" && tier && user.accessUntil ? { tier, until: user.accessUntil } : null;
   const statusWord = (s: string, expired: boolean) =>
     s === "PAID" ? t("Төлөгдсөн", "Paid") : s === "REFUNDED" ? t("Буцаагдсан", "Refunded") : s === "EXPIRED" || expired ? t("Хугацаа дууссан", "Expired") : t("Төлбөр хүлээгдэж байна", "Awaiting payment");
   return (
     <div className="space-y-5 sm:space-y-6">
       <div>
         <h1 className="page-title">{t("Багц", "Plans")}</h1>
-        <p className="page-lede">{t("Багц авмагц Telegram дохио, MT5 робот, өсөх/унах магадлал, давамгай тал, setup-ийн орох цэг бүгд нээгдэнэ. Төлбөр баталгаажмагц шууд идэвхжинэ. Журналаа гараар хөтлөх, Demo trade хоёр багцгүй ч нээлттэй.", "A plan opens the Telegram signals, the MT5 robot, the odds, the leading side and setup entries. It turns on the moment the payment is confirmed. Keeping your journal by hand and Demo trade stay open without a plan.")}</p>
+        <p className="page-lede">{t("Гурван багц, бүгд сар бүрээр: Signal нь дохио, setup, бүх тоог; Robot нь дээр нь MT5 роботыг; Pro нь дээр нь prop firm горим, нөхцөлийн сэрэмжлүүлгийг нээнэ. Төлбөр баталгаажмагц шууд идэвхжинэ. Сургалтын ихэнх хэсэг, Demo trade, гар журнал багцгүй ч нээлттэй.", "Three plans, all monthly: Signal opens the signals, setups and every number; Robot adds the MT5 robot; Pro adds prop firm mode and condition alerts. It turns on the moment the payment is confirmed. Most of the course, Demo trade and the hand-written journal stay open without a plan.")}</p>
       </div>
       {pay === "error" && <p role="alert" className="card border-red-400/40 text-sm text-red-300">{t("Төлбөрийн системтэй холбогдож чадсангүй. Түр хүлээгээд дахин оролдоно уу.", "Could not reach the payment system. Please wait a moment and try again.")}</p>}
       {pay === "off" && <p role="alert" className="card text-sm text-zinc-300">{t("Онлайн төлбөр хараахан тохируулагдаагүй байна.", "Online payments are not set up yet.")}</p>}
@@ -59,11 +58,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         <BacktestNote t={t} c={curves} />
         <RejectedLink t={t} />
       </section>
-      <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} until={until} variant="full" />
-      <section className="card" aria-labelledby="features-h">
-        <h2 id="features-h" className="card-title">{t("Багц бүрт багтсан зүйлс (Plus, Pro, Max ижил, хугацаа л өөр)", "In every plan (Plus, Pro and Max are the same; only the length differs)")}</h2>
-        <PlanFeatureList t={t} links={paid} />
-      </section>
+      <PlansCard t={t} choose={choosePlanAction} payOn={payOn} contact={contact} current={current} now={now} fmt={v.date} links={paid} variant="full" />
       <details className="card group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold text-zinc-100 [&::-webkit-details-marker]:hidden">
           {t("Бид юуг туршаад хаясан бэ", "What we tested and threw away")}
@@ -82,7 +77,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
               return (
                 <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm sm:px-5" style={{ borderColor: "var(--hairline)" }}>
                   <span className="text-zinc-400 tabular-nums">{v.dateTime(p.createdAt)}</span>
-                  <span className="font-semibold text-zinc-100">{isPlanId(p.plan) ? PLANS[p.plan].name : p.plan}</span>
+                  <span className="font-semibold text-zinc-100">{planName(p.plan)}</span>
                   <span className="text-zinc-300 tabular-nums">{tugrik(p.amount)}</span>
                   <span className={p.status === "PAID" ? "text-emerald-400" : open ? "text-amber-300" : "text-zinc-500"}>{statusWord(p.status, expired)}</span>
                   {open && <Link href={`/pay/${p.id}`} className="ml-auto font-semibold text-amber-300 hover:text-amber-200">{t("Төлөх", "Pay")} →</Link>}

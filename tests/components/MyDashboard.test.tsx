@@ -49,8 +49,8 @@ test("an expired plan says so; a plan ending within a week asks to renew; an adm
   const { unmount } = render(<AccountChips v={v} plan={{ kind: "expired", until: new Date("2026-11-20T00:00:00Z") }} trades={month} bot={null} />);
   expect(chip(/дууссан/)).toHaveTextContent(/Сунгах/);
   unmount();
-  const r = render(<AccountChips v={v} plan={{ kind: "active", plan: "PLUS", until: new Date(now.getTime() + 3 * DAY), daysLeft: 3 }} trades={month} bot={bot} />);
-  expect(chip(/Багц/)).toHaveTextContent(/Plus · 3 хоног үлдсэн · Сунгах/);
+  const r = render(<AccountChips v={v} plan={{ kind: "active", plan: "SIGNAL", until: new Date(now.getTime() + 3 * DAY), daysLeft: 3 }} trades={month} bot={bot} />);
+  expect(chip(/Багц/)).toHaveTextContent(/Signal · 3 хоног үлдсэн · Сунгах/);
   r.unmount();
   render(<AccountChips v={v} plan={{ kind: "admin" }} trades={month} bot={bot} />);
   expect(chip(/Багц/)).toHaveTextContent(/Админ/);

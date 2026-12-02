@@ -253,6 +253,41 @@
       "when": 1795931242513,
       "tag": "0035_quiet_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795944284621,
+      "tag": "0036_lesson_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795956748638,
+      "tag": "0037_prop_firm_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796014927673,
+      "tag": "0038_plan_tiers",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796036538813,
+      "tag": "0039_demo_contest",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796231837174,
+      "tag": "0040_methods",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { hasAccess } from "@/lib/access";
+import { can } from "@/lib/tiers";
 import { rotateToken } from "@/lib/bot/liveDb";
 import { INSTALLER_FILENAME, installerBat } from "@/lib/bot/installer";
 import { siteUrl } from "@/lib/telegram";
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const fetchSite = req.headers.get("sec-fetch-site");
   if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const user = await getSessionUser();
-  if (!user || !hasAccess(user, new Date())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!user || !can(user, "robot", new Date())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const origin = siteUrl();
   if (!origin) return NextResponse.json({ error: "the site address (APP_URL) is not set" }, { status: 503 });
   const token = await rotateToken(user.id);

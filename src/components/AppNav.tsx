@@ -16,6 +16,7 @@ const mainLinks = (t: T) => [
   ["/bot", t("Робот", "Robot"), "M12 3v3M8 6h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm-5 6v3m18-3v3M9.5 12v1m5-1v1M9.5 16h5"],
 ] as const;
 const moreLinks = (t: T) => [
+  ["/learn", t("Сургалт", "Course"), "M3 8l9-4 9 4-9 4-9-4Zm4 2v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5M21 8v6"],
   ["/bot/history", t("Дохионы түүх", "Signal history"), "M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2"],
   ["/news", t("Мэдээ", "News"), "M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3 8h3m-3 3h6"],
   ["/drivers", t("Макро", "Macro"), "M4 18l5-6 4 3 7-9M15 6h5v5"],
@@ -101,7 +102,7 @@ export function AppNav({ name, isAdmin, avatar = null }: { name: string; isAdmin
   return (
     <>
       {/* Wide screens: a floating glass rail. The current page is a lit lozenge with a gold icon. */}
-      <aside className="glass-bar sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[30px] px-4 py-6 lg:flex">
+      <aside className="no-print glass-bar sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[30px] px-4 py-6 lg:flex">
         <div className="px-3"><Brand /></div>
         <nav aria-label={t("Үндсэн цэс", "Main menu")} className="mt-10 flex-1">
           <ul className="space-y-1">
@@ -124,7 +125,7 @@ export function AppNav({ name, isAdmin, avatar = null }: { name: string; isAdmin
       </aside>
 
       {/* Phones and tablets: a slim top bar. */}
-      <div ref={sheetRef} className="sticky top-0 z-40 lg:hidden">
+      <div ref={sheetRef} className="no-print sticky top-0 z-40 lg:hidden">
         <header className="glass-bar pt-[env(safe-area-inset-top)]" style={{ boxShadow: "inset 0 -1px 0 var(--hairline)" }}>
           <div className="flex h-14 items-center gap-2 pr-2 pl-4">
             <Brand />

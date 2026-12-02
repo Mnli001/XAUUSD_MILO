@@ -2,7 +2,7 @@ import { and, desc, eq, gte, sum } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { Role } from "./db/schema";
 import type { ClosedTrade } from "./analysis/journal";
-import { isPlanId, type PlanId } from "./plans";
+import type { PlanId } from "./plans";
 import { ONLINE_WITHIN_MS } from "./bot/liveDb";
 
 /** The personal strip at the top of Today: the plan, the robot's results, the bot. Read-only: loading it writes nothing. */
@@ -21,14 +21,6 @@ export function planSummary(user: { role: Role; accessUntil: Date | null }, plan
   if (!until) return { kind: "none" };
   if (until.getTime() <= now.getTime()) return { kind: "expired", until };
   return { kind: "active", plan, until, daysLeft: Math.ceil((until.getTime() - now.getTime()) / DAY) };
-}
-
-/** The plan of this user's newest paid payment, or null (none, or access given by the admin). */
-export async function latestPaidPlan(userId: string): Promise<PlanId | null> {
-  const [p] = await db.select({ plan: schema.payments.plan }).from(schema.payments)
-    .where(and(eq(schema.payments.userId, userId), eq(schema.payments.status, "PAID")))
-    .orderBy(desc(schema.payments.paidAt)).limit(1);
-  return p && isPlanId(p.plan) ? p.plan : null;
 }
 
 export type TradeSummary = {

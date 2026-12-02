@@ -42,8 +42,10 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
     <div className="space-y-4 sm:space-y-5">
       <div>
         <BackLink href="/admin/bot">{t("Bot", "Bot")}</BackLink>
-        <h1 className="page-title">{t("Bot — backtest", "Bot — backtest")}</h1>
+        <h1 className="page-title">{t("Bot — хуучин стратегийн backtest", "Bot — legacy strategy backtest")}</h1>
         <p className="page-lede">{t("Арилжааны дүрмийг баазад байгаа түүхэн дата дээр ажиллуулж шалгана. Жинхэнэ болон demo захиалга өгөхгүй.", "Runs the trading rules over the historical data in the database. No live or demo orders are placed.")} <a href="/admin/bot/paper" className="font-medium whitespace-nowrap text-zinc-100 underline decoration-amber-400 decoration-2">{t("Цаасан арилжаа →", "Paper trading →")}</a></p>
+        {/* This form replays the old ATR/score strategy, not the live session breakouts: its numbers are not the live bot's. */}
+        <p className="mt-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">{t("Анхаар: энэ нь хуучин ATR/онооны стратеги. Одоо ажиллаж буй 3 сешний breakout-ын түүхэн үр дүн Setup хуудсанд байна. Эндхийн тоог live bot-ийн үр дүн гэж бүү зарла.", "Note: this is the old ATR/score strategy. The live three-session breakouts' record is on the Setup page. Do not quote these numbers as the live bot's.")} <a href="/setup" className="font-medium whitespace-nowrap underline">{t("Setup →", "Setup →")}</a></p>
       </div>
 
       <form className="card space-y-4">

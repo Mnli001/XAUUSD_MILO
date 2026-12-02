@@ -50,7 +50,7 @@ test("each account has its own settings, start/stop and view", async () => {
   expect(await saveSimpleConfig(user.id, { sizing: "LOTS", lots: "0.05" }, undefined, MOT[0])).toEqual({});
   await startBot(user.id, now, MOT[0]);
   expect(await handleSync(token, report(...MOT), later(1))).toMatchObject({ state: "RUNNING", mode: "ASIAN", lots: 0.05, rMode: 0 });
-  expect(await handleSync(token, report(...MQ), later(1))).toMatchObject({ state: "STOPPED", mode: "ASIAN", lots: 0.01, rMode: 2, rVal: 1 });
+  expect(await handleSync(token, report(...MQ), later(1))).toMatchObject({ state: "STOPPED", mode: "ASIAN", lots: 0.01, rMode: 2, rVal: 0.75 });
   expect(await getLiveView(user.id, later(2), MOT[0])).toMatchObject({ account: MOT[0], state: "RUNNING", balance: 5000, accountServer: MOT[1] });
   expect(await getLiveView(user.id, later(2), MQ[0])).toMatchObject({ account: MQ[0], state: "STOPPED", balance: 100000 });
   await stopBot(user.id, "MANUAL", later(3), MOT[0]);

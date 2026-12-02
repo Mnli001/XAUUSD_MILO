@@ -1,20 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { PLANS, isPlanId, extendAccess } from "@/lib/plans";
+import { extendAccess } from "@/lib/plans";
+
+// The plans themselves and the tier conversion are in tests/tiers.test.ts.
 
 const DAY = 864e5;
-
-describe("plans", () => {
-  it("are Plus 30 days 50,000₮, Pro 180 days 150,000₮, Max 365 days 300,000₮", () => {
-    expect(PLANS.PLUS).toMatchObject({ name: "Plus", days: 30, amount: 50000 });
-    expect(PLANS.PRO).toMatchObject({ name: "Pro", days: 180, amount: 150000 });
-    expect(PLANS.MAX).toMatchObject({ name: "Max", days: 365, amount: 300000 });
-  });
-
-  it("knows its ids and nothing else", () => {
-    expect(["PLUS", "PRO", "MAX"].every(isPlanId)).toBe(true);
-    for (const v of ["plus", "GOLD", "", null, 3]) expect(isPlanId(v)).toBe(false);
-  });
-});
 
 describe("extendAccess", () => {
   const now = new Date("2026-11-26T10:00:00Z");

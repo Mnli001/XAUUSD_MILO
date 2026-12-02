@@ -23,7 +23,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
   const v = await getViewer();
   const { t } = v;
   const user = await requireUser();
-  const { paid } = paywallFor(user);
+  const { paid } = paywallFor(user, new Date(), "robotJournal");
   const p = await searchParams;
   const logins = paid ? await journalLogins(user.id) : [];
   const filter: JournalFilter = {

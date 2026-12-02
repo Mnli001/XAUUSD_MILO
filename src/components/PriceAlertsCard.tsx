@@ -80,7 +80,9 @@ export function PriceAlertsCard({ alerts, price, channels, max, conditions = nul
           )}
         </div>
       </div>
-      {conditions && <ConditionAlerts rows={conditions.rows} max={conditions.max} />}
+      {conditions
+        ? <ConditionAlerts rows={conditions.rows} max={conditions.max} />
+        : <p className="mt-4 border-t pt-3 text-sm text-zinc-400" style={{ borderColor: "var(--hairline)" }}>{t("Нөхцөлийн сэрэмжлүүлэг (EMA, RSI, high/low эвдэх) Pro багцад.", "Condition alerts (EMA, RSI, high/low breaks) come with Pro.")} <Link href="/plans" className="font-semibold text-amber-300 hover:text-amber-200">{t("Багц харах", "See the plans")}</Link></p>}
     </section>
   );
 }

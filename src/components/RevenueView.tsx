@@ -1,6 +1,6 @@
 import type { RevenueReport } from "@/lib/revenue";
 import type { Viewer } from "@/lib/viewer";
-import { PLANS, isPlanId, tugrik } from "@/lib/plans";
+import { planName, tugrik } from "@/lib/plans";
 
 const tile = "rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5";
 
@@ -130,7 +130,7 @@ export function RevenueView({ r, v }: { r: RevenueReport; v: Viewer }) {
           <h2 id="rev-plans-h" className="text-sm font-semibold text-zinc-200">{t("Багцаар", "By plan")}</h2>
           <table className="mt-2 w-full text-sm tabular-nums">
             <thead><tr className="text-left text-xs text-zinc-500"><th className="py-1 font-medium">{t("Багц", "Plan")}</th><th className="py-1 text-right font-medium">{t("Төлбөр", "Payments")}</th><th className="py-1 text-right font-medium">{t("Орлого", "Revenue")}</th></tr></thead>
-            <tbody>{r.plans.map((p) => <tr key={p.plan} className="border-t border-zinc-800"><td className="py-2 text-zinc-200">{isPlanId(p.plan) ? PLANS[p.plan].name : p.plan}</td><td className="py-2 text-right text-zinc-300">{p.payments}</td><td className="py-2 text-right text-zinc-100">{tugrik(p.revenue)}</td></tr>)}</tbody>
+            <tbody>{r.plans.map((p) => <tr key={p.plan} className="border-t border-zinc-800"><td className="py-2 text-zinc-200">{planName(p.plan)}</td><td className="py-2 text-right text-zinc-300">{p.payments}</td><td className="py-2 text-right text-zinc-100">{tugrik(p.revenue)}</td></tr>)}</tbody>
           </table>
         </section>
       </div>

@@ -6,7 +6,7 @@ import { findUserById } from "../users";
 import { applyRisk, type RiskVerdict } from "../risk";
 import { JOURNAL_BACKFILL_DAYS, storeJournal } from "../journal";
 import { recordTick } from "../feed";
-import { hasAccess } from "../access";
+import { can } from "../tiers";
 import { mnT, type T } from "../i18n";
 import { parseLocale } from "../prefs";
 import { type Command, type LiveConfig, type Report, type SessionOrderFields, SIZE_ROBOT_VERSION, robotLang, MAX_REPORT_CHARS, stoppedCommand, DEFAULT_LIVE_CONFIG, commandFor, hashToken, newToken, parseSimple, reportSchema } from "./live";
@@ -17,6 +17,7 @@ import { retiredMethods, wantsMethod } from "../methods";
 import { sessionOfUbHour, ubHour } from "../time";
 import { deliver, esc, telegramConfigured } from "../telegram";
 import { translator } from "../i18n";
+import { botProblem } from "./problem";
 
 export const ONLINE_WITHIN_MS = 15_000;
 
@@ -304,7 +305,7 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   const r: Report = parsed.data;
   const lang = robotLang(parseLocale(owner.locale));
   // No access: a bare stop, decided before any reading, order or release time is worked out for this robot.
-  if (!hasAccess(owner, now)) {
+  if (!can(owner, "robot", now)) {
     await db.update(schema.botLive).set({ state: "STOPPED", stopReason: "NO_ACCESS", stoppedAt: now, lastSeenAt: now })
       .where(and(eq(schema.botLive.userId, owner.id), eq(schema.botLive.login, r.account.login), eq(schema.botLive.state, "RUNNING")));
     return stoppedCommand("NO_ACCESS", lang);
@@ -328,12 +329,14 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   let { state, closeAll, stopReason } = live;
   let stoppedAt = live.stoppedAt;
   // The member's own loss limits (risk manager): past one the bot stops, and closes its trades if they asked.
-  const risk = await applyRisk(owner.id, live.login, { equity: r.account.equity }, now).catch((e) => { console.error("[risk] check failed", e); return { stop: false, closeAll: false } as RiskVerdict; });
+  const risk = await applyRisk(owner.id, live.login, { balance: r.account.balance, equity: r.account.equity, day: r.pDay, dayBalance: r.pDayBal, dayEquity: r.pDayEq, guard: r.guard }, now)
+    .catch((e) => { console.error("[risk] check failed", e); return { stop: false, closeAll: false } as RiskVerdict; });
   if (risk.stop && state === "RUNNING") { state = "STOPPED"; stopReason = risk.reason ?? "RISK"; stoppedAt = now; }
   if (risk.closeAll) closeAll = true;
   if (r.positions.length === 0) closeAll = false; // nothing left to close
   if (state === "RUNNING" && r.finished) { state = "STOPPED"; stopReason = r.finished; stoppedAt = now; }
-  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, r.account, r.version, lang, await sessionOrdersAt(now, owner, r.version));
+  // prop limits on (risk.fields.pOn): a robot older than PROP_ROBOT_VERSION would ignore them, so it is stopped as OLD_ROBOT
+  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, { ...r.account, prop: !!risk.fields?.pOn }, r.version, lang, await sessionOrdersAt(now, owner, r.version));
   if (state === "RUNNING" && cmd.state === "STOPPED") { state = "STOPPED"; stopReason = cmd.reason; stoppedAt = now; }
 
   const jFrom = await journalFromCached(owner.id, live.login, now);
@@ -362,7 +365,8 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
       eq(bl.userId, owner.id), eq(bl.login, live.login), eq(bl.state, live.state), eq(bl.closeAll, live.closeAll), sql`${bl.runId} IS NOT DISTINCT FROM ${live.runId}`,
     ));
   }
-  return jFrom ? { ...cmd, jFrom } : cmd;
+  const out = risk.fields ? { ...cmd, ...risk.fields } : cmd; // the robot enforces the same limits itself
+  return jFrom ? { ...out, jFrom } : out;
 }
 
 type Status = Omit<Report, "deals">;
@@ -433,6 +437,8 @@ export async function getLiveView(userId: string, now: Date, login?: string) {
     // Kept in bot_live.status with the rest of the report, so no column is needed.
     guard: status?.guard ?? null,
     guardDetail: status?.guardDetail ?? null,
+    // What the health check would tell the member now (lib/bot/health), for the status card's top line.
+    problem: botProblem({ ...live, reason: status?.reason ?? null, guard: status?.guard ?? null, algo: status?.algo ?? null }, now),
     deals,
     dealCount: n,
     pnl24h: Number(total ?? 0),

@@ -16,6 +16,7 @@ const SITE = "https://site.mn";
 const DAY = 864e5;
 const now = new Date("2026-11-26T10:00:00Z");
 const accessOf = async (id: string) => (await db.select().from(schema.users).where(eq(schema.users.id, id)))[0].accessUntil;
+const tierOfRow = async (id: string) => (await db.select().from(schema.users).where(eq(schema.users.id, id)))[0].tier;
 const countPayments = async () => (await db.select().from(schema.payments)).length;
 
 beforeEach(async () => { await resetDb(); });
@@ -25,11 +26,11 @@ describe("startPayment", () => {
   it("creates a Wire intent for the plan's price, opens its hosted checkout, and stores both as pending", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
-    expect(p).toMatchObject({ userId: u.id, plan: "PLUS", amount: 50000, days: 30, status: "PENDING", providerRef: "pi_1", checkoutUrl: "https://pay.wire.mn/c/cs_1" });
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
+    expect(p).toMatchObject({ userId: u.id, plan: "SIGNAL", amount: 30000, days: 30, status: "PENDING", providerRef: "pi_1", checkoutUrl: "https://pay.wire.mn/c/cs_1" });
     expect(p.expiresAt.getTime()).toBe(now.getTime() + PAY_TTL_MS);
     const intent = w.calls.find((c) => c.url.endsWith("/v1/payment_intents"))!;
-    expect(intent.body).toMatchObject({ amount: 50000, currency: "MNT", expires_at: (now.getTime() + PAY_TTL_MS) / 1000, metadata: { payment: p.id, order: p.senderInvoiceNo } });
+    expect(intent.body).toMatchObject({ amount: 30000, currency: "MNT", expires_at: (now.getTime() + PAY_TTL_MS) / 1000, metadata: { payment: p.id, order: p.senderInvoiceNo } });
     expect(intent.headers["idempotency-key"]).toBe(`xau-${p.id}-intent`);
     const checkout = w.calls.find((c) => c.url.endsWith("/v1/checkout/sessions"))!;
     expect(checkout.body).toEqual({ payment_intent: "pi_1", success_url: `${SITE}/pay/${p.id}`, cancel_url: `${SITE}/plans` });
@@ -55,8 +56,8 @@ describe("startPayment", () => {
   it("gives every payment its own order number", async () => {
     fakeWire();
     const u = await makeUser("a@x.mn");
-    const a = await startPayment(u.id, "PLUS", now, cfg, SITE);
-    const b = await startPayment(u.id, "MAX", now, cfg, SITE);
+    const a = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
+    const b = await startPayment(u.id, "ROBOT", now, cfg, SITE);
     expect(a.senderInvoiceNo).not.toBe(b.senderInvoiceNo);
   });
 
@@ -64,14 +65,14 @@ describe("startPayment", () => {
     const w = fakeWire();
     w.fail(403, "connector_required");
     const u = await makeUser("a@x.mn");
-    await expect(startPayment(u.id, "PLUS", now, cfg, SITE)).rejects.toMatchObject({ code: "connector_required" });
+    await expect(startPayment(u.id, "SIGNAL", now, cfg, SITE)).rejects.toMatchObject({ code: "connector_required" });
     expect(await countPayments()).toBe(0);
   });
 
   it("cancels the intent and stores nothing when the checkout cannot be opened", async () => {
     const w = fakeWire({ checkoutUrl: "http://not-https.example" });
     const u = await makeUser("a@x.mn");
-    await expect(startPayment(u.id, "PLUS", now, cfg, SITE)).rejects.toThrow();
+    await expect(startPayment(u.id, "SIGNAL", now, cfg, SITE)).rejects.toThrow();
     expect(await countPayments()).toBe(0);
     expect(w.intents.get("pi_1")!.status).toBe("canceled");
   });
@@ -81,7 +82,7 @@ describe("refreshPayment", () => {
   it("opens access for the plan's days once Wire says the intent succeeded for the full amount", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     q.pay();
     const r = await refreshPayment(p.id, now, cfg, { force: true });
     expect(r).toMatchObject({ status: "PAID" });
@@ -92,7 +93,7 @@ describe("refreshPayment", () => {
   it("extends only once when the page's check and the webhook arrive together", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     q.pay();
     await Promise.all([refreshPayment(p.id, now, cfg, { force: true }), refreshPayment(p.id, now, cfg, { force: true }), refreshPayment(p.id, now, cfg, { force: true })]);
     expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 30 * DAY);
@@ -101,7 +102,7 @@ describe("refreshPayment", () => {
   it("a succeeded intent for less than the price opens nothing", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     q.pay(undefined, 20000);
     expect((await refreshPayment(p.id, now, cfg, { force: true }))!.status).toBe("PENDING");
     expect(await accessOf(u.id)).toBeNull();
@@ -110,7 +111,7 @@ describe("refreshPayment", () => {
   it("expires an unpaid invoice after 30 minutes, checking once more first", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     const later = new Date(now.getTime() + PAY_TTL_MS + 1000);
     const before = q.retrieves();
     expect((await refreshPayment(p.id, later, cfg, { force: true }))!.status).toBe("EXPIRED");
@@ -120,7 +121,7 @@ describe("refreshPayment", () => {
   it("still honours money that arrives after the invoice expired", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     const later = new Date(now.getTime() + PAY_TTL_MS + 1000);
     await refreshPayment(p.id, later, cfg, { force: true });
     q.pay();
@@ -133,17 +134,51 @@ describe("refreshPayment", () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
     const end = new Date(now.getTime() + 10 * DAY);
-    await db.update(schema.users).set({ accessUntil: end }).where(eq(schema.users.id, u.id));
-    const p = await startPayment(u.id, "MAX", now, cfg, SITE);
+    await db.update(schema.users).set({ accessUntil: end, tier: "ROBOT" }).where(eq(schema.users.id, u.id));
+    const p = await startPayment(u.id, "ROBOT", now, cfg, SITE);
     q.pay();
     await refreshPayment(p.id, now, cfg, { force: true });
-    expect((await accessOf(u.id))!.getTime()).toBe(end.getTime() + 365 * DAY);
+    expect((await accessOf(u.id))!.getTime()).toBe(end.getTime() + 30 * DAY);
+  });
+
+  it("sets the paid plan's tier, and remembers the tier and end from before", async () => {
+    const q = fakeWire();
+    const u = await makeUser("a@x.mn");
+    const p = await startPayment(u.id, "ROBOT", now, cfg, SITE);
+    q.pay();
+    const r = await refreshPayment(p.id, now, cfg, { force: true });
+    expect(await tierOfRow(u.id)).toBe("ROBOT");
+    expect(r).toMatchObject({ prevTier: null, prevUntil: null });
+  });
+
+  it("an upgrade turns the days left into the new tier's days by price", async () => {
+    const q = fakeWire();
+    const u = await makeUser("a@x.mn");
+    const end = new Date(now.getTime() + 18 * DAY);
+    await db.update(schema.users).set({ accessUntil: end, tier: "SIGNAL" }).where(eq(schema.users.id, u.id));
+    const p = await startPayment(u.id, "PRO", now, cfg, SITE);
+    q.pay();
+    const r = await refreshPayment(p.id, now, cfg, { force: true });
+    expect(await tierOfRow(u.id)).toBe("PRO");
+    expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 36 * DAY); // 18 × 30,000 / 90,000 = 6, + 30
+    expect(r).toMatchObject({ prevTier: "SIGNAL", prevUntil: end });
+  });
+
+  it("a payment for a plan from before the tiers still opens Pro for its own days", async () => {
+    const q = fakeWire();
+    const u = await makeUser("a@x.mn");
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
+    await db.update(schema.payments).set({ plan: "MAX", days: 365 }).where(eq(schema.payments.id, p.id));
+    q.pay();
+    await refreshPayment(p.id, now, cfg, { force: true });
+    expect(await tierOfRow(u.id)).toBe("PRO");
+    expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 365 * DAY);
   });
 
   it("the hourly sweep activates an EXPIRED payment Wire reports as succeeded, exactly once", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     const later = new Date(now.getTime() + PAY_TTL_MS + 1000);
     expect((await refreshPayment(p.id, later, cfg, { force: true }))!.status).toBe("EXPIRED");
     q.pay();
@@ -157,7 +192,7 @@ describe("refreshPayment", () => {
   it("does not ask Wire again within a few seconds unless forced", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     await refreshPayment(p.id, now, cfg);
     await refreshPayment(p.id, new Date(now.getTime() + 1000), cfg);
     expect(q.retrieves()).toBe(1);
@@ -174,7 +209,7 @@ describe("refreshPayment: Wire statuses", () => {
   it("expires the payment as soon as Wire says the intent was canceled", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     q.setStatus("canceled");
     expect((await refreshPayment(p.id, now, cfg, { force: true }))!.status).toBe("EXPIRED");
     expect(await accessOf(u.id)).toBeNull();
@@ -182,7 +217,7 @@ describe("refreshPayment: Wire statuses", () => {
   it("stays pending while Wire is still processing", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     q.setStatus("processing");
     expect((await refreshPayment(p.id, now, cfg, { force: true }))!.status).toBe("PENDING");
   });
@@ -192,7 +227,7 @@ describe("refreshByRef", () => {
   it("finds the payment by its Wire intent id and checks it", async () => {
     const q = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     q.pay();
     expect((await refreshByRef("pi_1", now, cfg))?.id).toBe(p.id);
     expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 30 * DAY);
@@ -208,16 +243,16 @@ describe("paymentFor and listPayments", () => {
   it("only the owner can read a payment", async () => {
     fakeWire();
     const a = await makeUser("a@x.mn"), b = await makeUser("b@x.mn");
-    const p = await startPayment(a.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(a.id, "SIGNAL", now, cfg, SITE);
     expect((await paymentFor(p.id, a.id))?.id).toBe(p.id);
     expect(await paymentFor(p.id, b.id)).toBeNull();
   });
   it("lists payments newest first with the payer's email", async () => {
     fakeWire();
     const a = await makeUser("a@x.mn");
-    await startPayment(a.id, "PLUS", now, cfg, SITE);
+    await startPayment(a.id, "SIGNAL", now, cfg, SITE);
     const rows = await listPayments(10);
-    expect(rows[0]).toMatchObject({ plan: "PLUS", email: "a@x.mn", status: "PENDING" });
+    expect(rows[0]).toMatchObject({ plan: "SIGNAL", email: "a@x.mn", status: "PENDING" });
   });
 });
 
@@ -233,7 +268,7 @@ describe("account deletion keeps the payment record", () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
     await db.update(schema.users).set({ passwordHash: await bcrypt.hash("password1", 4) }).where(eq(schema.users.id, u.id));
-    const paid = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const paid = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     w.pay();
     await refreshPayment(paid.id, now, cfg, { force: true });
     const open = await startPayment(u.id, "PRO", now, cfg, SITE);
@@ -253,7 +288,7 @@ describe("account deletion keeps the payment record", () => {
   it("money arriving after the account was deleted is flagged for the admin, not lost in an error", async () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
-    const p = await startPayment(u.id, "PLUS", now, cfg, SITE);
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, SITE);
     await db.delete(schema.users).where(eq(schema.users.id, u.id)); // set null, not cascade
     w.pay();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -265,7 +300,7 @@ describe("account deletion keeps the payment record", () => {
 });
 
 describe("refunds and chargebacks", () => {
-  const paidFor = async (plan: "PLUS" | "PRO" = "PLUS") => {
+  const paidFor = async (plan: "SIGNAL" | "PRO" = "SIGNAL") => {
     const w = fakeWire();
     const u = await makeUser(`${plan}@x.mn`);
     const p = await startPayment(u.id, plan, now, cfg, SITE);
@@ -280,11 +315,25 @@ describe("refunds and chargebacks", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const r = await markRefunded(p.providerRef!, later, { type: "charge.refunded" });
     expect(r).toMatchObject({ status: "REFUNDED", refundedAt: later });
-    expect(r!.adminNote).toMatch(/moved back 30 days/);
+    expect(r!.adminNote).toMatch(/put back/);
     expect((await accessOf(u.id))!.getTime()).toBe(later.getTime()); // never earlier than now: access simply ends
     await markRefunded(p.providerRef!, later, { type: "charge.refunded" });
     expect((await accessOf(u.id))!.getTime()).toBe(later.getTime());
     warn.mockRestore();
+  });
+  it("a full refund of an upgrade puts the tier and the end from before back", async () => {
+    const w = fakeWire();
+    const u = await makeUser("up@x.mn");
+    const end = new Date(now.getTime() + 18 * DAY);
+    await db.update(schema.users).set({ accessUntil: end, tier: "SIGNAL" }).where(eq(schema.users.id, u.id));
+    const p = await startPayment(u.id, "PRO", now, cfg, SITE);
+    w.pay();
+    await refreshPayment(p.id, now, cfg, { force: true });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await markRefunded(p.providerRef!, new Date(now.getTime() + DAY), { type: "charge.refunded" });
+    warn.mockRestore();
+    expect(await tierOfRow(u.id)).toBe("SIGNAL");
+    expect(await accessOf(u.id)).toEqual(end);
   });
   it("only subtracts the refunded plan's days when the user has bought more since", async () => {
     const { u, p } = await paidFor();
@@ -300,7 +349,7 @@ describe("refunds and chargebacks", () => {
     await markRefunded(p.providerRef!, now, { type: "refund.succeeded", amount: 10000 });
     const r = await markRefunded(p.providerRef!, now, { type: "refund.succeeded", amount: 15000 });
     expect(r!.status).toBe("PAID");
-    expect(r!.adminNote).toMatch(/10000 of 50000.*15000 of 50000/);
+    expect(r!.adminNote).toMatch(/10000 of 30000.*15000 of 30000/);
     expect((await accessOf(u.id))!.getTime()).toBe(now.getTime() + 30 * DAY);
     expect((await markRefunded(p.providerRef!, now, { type: "charge.refunded" }))!.status).toBe("REFUNDED");
     warn.mockRestore();
@@ -331,9 +380,9 @@ describe("paymentsOf", () => {
   it("lists only this user's payments, newest first", async () => {
     fakeWire();
     const a = await makeUser("a@x.mn"), b = await makeUser("b@x.mn");
-    await startPayment(a.id, "PLUS", now, cfg, SITE);
+    await startPayment(a.id, "SIGNAL", now, cfg, SITE);
         await startPayment(b.id, "PRO", now, cfg, SITE);
-        await startPayment(a.id, "MAX", new Date(now.getTime() + 1000), cfg, SITE);
-    expect((await paymentsOf(a.id, 10)).map((p) => p.plan)).toEqual(["MAX", "PLUS"]);
+        await startPayment(a.id, "ROBOT", new Date(now.getTime() + 1000), cfg, SITE);
+    expect((await paymentsOf(a.id, 10)).map((p) => p.plan)).toEqual(["ROBOT", "SIGNAL"]);
   });
 });

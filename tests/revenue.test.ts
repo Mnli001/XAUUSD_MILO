@@ -58,10 +58,11 @@ describe("revenueReport", () => {
 
   it("all-time totals, paying share of registered users, and the plan mix", () => {
     expect(r.allTime).toEqual({ revenue: 300000, payments: 4, payers: 3, registered: 4, payingPct: 75 });
-    expect(r.plans).toEqual([
-      { plan: "PLUS", payments: 3, revenue: 150000 },
+    expect(r.plans).toEqual([ // today's tiers first, then a plan from before the tiers that has payments
+      { plan: "SIGNAL", payments: 0, revenue: 0 },
+      { plan: "ROBOT", payments: 0, revenue: 0 },
       { plan: "PRO", payments: 1, revenue: 150000 },
-      { plan: "MAX", payments: 0, revenue: 0 },
+      { plan: "PLUS", payments: 3, revenue: 150000 },
     ]);
   });
 

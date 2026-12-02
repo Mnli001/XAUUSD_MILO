@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => path }));
 vi.mock("@/lib/actions/session", () => ({ logoutAction: async () => {} }));
 import { AppNav, currentHref } from "@/components/AppNav";
 
-const ALL = ["Өнөөдөр", "Дохио", "Чарт", "Demo trade", "Робот", "Дохионы түүх", "Мэдээ", "Макро", "Журнал", "Гүйцэтгэл", "Миний арга барил", "Арга барил сонгох", "Багц", "Нэр томьёо", "Тохиргоо", "Profile"];
+const ALL = ["Өнөөдөр", "Дохио", "Чарт", "Demo trade", "Робот", "Сургалт", "Дохионы түүх", "Мэдээ", "Макро", "Журнал", "Гүйцэтгэл", "Миний арга барил", "Арга барил сонгох", "Багц", "Нэр томьёо", "Тохиргоо", "Profile"];
 
 test("the section you are in is marked as current, in both the rail and the phone tab bar", () => {
   path = "/demo";

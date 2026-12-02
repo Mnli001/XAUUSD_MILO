@@ -43,7 +43,7 @@ describe("security headers", () => {
 
 describe("isPlanId", () => {
   it("accepts only the plans themselves, not inherited object keys", () => {
-    expect(isPlanId("PLUS")).toBe(true);
+    expect(isPlanId("SIGNAL")).toBe(true);
     for (const v of ["toString", "constructor", "__proto__", "hasOwnProperty", "plus", 1, null]) expect(isPlanId(v)).toBe(false);
   });
 });
@@ -101,10 +101,10 @@ describe("Wire refund webhook", () => {
     const w = fakeWire();
     const u = await makeUser("a@x.mn");
     const now = new Date();
-    const p = await startPayment(u.id, "PLUS", now, cfg, "https://site.mn");
+    const p = await startPayment(u.id, "SIGNAL", now, cfg, "https://site.mn");
     w.pay();
     await refreshPayment(p.id, now, cfg, { force: true });
-    const res = await wireWebhook(signed({ id: "evt_r", type: "refund.succeeded", data: { id: "re_1", object: "refund", payment_intent: p.providerRef, amount: 50000 } }));
+    const res = await wireWebhook(signed({ id: "evt_r", type: "refund.succeeded", data: { id: "re_1", object: "refund", payment_intent: p.providerRef, amount: 30000 } }));
     expect(res.status).toBe(200);
     const [row] = await db.select().from(schema.payments).where(eq(schema.payments.id, p.id));
     expect(row.status).toBe("REFUNDED");
