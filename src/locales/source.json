@@ -35,6 +35,11 @@
   "file": "src/app/(app)/bot/page.tsx"
  },
  {
+  "h": "5bca7df9",
+  "en": "More signals a day? → Choose your methods",
+  "file": "src/app/(app)/bot/page.tsx"
+ },
+ {
   "h": "00df38eb",
   "en": "Chart",
   "file": "src/app/(app)/chart/page.tsx"
@@ -138,6 +143,21 @@
   "h": "c4815392",
   "en": "Write your trades down by hand, or let the robot send your MT5 account's closed trades: both go into one analysis that shows where you make and lose money.",
   "file": "src/app/(app)/journal/page.tsx"
+ },
+ {
+  "h": "c419aa3f",
+  "en": "My trading method",
+  "file": "src/app/(app)/method/page.tsx"
+ },
+ {
+  "h": "a3309a08",
+  "en": "Your trading method",
+  "file": "src/app/(app)/method/page.tsx"
+ },
+ {
+  "h": "dbb07a41",
+  "en": "Tell us how you trade in 2 minutes. We'll test the methods most members use and add them to the system.",
+  "file": "src/app/(app)/method/page.tsx"
  },
  {
   "h": "cbf40866",
@@ -840,6 +860,21 @@
   "file": "src/app/(app)/setup/page.tsx"
  },
  {
+  "h": "36328895",
+  "en": "Choose your methods",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
+  "h": "6353f5f9",
+  "en": "The core method gives about {0} signals a day. Turn on 🧪 experimental methods for more (about {1} a day with all on, in the backtest). Experimental signals trade at ×{2} your usual size and their edge is weaker than the core's. Your choice applies to Telegram, the site's alerts and the robot's orders.",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
+  "h": "f82f1020",
+  "en": "Order: methods with 10+ live trades by live total R, the rest by backtest average R. An experimental method stops on its own at a profit factor under 0.9 over 20+ trades, or below −8R in all, and its members go back to the core. Only robot v3.80 or newer takes experimental orders. Statistics, not financial advice.",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
   "h": "e7c0775e",
   "en": "Today",
   "file": "src/app/(app)/today/page.tsx"
@@ -847,6 +882,11 @@
  {
   "h": "4b43dd4b",
   "en": "Hello, {0}",
+  "file": "src/app/(app)/today/page.tsx"
+ },
+ {
+  "h": "bf0e1b59",
+  "en": "Tell us your trading method in 2 minutes — we'll test the methods most members use and add them to the system",
   "file": "src/app/(app)/today/page.tsx"
  },
  {
@@ -1845,6 +1885,16 @@
   "file": "src/app/admin/layout.tsx"
  },
  {
+  "h": "6b3f7c19",
+  "en": "Methods",
+  "file": "src/app/admin/layout.tsx"
+ },
+ {
+  "h": "95277660",
+  "en": "Trading methods",
+  "file": "src/app/admin/layout.tsx"
+ },
+ {
   "h": "1bcabce4",
   "en": "To the app",
   "file": "src/app/admin/layout.tsx"
@@ -1853,6 +1903,116 @@
   "h": "c2954bc2",
   "en": "Back",
   "file": "src/app/admin/layout.tsx"
+ },
+ {
+  "h": "89dc6f17",
+  "en": "Asia",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "e5087f3f",
+  "en": "London",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "7f3a0208",
+  "en": "New York",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "a282a476",
+  "en": "London/New York overlap",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "fec295a6",
+  "en": "Any time",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "d08ad5a7",
+  "en": "Beginner",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "75fece84",
+  "en": "Intermediate",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "60f3de7b",
+  "en": "Advanced",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "cc200e59",
+  "en": "Unknown",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "4724bc03",
+  "en": "No answers yet.",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "0fe07306",
+  "en": "Name",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "8390060e",
+  "en": "People",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "8c61aa0f",
+  "en": "Members' methods",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "fe5fb9f0",
+  "en": "{0} members' answers combined. Test the most used methods first.",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "c48221e9",
+  "en": "finished interviews",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "e77f63a6",
+  "en": "Methods (by members)",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "0f481fd6",
+  "en": "Timeframes",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "b69a8aec",
+  "en": "Sessions",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "0b73f1be",
+  "en": "Trades per day wanted",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "d27804ef",
+  "en": "Not said",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "ace39749",
+  "en": "Experience",
+  "file": "src/app/admin/methods/page.tsx"
+ },
+ {
+  "h": "80b01d4b",
+  "en": "Latest 50 summaries",
+  "file": "src/app/admin/methods/page.tsx"
  },
  {
   "h": "3352afdc",
@@ -2005,6 +2165,36 @@
   "file": "src/app/admin/revenue/page.tsx"
  },
  {
+  "h": "18b90dab",
+  "en": "An experimental method is stopped by the hourly check at a profit factor under {0} over {1}+ closed trades, or below {2}R in all.",
+  "file": "src/app/admin/strategies/page.tsx"
+ },
+ {
+  "h": "0ff87f71",
+  "en": "Restore",
+  "file": "src/app/admin/strategies/page.tsx"
+ },
+ {
+  "h": "4b7f7705",
+  "en": "Stop",
+  "file": "src/app/admin/strategies/page.tsx"
+ },
+ {
+  "h": "ca92d038",
+  "en": "Backtest: ",
+  "file": "src/app/admin/strategies/page.tsx"
+ },
+ {
+  "h": "61318f1d",
+  "en": "Live: ",
+  "file": "src/app/admin/strategies/page.tsx"
+ },
+ {
+  "h": "c63bcb5a",
+  "en": "Using it: ",
+  "file": "src/app/admin/strategies/page.tsx"
+ },
+ {
   "h": "eef93e88",
   "en": "Reset the password of {0} and sign them out everywhere?",
   "file": "src/app/admin/users/ResetPasswordButton.tsx"
@@ -2062,11 +2252,6 @@
  {
   "h": "0dd14817",
   "en": "Revoke access",
-  "file": "src/app/admin/users/page.tsx"
- },
- {
-  "h": "0fe07306",
-  "en": "Name",
   "file": "src/app/admin/users/page.tsx"
  },
  {
@@ -2137,6 +2322,11 @@
  {
   "h": "2edb7f18",
   "en": "Journal",
+  "file": "src/components/AppNav.tsx"
+ },
+ {
+  "h": "fdd2d776",
+  "en": "Choose methods",
   "file": "src/components/AppNav.tsx"
  },
  {
@@ -2985,11 +3175,6 @@
   "file": "src/components/BotPanel.tsx"
  },
  {
-  "h": "4b7f7705",
-  "en": "Stop",
-  "file": "src/components/BotPanel.tsx"
- },
- {
   "h": "0ae8097f",
   "en": "Start",
   "file": "src/components/BotPanel.tsx"
@@ -3785,21 +3970,6 @@
   "file": "src/components/JournalView.tsx"
  },
  {
-  "h": "89dc6f17",
-  "en": "Asia",
-  "file": "src/components/JournalView.tsx"
- },
- {
-  "h": "e5087f3f",
-  "en": "London",
-  "file": "src/components/JournalView.tsx"
- },
- {
-  "h": "7f3a0208",
-  "en": "New York",
-  "file": "src/components/JournalView.tsx"
- },
- {
   "h": "5bdb3ef4",
   "en": "Off-hours",
   "file": "src/components/JournalView.tsx"
@@ -4193,6 +4363,101 @@
   "h": "90275473",
   "en": "XAUUSD: 1 lot = 100 oz, so a $1 move is $1 per 0.01 lot. Adjust if your broker's contract size differs. Spread and fees not included.",
   "file": "src/components/LotCalculator.tsx"
+ },
+ {
+  "h": "60e47df0",
+  "en": "On",
+  "file": "src/components/MethodCards.tsx"
+ },
+ {
+  "h": "0dc6b4aa",
+  "en": "Off",
+  "file": "src/components/MethodCards.tsx"
+ },
+ {
+  "h": "53cbf205",
+  "en": "At least one method stays on.",
+  "file": "src/components/MethodCards.tsx"
+ },
+ {
+  "h": "7f9314a3",
+  "en": "This opens soon.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "e229857b",
+  "en": "Too many messages. Please continue in an hour.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "9cd7babb",
+  "en": "The interview ran too long and was closed. Send your message to start again.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "24cac8b4",
+  "en": "Could not send. Please try again.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "2f13cebf",
+  "en": "No reply came back. Please send again.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "598da3de",
+  "en": "Sorry, I can't answer that. Let's continue with how you trade.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "d3529674",
+  "en": "Network error. Please try again.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "47260334",
+  "en": "Interview",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "66836516",
+  "en": "You: ",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "a14b9be1",
+  "en": "Interviewer: ",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "7b8669c0",
+  "en": "Typing…",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "bfabaf8a",
+  "en": "Thank you! Your method is saved. We'll test the methods most members use and add them to the system.",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "212940e8",
+  "en": "Your answer",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "a22fc8f8",
+  "en": "Type your answer…",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "f28e14cf",
+  "en": "Send",
+  "file": "src/components/MethodChat.tsx"
+ },
+ {
+  "h": "f4a73d03",
+  "en": "This is research, not financial advice. Please don't share account numbers, passwords or other personal details.",
+  "file": "src/components/MethodChat.tsx"
  },
  {
   "h": "52b664a8",
@@ -4842,11 +5107,6 @@
  {
   "h": "4eb19e41",
   "en": "On for this device",
-  "file": "src/components/PushCard.tsx"
- },
- {
-  "h": "0dc6b4aa",
-  "en": "Off",
   "file": "src/components/PushCard.tsx"
  },
  {
@@ -7005,6 +7265,21 @@
   "file": "src/lib/actions/journal.ts"
  },
  {
+  "h": "364536c2",
+  "en": "Keep at least one method on",
+  "file": "src/lib/actions/methods.ts"
+ },
+ {
+  "h": "51965abd",
+  "en": "A stopped method cannot be turned on",
+  "file": "src/lib/actions/methods.ts"
+ },
+ {
+  "h": "05631be8",
+  "en": "Could not save",
+  "file": "src/lib/actions/methods.ts"
+ },
+ {
   "h": "83f7f8e3",
   "en": "Too many attempts. Try again in 15 minutes.",
   "file": "src/lib/actions/passwordReset.ts"
@@ -7107,11 +7382,6 @@
  {
   "h": "fa6aa0b1",
   "en": "That time zone is not known",
-  "file": "src/lib/actions/settings.ts"
- },
- {
-  "h": "05631be8",
-  "en": "Could not save",
   "file": "src/lib/actions/settings.ts"
  },
  {
@@ -8405,6 +8675,76 @@
   "file": "src/lib/journalStats.ts"
  },
  {
+  "h": "82cf53b5",
+  "en": "Hi! I'd like to ask a few questions to understand how you trade. First: which markets do you mostly trade (XAU/USD, FX, indices, crypto…)?",
+  "file": "src/lib/methodChat.ts"
+ },
+ {
+  "h": "3b30b85a",
+  "en": "{0}\n\nInterview language: English.",
+  "file": "src/lib/methodChat.ts"
+ },
+ {
+  "h": "afacbaf4",
+  "en": "Core: the 3 session breakouts",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "069f1381",
+  "en": "The first 15-minute close out of the Asian, New York opening or second-hour range in the direction of the daily and 4-hour trends.",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "8cadb5fc",
+  "en": " Live record: {0} trades, {1}{2}R in all.",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "b4186227",
+  "en": "This experimental method has been stopped.{0} Your signals and robot orders are back on the core method. You can change your methods on the /strategies page.",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "bfe449ef",
+  "en": "✅ Core",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "c5570fce",
+  "en": "⏸ Stopped",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "d85d74b6",
+  "en": "🧪 Experimental · size ×{0}",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "9866aaa9",
+  "en": "{0} trades · {1} a day · {2}% profitable · PF {3} · average {4} · max drawdown {5}R",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "9b685c9d",
+  "en": "2019–2022: {0}, PF {1} · 2023–2026: {2}, PF {3} (after a $0.30 spread)",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "ceac9216",
+  "en": "no closed signal since {0}",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "d3f668dc",
+  "en": "{0} trades since {1}, {2} profitable, {3} in all, PF {4}",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "0d65135e",
+  "en": "{0} members",
+  "file": "src/lib/methods.ts"
+ },
+ {
   "h": "e54d95bf",
   "en": "⚠️ <b>The MT5 live price stopped</b>\nPrices now come from the backup source. Demo trade, the web bot and price alerts carry on. MT5 takes over again as soon as it is back.",
   "file": "src/lib/monitor.ts"
@@ -8585,6 +8925,66 @@
   "file": "src/lib/risk.ts"
  },
  {
+  "h": "f30cd947",
+  "en": "Asian range setup",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "fa5364a5",
+  "en": "New York opening setup",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "2f9e9630",
+  "en": "New York second-hour setup",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "f854c252",
+  "en": "No {0} today: {1}",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "66cca18c",
+  "en": "No {0} for now: {1}. Possible if the 4-hour trend turns before {2}.",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "a7a6fb3b",
+  "en": "daily trend strength {0} < {1}",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "7cb74002",
+  "en": "{0} ready",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "43bf3b5c",
+  "en": "Range: {0} – {1}",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "6581ef0d",
+  "en": "Daily and 4-hour trend: {0}",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "9c712af1",
+  "en": "A BUY signal fires if a 15-minute candle closes above {0} (until {1})",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "f2009b51",
+  "en": "A SELL signal fires if a 15-minute candle closes below {0} (until {1})",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
+  "h": "21baf61e",
+  "en": "Stop: the middle of the range · Target: {0}R",
+  "file": "src/lib/setupReady.ts"
+ },
+ {
   "h": "d9b530e3",
   "en": "MT5 tester, 2019–2026, without the news filter, with the tester's entry filter on, on the broker's server-time candles. A research result, not live trades.",
   "file": "src/lib/setup/build.ts"
@@ -8615,6 +9015,106 @@
   "file": "src/lib/setup/build.ts"
  },
  {
+  "h": "deeffe43",
+  "en": "New York 30-minute opening-range breakout",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "68dd3612",
+  "en": "The first 15-minute close outside the {0}–{1} ({2}) range in the 4-hour trend's direction. Stop at the far side of the range, target 1.5R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "e7cfaf8b",
+  "en": "SMC order block (4-hour trend, 3R)",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "58402251",
+  "en": "Price sweeps the last swing, breaks structure the other way, comes back to the order block it left and closes out of it with the 4-hour trend. Stop beyond the sweep, target 3R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "d07175b6",
+  "en": "RSI 40/60 pullback in trend",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "4b4da5e6",
+  "en": "In a strong 4-hour trend, buy when the 15-minute RSI dips below 40 and climbs back over it (sell below 60 in a downtrend). Stop 0.2 of the daily ATR, target 2R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "adf94fe7",
+  "en": "Market closed",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "e2b8b6d6",
+  "en": "The gold market reopens after the weekend. This method signals between {0}.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "cd62c096",
+  "en": "Price data is behind",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "420d358e",
+  "en": "This method is not read until fresh prices arrive.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "0525cbb1",
+  "en": "4-hour trend: {0}",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "5db78fd0",
+  "en": "Entry condition met",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "46d6fe22",
+  "en": "Stop {0}, target {1} ({2}R). Closed at {3} ({4}) if neither is hit. Size ×{5} of usual.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "834300a5",
+  "en": "{0} closed ({1})",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "98ed23e3",
+  "en": "It may signal again until {0} ({1}).",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "308e0e1d",
+  "en": "The next signal comes tomorrow.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "a2626e9f",
+  "en": "Signals start at {0} ({1})",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "7d936dc3",
+  "en": "No signal today",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "e3901807",
+  "en": "The signal hours {0} are over.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "30d87078",
+  "en": "Waiting for the entry",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
   "h": "1e884679",
   "en": "Tomorrow's Asian range ({0} {1})",
   "file": "src/lib/setup/now.ts"
@@ -8627,11 +9127,6 @@
  {
   "h": "cab3b421",
   "en": "Next opening range ({0} {1})",
-  "file": "src/lib/setup/now.ts"
- },
- {
-  "h": "cd62c096",
-  "en": "Price data is behind",
   "file": "src/lib/setup/now.ts"
  },
  {
@@ -8715,11 +9210,6 @@
   "file": "src/lib/setup/setups.ts"
  },
  {
-  "h": "adf94fe7",
-  "en": "Market closed",
-  "file": "src/lib/setup/setups.ts"
- },
- {
   "h": "f7afe8af",
   "en": "The gold market reopens after the weekend. The {0} then forms between {1} and {2} ({3}).",
   "file": "src/lib/setup/setups.ts"
@@ -8752,11 +9242,6 @@
  {
   "h": "36585b7b",
   "en": "Daily trend: {0}",
-  "file": "src/lib/setup/setups.ts"
- },
- {
-  "h": "0525cbb1",
-  "en": "4-hour trend: {0}",
   "file": "src/lib/setup/setups.ts"
  },
  {
@@ -8940,6 +9425,11 @@
   "file": "src/lib/signals.ts"
  },
  {
+  "h": "3d980538",
+  "en": "🧪 Experimental method: {0} · size ×{1}",
+  "file": "src/lib/signals.ts"
+ },
+ {
   "h": "85392af7",
   "en": "Entry: around <b>{0}</b>",
   "file": "src/lib/signals.ts"
@@ -9105,8 +9595,8 @@
   "file": "src/lib/telegram.ts"
  },
  {
-  "h": "ee90fc19",
-  "en": "/brief — today's brief: price, trends, the 3 setups, news (/brief off — stop the 08:00 brief, /brief on — turn it back on)",
+  "h": "e195cc7f",
+  "en": "/brief — today's brief: price, trends, the 3 setups, news (/brief off — stop the 08:00 brief and the \"setup ready\" alerts, /brief on — turn them back on)",
   "file": "src/lib/telegram.ts"
  },
  {
@@ -9240,8 +9730,8 @@
   "file": "src/lib/telegram.ts"
  },
  {
-  "h": "805e51eb",
-  "en": "The morning brief is off. Signals still arrive. Send /brief on to get it again.",
+  "h": "910e8f99",
+  "en": "The morning brief and the \"setup ready\" alerts are off. Signals still arrive. Send /brief on to get them again.",
   "file": "src/lib/telegram.ts"
  },
  {

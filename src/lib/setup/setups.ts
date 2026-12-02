@@ -31,9 +31,9 @@ export type SetupNow = {
 const M15 = 15 * 6e4;
 const PARAMS: BotParams = DEFAULT_PARAMS;
 const px = (v: number) => v.toFixed(2);
-const off = (headline: string, detail: string, extra: Partial<SetupNow> = {}): SetupNow =>
+export const off = (headline: string, detail: string, extra: Partial<SetupNow> = {}): SetupNow =>
   ({ status: "OFF", side: null, headline, detail, entry: null, stop: null, target: null, band: null, checks: [], ...extra });
-const marketClosed = (now: Date) => { const d = now.getUTCDay(); return d === 6 || d === 0; };
+export const marketClosed = (now: Date) => { const d = now.getUTCDay(); return d === 6 || d === 0; };
 
 /** No closed 15-minute bar for this long on a trading day means the feed has stopped (the daily break is one hour). */
 export const STALE_FEED_MS = 90 * 6e4;
@@ -41,7 +41,7 @@ export const STALE_FEED_MS = 90 * 6e4;
 type Score = number | null;
 /** A trend score: one value for every bar, or a series aligned with the 15-minute bars (each bar read with the score it had). */
 export type AsianScores = { daily: Score | Score[]; h4: Score | Score[]; atrD: Score | Score[] };
-const scoreAt = (x: Score | Score[], i: number): Score => (Array.isArray(x) ? (x[i] ?? null) : x);
+export const scoreAt = (x: Score | Score[], i: number): Score => (Array.isArray(x) ? (x[i] ?? null) : x);
 
 /** The Asian rule, for callers that only know that one. */
 export const asianSetup = (m15: Candle[], scores: AsianScores, news: Date[], now: Date, v: Viewer = MN_VIEWER, day?: string): SetupNow =>

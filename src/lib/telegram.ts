@@ -241,7 +241,7 @@ function helpText(u: User, t: T): string {
     t("/sample — жишээ дохио (зураг ба мессеж ямар харагдахыг)", "/sample — a sample signal (what the picture and message look like)"),
     t("/news — дараагийн 3 хоногийн чухал мэдээ", "/news — important releases in the next 3 days"),
     t("/status — одоогийн чиглэл, дараагийн чухал мэдээ", "/status — current bias and the next important release"),
-    t("/brief — өнөөдрийн тойм: үнэ, trend, 3 setup, мэдээ (/brief off — 08:00-ийн тоймыг зогсоох, /brief on — асаах)", "/brief — today's brief: price, trends, the 3 setups, news (/brief off — stop the 08:00 brief, /brief on — turn it back on)"),
+    t("/brief — өнөөдрийн тойм: үнэ, trend, 3 setup, мэдээ (/brief off — 08:00-ийн тойм болон \"setup бэлэн\" мэдэгдлийг зогсоох, /brief on — асаах)", "/brief — today's brief: price, trends, the 3 setups, news (/brief off — stop the 08:00 brief and the \"setup ready\" alerts, /brief on — turn them back on)"),
     t("/stop — дохиог түр зогсоох", "/stop — pause signals"),
     t("/resume — дохиог дахин асаах", "/resume — turn signals back on"),
     t("/reset — site-ын нууц үгээ мартсан бол шинэчлэх холбоос", "/reset — a link to set a new site password if you forgot it"),
@@ -513,7 +513,7 @@ export async function handleUpdate(update: Update, now = new Date()): Promise<vo
     if (arg === "off" || arg === "on") {
       await brief.setBriefOff(u.id, arg === "off");
       await sendMessage(chat, esc(arg === "off"
-        ? t("Өглөөний тоймыг зогсоолоо. Дохио хэвээр ирнэ. Дахин авах бол /brief on.", "The morning brief is off. Signals still arrive. Send /brief on to get it again.")
+        ? t("Өглөөний тойм болон \"setup бэлэн\" мэдэгдлийг зогсоолоо. Дохио хэвээр ирнэ. Дахин авах бол /brief on.", "The morning brief and the \"setup ready\" alerts are off. Signals still arrive. Send /brief on to get them again.")
         : t(`Өглөөний тойм даваа–баасан ${v.ub("08:00")} (${v.zone})-д ирнэ. Зогсоох бол /brief off.`, `The morning brief arrives Monday to Friday at ${v.ub("08:00")} (${v.zone}). Send /brief off to stop it.`)));
       return;
     }

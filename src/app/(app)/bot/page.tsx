@@ -53,6 +53,7 @@ export default async function BotPage({ searchParams }: { searchParams: Promise<
         <div className="min-w-0">
           <h1 className="font-display text-[28px] leading-tight text-zinc-50 sm:text-[32px]">{t("Робот", "Robot")}</h1>
           <p className="mt-1 max-w-prose text-sm text-zinc-400">{t("Робот site-ын Setup дохиог таны MT5 дээр автоматаар арилжаална: Telegram дохиотой яг адил орох үнэ, stop, target.", "The robot trades the site's Setup signals automatically on your own MT5: the same entries, stops and targets as the Telegram signals.")}</p>
+          <p className="mt-1 text-sm"><Link href="/strategies" className="text-amber-400 hover:underline">{t("Өдөрт илүү олон дохио авах уу? → Арга барил сонгох", "More signals a day? → Choose your methods")}</Link></p>
         </div>
         <Link href="/bot/history" className="btn-ghost ml-auto">{t("Дохионы түүх", "Signal history")}</Link>
       </header>

@@ -153,6 +153,8 @@ export const DAY_ROBOT_VERSION = 11;
 export type DayOrderFields = { id: number; dir: number; risk: number; rr: number; ageSec: number; exitAt?: number };
 /** A session setup's order with its own prices (lib/setup/build AsianOrder). */
 export type SessionOrderFields = DayOrderFields & { legacyId: number; entry: number; sl: number; tp: number; size?: number };
+/** Robot v3.80 (protocol 15) is the first that reads an order's 8th field, the size factor; experimental orders need it. */
+export const SIZE_ROBOT_VERSION = 15;
 /** The robot file the site serves (mt5/XauBot.mq5): its version number and the label people see. */
 export const ROBOT_FILE_VERSION = 16;
 export const ROBOT_FILE_LABEL = "3.95";

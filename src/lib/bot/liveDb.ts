@@ -9,9 +9,11 @@ import { recordTick } from "../feed";
 import { hasAccess } from "../access";
 import { mnT, type T } from "../i18n";
 import { parseLocale } from "../prefs";
-import { type Command, type LiveConfig, type Report, type SessionOrderFields, robotLang, MAX_REPORT_CHARS, stoppedCommand, DEFAULT_LIVE_CONFIG, commandFor, hashToken, newToken, parseSimple, reportSchema } from "./live";
+import { type Command, type LiveConfig, type Report, type SessionOrderFields, SIZE_ROBOT_VERSION, robotLang, MAX_REPORT_CHARS, stoppedCommand, DEFAULT_LIVE_CONFIG, commandFor, hashToken, newToken, parseSimple, reportSchema } from "./live";
 import { getReasoning } from "../reasoningLive";
-import { getAsianOrders } from "../setup/build";
+import { getMethodOrders } from "../setup/build";
+import { isExpId } from "../setup/expRules";
+import { retiredMethods, wantsMethod } from "../methods";
 import { sessionOfUbHour, ubHour } from "../time";
 import { deliver, esc, telegramConfigured } from "../telegram";
 import { translator } from "../i18n";
@@ -144,8 +146,17 @@ export async function saveSimpleConfig(userId: string, input: unknown, t: T = mn
  */
 const asSetupSignals = (c: LiveConfig): LiveConfig => ({ ...c, mode: "ASIAN", rule: c.mode === "SCALPER" ? { ...c.rule, lots: c.lots } : c.rule });
 
-async function sessionOrdersAt(now: Date): Promise<SessionOrderFields[]> {
-  try { return await getAsianOrders(now); } catch (e) { console.error("[bot] asian signal failed", e); return []; }
+/**
+ * The live orders of the methods this member chose (/strategies). Experimental orders (size ×0.5) go only to a robot
+ * that reads the size field; an older one would trade them at full size, so it gets the core only.
+ */
+export const ordersFor = <O extends { rule: string }>(orders: O[], owner: Pick<User, "methods">, version: number | undefined, retired: ReadonlySet<string>): O[] =>
+  orders.filter((o) => wantsMethod(owner, o.rule, retired) && (!isExpId(o.rule) || (version ?? 0) >= SIZE_ROBOT_VERSION));
+async function sessionOrdersAt(now: Date, owner: Pick<User, "methods">, version: number | undefined): Promise<SessionOrderFields[]> {
+  try {
+    const [orders, retired] = await Promise.all([getMethodOrders(now), retiredMethods()]);
+    return ordersFor(orders, owner, version, retired);
+  } catch (e) { console.error("[bot] asian signal failed", e); return []; }
 }
 
 export async function startBot(userId: string, now: Date, login?: string): Promise<void> {
@@ -322,7 +333,7 @@ async function syncFor(owner: User, body: unknown, now: Date): Promise<Command |
   if (risk.closeAll) closeAll = true;
   if (r.positions.length === 0) closeAll = false; // nothing left to close
   if (state === "RUNNING" && r.finished) { state = "STOPPED"; stopReason = r.finished; stoppedAt = now; }
-  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, r.account, r.version, lang, await sessionOrdersAt(now));
+  const cmd = commandFor({ state, runId: live.runId, closeAll, config: asSetupSignals(live.config) }, r.account, r.version, lang, await sessionOrdersAt(now, owner, r.version));
   if (state === "RUNNING" && cmd.state === "STOPPED") { state = "STOPPED"; stopReason = cmd.reason; stoppedAt = now; }
 
   const jFrom = await journalFromCached(owner.id, live.login, now);

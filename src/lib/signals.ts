@@ -2,7 +2,9 @@ import "./i18n.server";
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, lt } from "drizzle-orm";
 import { db, schema } from "./db";
 import { hasAccess } from "./access";
-import { ENTRY_FRESH_MS, getSetupsCached, type Setup, type SetupsView } from "./setup/build";
+import { ENTRY_FRESH_MS, getSetupsCached, type AnySetup, type Setup, type SetupsView } from "./setup/build";
+import { EXP_SIZE, isExpId } from "./setup/expRules";
+import { retiredMethods, wantsMethod } from "./methods";
 import { deliver, deliverPhoto, esc, setupLink, siteUrl, telegramConfigured, telegramTiming } from "./telegram";
 import { finalCandles, loadCandles, SYMBOL } from "./ingest/prices";
 import { signalOutcome, type Outcome } from "./signalOutcome";
@@ -34,13 +36,16 @@ const SEND_GAP_MS = 40; // about 25 messages a second, under Telegram's 30 a sec
 export const NEWS_LEAD_MS = 30 * 6e4; // the heads-up goes out up to 30 minutes before a HIGH-impact release
 export const LOT_OZ = 1; // 0.01 lot of XAUUSD is 1 oz, so $1 of price is $1 of profit or loss
 
+/** A setup's name as members see it: an experimental method's carries 🧪. */
+const labelOf = (s: { id?: string; name: string }) => (s.id && isExpId(s.id) ? `🧪 ${s.name}` : s.name);
+
 const notAdvice = (t: T) => `<i>${esc(t("Статистик, санхүүгийн зөвлөгөө биш.", "Statistics, not financial advice."))}</i>`;
 
 /**
  * The Telegram message (HTML parse mode) for a setup that has just become active. `candleAt` is when
  * the bar that triggered it closed; `base` is the site's address for the Setup link.
  */
-export function signalText(s: Setup, candleAt: Date | null, now: Date, v: Viewer = MN_VIEWER, base: string | null = siteUrl()): string {
+export function signalText(s: AnySetup, candleAt: Date | null, now: Date, v: Viewer = MN_VIEWER, base: string | null = siteUrl()): string {
   const { t } = v;
   const entry = s.entry!, stop = s.stop!, target = s.target!;
   const risk = Math.abs(entry - stop) * LOT_OZ;
@@ -54,13 +59,14 @@ export function signalText(s: Setup, candleAt: Date | null, now: Date, v: Viewer
   const link = setupLink(t, base);
   return [
     `${side} XAUUSD`,
-    `<b>${esc(s.name)}</b>`,
+    `<b>${esc(labelOf(s))}</b>`,
+    ...(isExpId(s.id) ? [t(`🧪 Туршилтын арга: ${esc(s.name)} · хэмжээ ×${EXP_SIZE}`, `🧪 Experimental method: ${esc(s.name)} · size ×${EXP_SIZE}`)] : []),
     "",
     t(`Орох: <b>${px(entry)}</b> орчим`, `Entry: around <b>${px(entry)}</b>`),
     `Stop: <b>${px(stop)}</b>`,
     `Target: <b>${px(target)}</b>`,
     t(`0.01 lot: эрсдэл ${usd(risk)}, ашиг ${usd(reward)}${rr === null ? "" : ` · R:R 1 : ${rr.toFixed(1)}`}`, `0.01 lot: risk ${usd(risk)}, reward ${usd(reward)}${rr === null ? "" : ` · R:R 1 : ${rr.toFixed(1)}`}`),
-    ...(s.size && s.size !== 1 ? [s.size > 1
+    ...(!isExpId(s.id) && s.size && s.size !== 1 ? [s.size > 1
       ? t(`Тренд хүчтэй: lot-оо ердийнхөөс ${s.size}× болгоно (робот өөрөө тооцно)`, `Strong trend: size this trade ${s.size}× your usual (the robot does it)`)
       : t(`Тренд сул: lot-оо ердийнхөөс ${s.size}× болгоно (робот өөрөө тооцно)`, `Weak trend: size this trade ${s.size}× your usual (the robot does it)`)] : []),
     "",
@@ -81,10 +87,10 @@ type Send = (chatId: string, text: string) => Promise<boolean>;
 type Push = (userId: string, msg: PushMessage) => Promise<number>;
 
 /** The short notification for a new signal: the side and setup, then the three prices. */
-export function signalPush(s: Pick<Setup, "side" | "name" | "entry" | "stop" | "target">, v: Viewer = MN_VIEWER): PushMessage {
+export function signalPush(s: Pick<Setup, "side" | "name" | "entry" | "stop" | "target"> & { id?: string }, v: Viewer = MN_VIEWER): PushMessage {
   const { t } = v;
   return {
-    title: `${s.side === "BUY" ? "🟢 BUY" : "🔴 SELL"} XAUUSD · ${s.name}`,
+    title: `${s.side === "BUY" ? "🟢 BUY" : "🔴 SELL"} XAUUSD · ${labelOf(s)}`,
     body: t(`Орох ${px(s.entry!)} орчим · Stop ${px(s.stop!)} · Target ${px(s.target!)}`, `Entry around ${px(s.entry!)} · Stop ${px(s.stop!)} · Target ${px(s.target!)}`),
     url: "/setup",
     tag: "signal",
@@ -120,7 +126,11 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
   };
   let created = 0;
   const today = now.toISOString().slice(0, 10);
-  for (const s of view.setups) {
+  const retired = await retiredMethods();
+  // The core rules, then the experimental methods still on; each member gets only the methods they chose.
+  const all: AnySetup[] = [...view.setups, ...(view.exp ?? []).filter((x) => !retired.has(x.id))];
+  const mine = (r: SetupsView, id: string) => [...r.setups, ...(r.exp ?? [])].find((x) => x.id === id && x.status === "ACTIVE");
+  for (const s of all) {
     if (!s.side || s.entry === null || s.stop === null || s.target === null) continue;
     // A live setup is a signal. So is a reading of today that already went active and ended (a missed run can take
     // it from WATCH straight to closed): it is recorded, marked not sent, so it never just vanishes.
@@ -128,9 +138,10 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
     if (!live && !(s.at && s.at.toISOString().slice(0, 10) === today)) continue;
     const at = s.at ?? view.lastCandleAt ?? now; // when the bar that made it active closed (for the message)
     const bar = s.at ?? now; // keyed by the bar, so two runners reading the same bar agree
-    const key = `${s.id}:${bar.toISOString().slice(0, 10)}`; // each rule: once per UTC day
+    // each core rule: once per UTC day; an experimental method can signal again after its trade closed, so per bar
+    const key = isExpId(s.id) ? `${s.id}:${bar.toISOString().slice(0, 16)}` : `${s.id}:${bar.toISOString().slice(0, 10)}`;
     const late = !live || now.getTime() - at.getTime() > STALE_MS;
-    const [row] = await db.insert(schema.signals).values({ key, setupId: s.id, name: s.name, side: s.side, entry: s.entry, stop: s.stop, target: s.target, createdAt: late ? at : now, sentTo: late ? NOT_SENT : 0 }).onConflictDoNothing({ target: schema.signals.key }).returning({ id: schema.signals.id });
+    const [row] = await db.insert(schema.signals).values({ key, setupId: s.id, name: labelOf(s), side: s.side, entry: s.entry, stop: s.stop, target: s.target, createdAt: late ? at : now, sentTo: late ? NOT_SENT : 0 }).onConflictDoNothing({ target: schema.signals.key }).returning({ id: schema.signals.id });
     if (!row) continue;
     created++;
     if (late) {
@@ -140,7 +151,7 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
     const chats = new Set<string>();
     // The picture is drawn once per kind of reader, like the reading itself.
     const pictures = new Map<string, Promise<Buffer | null>>();
-    const picture = (theirs: Setup, v: Viewer) => {
+    const picture = (theirs: AnySetup, v: Viewer) => {
       const key = `${v.locale}|${v.timeZone}`;
       if (!pictures.has(key)) pictures.set(key, reading(v).then((r) => signalPicture(theirs, r.candles, at, v)));
       return pictures.get(key)!;
@@ -148,10 +159,10 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
     let sentTo = 0, failed = 0;
     for (const u of await linkedUsers()) {
       const chat = u.telegramChatId!;
-      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.id)) continue;
+      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.id) || !wantsMethod(u, s.id, retired)) continue;
       chats.add(chat);
       const v = viewer(prefsOf(u));
-      const theirs = (await reading(v)).setups.find((x) => x.id === s.id && x.status === "ACTIVE") ?? s;
+      const theirs = mine(await reading(v), s.id) ?? s;
       try {
         // With no test sender: the picture first (the setup and the expected move), then the full message.
         if (!opts.send) await deliverPhoto(chat, await picture(theirs, v), signalCaption(theirs, v)).catch(() => false);
@@ -163,9 +174,9 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
       await telegramTiming.sleep(SEND_GAP_MS);
     }
     for (const u of await pushUsers()) {
-      if (!hasAccess(u, now) || !wantsSignal(u, s.id)) continue;
+      if (!hasAccess(u, now) || !wantsSignal(u, s.id) || !wantsMethod(u, s.id, retired)) continue;
       const v = viewer(prefsOf(u));
-      const theirs = (await reading(v)).setups.find((x) => x.id === s.id && x.status === "ACTIVE") ?? s;
+      const theirs = mine(await reading(v), s.id) ?? s;
       try { if ((await push(u.id, signalPush(theirs, v))) > 0) sentTo++; } catch (e) { console.warn(`[signals] push failed: ${e instanceof Error ? e.message : e}`); }
     }
     if (failed > 0 && sentTo === 0) {
@@ -269,6 +280,7 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
   let done = 0;
   // Judged on final bars only: the one still forming may yet touch the other side (see finalCandles).
   const closed = finalCandles(bars, "15min", now);
+  const retired = await retiredMethods();
   for (const s of pending) {
     const o = signalOutcome(s, closed, now);
     if (o.kind === "OPEN") continue;
@@ -297,7 +309,7 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
     let sentTo = 0, failed = 0;
     for (const u of await linkedUsers()) {
       const chat = u.telegramChatId!;
-      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.setupId)) continue;
+      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.setupId) || !wantsMethod(u, s.setupId, retired)) continue;
       chats.add(chat);
       const v = viewer(prefsOf(u));
       try { if (await send(chat, await picture(v), resultText(s, o, v))) sentTo++; } catch (e) { failed++; console.warn(`[results] could not send to one chat: ${e instanceof Error ? e.message : e}`); }
@@ -310,9 +322,9 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
 }
 
 /** The short line under a signal's picture; the full message follows it. */
-export function signalCaption(s: Pick<Setup, "side" | "name">, v: Viewer = MN_VIEWER): string {
+export function signalCaption(s: Pick<Setup, "side" | "name"> & { id?: string }, v: Viewer = MN_VIEWER): string {
   const { t } = v;
-  return `${s.side === "BUY" ? "🟢" : "🔴"} <b>${s.side} XAUUSD</b> · ${esc(s.name)} · ${esc(t("шинэ дохио", "new signal"))}`;
+  return `${s.side === "BUY" ? "🟢" : "🔴"} <b>${s.side} XAUUSD</b> · ${esc(labelOf(s))} · ${esc(t("шинэ дохио", "new signal"))}`;
 }
 
 /** A new signal drawn: recent candles, entry, stop and target zones, and an arrow to the target across the hours ahead. */
@@ -342,8 +354,8 @@ export async function runTelegramJobs(now: Date, pricesOk: boolean): Promise<{ s
 }
 
 /** The latest signals, newest first; with `before`, only those recorded before it. Signals never sent are left out unless asked for. */
-export async function listSignals(limit: number, before?: Date, o: { includeUnsent?: boolean } = {}) {
+export async function listSignals(limit: number, before?: Date, o: { includeUnsent?: boolean; setupIds?: readonly string[] } = {}) {
   return db.select().from(schema.signals)
-    .where(and(before ? lt(schema.signals.createdAt, before) : undefined, o.includeUnsent ? undefined : gte(schema.signals.sentTo, 0)))
+    .where(and(before ? lt(schema.signals.createdAt, before) : undefined, o.includeUnsent ? undefined : gte(schema.signals.sentTo, 0), o.setupIds ? inArray(schema.signals.setupId, [...o.setupIds]) : undefined))
     .orderBy(desc(schema.signals.createdAt)).limit(limit);
 }

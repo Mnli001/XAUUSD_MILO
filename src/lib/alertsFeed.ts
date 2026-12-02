@@ -30,7 +30,8 @@ async function latestBarKey(): Promise<string> {
 async function compute(now: Date): Promise<AlertsFeed> {
   const [view, next] = await Promise.all([getSetups(now), getNextHighEvent(now)]);
   return {
-    active: view.setups.filter((s) => s.status === "ACTIVE").map((s) => `${s.id}@${s.at?.toISOString() ?? ""}`),
+    // experimental methods too: the route keeps only the methods the member chose (/strategies)
+    active: [...view.setups, ...(view.exp ?? [])].filter((s) => s.status === "ACTIVE").map((s) => `${s.id}@${s.at?.toISOString() ?? ""}`),
     nextRelease: next ? next.time.toISOString() : null,
   };
 }

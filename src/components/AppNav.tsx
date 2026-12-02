@@ -21,6 +21,8 @@ const moreLinks = (t: T) => [
   ["/drivers", t("Макро", "Macro"), "M4 18l5-6 4 3 7-9M15 6h5v5"],
   ["/journal", t("Журнал", "Journal"), "M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6V3Zm3 5h6M9 12h6M9 16h4"],
   ["/performance", t("Гүйцэтгэл", "Performance"), "M4 19h16M7 16V9m5 7V5m5 11v-4"],
+  ["/method", t("Миний арга барил", "My trading method"), "M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5"],
+  ["/strategies", t("Арга барил сонгох", "Choose methods"), "M5 6h10M5 12h14M5 18h8M18 4l2 2-2 2M16 16l2 2-2 2"],
   ["/plans", t("Багц", "Plans"), "M4 7h16v12H4zM4 7l2-3h12l2 3M9 11h6"],
   ["/glossary", t("Нэр томьёо", "Glossary"), "M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5m0-14v14m0 0A2.5 2.5 0 0 0 7.5 22H19v-5M9 7h6"],
   ["/settings", t("Тохиргоо", "Settings"), "M4 7h9m4 0h3M4 17h3m4 0h9M15 4.5v5M9 14.5v5"],

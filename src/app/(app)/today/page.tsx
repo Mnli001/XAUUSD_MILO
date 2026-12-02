@@ -25,6 +25,8 @@ import { MAX_CONDITION_ALERTS, conditionLabel, listConditionAlerts } from "@/lib
 import type { ReactNode } from "react";
 import { onboardingState, onboardingSteps } from "@/lib/onboarding";
 import { Onboarding } from "@/components/Onboarding";
+import Link from "next/link";
+import { hasFinishedInterview } from "@/lib/methodChat";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -79,6 +81,7 @@ export default async function TodayPage() {
   const [alertRows, devices, condRows] = paid ? await Promise.all([listPriceAlerts(user.id), pushDeviceCount(user.id), listConditionAlerts(user.id)]) : [[], 0, []];
   const conditions = { rows: condRows.map((c) => ({ id: c.id, label: conditionLabel(c, v), lastFired: c.lastFiredAt ? v.dateTime(c.lastFiredAt) : null })), max: MAX_CONDITION_ALERTS };
   const alerts: AlertRow[] = alertRows.map((a) => ({ id: a.id, level: a.level, direction: a.direction === "above" ? "above" : "below", set: v.dateTime(a.createdAt), fired: a.triggeredAt ? v.dateTime(a.triggeredAt) : null, firedPrice: a.triggeredPrice }));
+  const methodDone = await hasFinishedInterview(user.id).catch(() => true); // a failed read hides the card rather than the page
   const steps = onboardingSteps(await onboardingState(user, now).catch(() => ({ demoTraded: true, paid, botTried: true })));
   const highSoon = upcoming.filter((e) => e.impact === "HIGH").map((e) => ({ time: e.time, title: e.title, type: e.type }));
   const cells = hourCells(paid && snap.hourly ? snap.hourly : lockedHourRows(), ubHour(now), highSoon, v);
@@ -111,6 +114,13 @@ export default async function TodayPage() {
       </div>
 
       <Onboarding steps={steps} />
+
+      {!methodDone && (
+        <Link href="/method" className="card flex min-h-12 items-center gap-3 transition-colors hover:bg-zinc-500/10" style={{ borderColor: "var(--hairline-gold)" }}>
+          <span className="min-w-0 flex-1 text-sm text-zinc-100">{t("Таны арга барилыг 2 минутад хэлж өгөөч — бид хамгийн олон хүний хэрэглэдэг аргыг туршиж системд нэмнэ", "Tell us your trading method in 2 minutes — we'll test the methods most members use and add them to the system")}</span>
+          <span aria-hidden className="shrink-0 text-amber-400">→</span>
+        </Link>
+      )}
 
       <SetupsCard setups={paid ? dashSetups ?? [] : null} t={t} />
 

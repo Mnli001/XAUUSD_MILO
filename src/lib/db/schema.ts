@@ -31,6 +31,7 @@ export const users = pgTable("users", {
   quietFrom: integer("quiet_from"), // quiet hours, in the user's time zone: Telegram arrives silently and no push, from this hour…
   quietTo: integer("quiet_to"), // …to this one (may wrap past midnight); both null: off
   briefOff: boolean("brief_off").notNull().default(false), // no 08:00 morning brief on Telegram (/brief off); on by default
+  methods: text("methods").array().notNull().default(sql`'{core}'`), // the trading methods whose signals and robot orders this member gets (lib/methods): "core" and/or "exp-…"
   locale: text("locale").notNull().default("mn"),
   theme: text("theme").notNull().default("dark"),
   timeZone: text("time_zone").notNull().default("Asia/Ulaanbaatar"),
@@ -419,3 +420,16 @@ export const chartDrawings = pgTable("chart_drawings", {
   data: jsonb("data").notNull(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
+
+/** "Таны арга барил": one AI interview about how a member trades; the owner reads the totals at /admin/methods. */
+export const methodInterviews = pgTable("method_interviews", {
+  id: id(),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // kept for the totals when the account is deleted
+  locale: text("locale").notNull(), // mn | en: the language the interview ran in
+  transcript: jsonb("transcript").$type<{ role: "user" | "assistant"; text: string }[]>().notNull().default([]),
+  result: jsonb("result"), // the save_method answer (lib/methodChat MethodResult), once done
+  status: text("status").$type<"open" | "done">().notNull().default("open"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+}, (t) => [index("method_interviews_user").on(t.userId, t.status)]);
+export type MethodInterview = typeof methodInterviews.$inferSelect;

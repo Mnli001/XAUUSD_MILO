@@ -5,6 +5,7 @@ import { ensureAdmin } from "./users";
 import { runTelegramJobs } from "./signals";
 import { sendWeeklyReport, watchFeed } from "./watch";
 import { sendMorningBrief } from "./brief";
+import { sendSetupReady } from "./setupReady";
 import { checkPriceAlerts } from "./priceAlerts";
 import { checkConditionAlerts } from "./conditionAlerts";
 import { ingestMacro } from "./ingest/macro";
@@ -20,6 +21,7 @@ import { startBackupFeed } from "./backupFeed";
 import { beat, reportError, watchFeedMode } from "./monitor";
 import { sendDailyBackup } from "./backup";
 import { sendMonthlyReport } from "./monthly";
+import { reviewMethods } from "./methods";
 
 export type Job = "fast" | "hourly" | "calendar";
 /** When each job last ran: fast = the start of its quarter hour (epoch ms), hourly = "YYYY-MM-DDTHH", calendar = "YYYY-MM-DD" (UTC). */
@@ -65,6 +67,8 @@ export async function run(job: Job, now: Date): Promise<void> {
     // sign-in and other attempt counters whose window ended a day ago
     try { await pruneRateLimits(now); } catch (e) { console.error("[scheduler] rate limit prune failed", e); }
     try { const n = await sweepPayments(now); if (n) console.log(`[scheduler] ${n} late payment(s) activated`); } catch (e) { console.error("[scheduler] payment sweep failed", e); }
+    // an experimental method whose live record has gone bad is stopped, its members moved back to the core
+    try { const n = await reviewMethods(now); if (n) console.log(`[scheduler] ${n} experimental method(s) retired`); } catch (e) { console.error("[scheduler] method review failed", e); }
   }
   if (job === "hourly") {
     // release figures from FRED once they are out, and gold's move after each release
@@ -87,6 +91,8 @@ export async function run(job: Job, now: Date): Promise<void> {
     try { const n = await sendMonthlyReport(now); if (n) console.log(`[scheduler] monthly report sent to ${n}`); } catch (e) { console.error("[scheduler] monthly report failed", e); }
     // 08:00 Ulaanbaatar on weekdays: the morning brief, once a day (the first 15-minute run after 00:00 UTC, after the daily bar is in)
     try { const n = await sendMorningBrief(now); if (n) console.log(`[scheduler] morning brief sent to ${n}`); } catch (e) { console.error("[scheduler] morning brief failed", e); }
+    // each session's range has closed: what its setup now waits for, or why it is out today (once per rule and day)
+    try { const n = await sendSetupReady(now); if (n) console.log(`[scheduler] setup ready: ${n} message(s)`); } catch (e) { console.error("[scheduler] setup ready failed", e); }
   }
 }
 

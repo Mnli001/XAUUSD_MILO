@@ -5,7 +5,8 @@ import { SESSION_IDEAS, RECORD_BALANCE, ideaContext, ideaTrades } from "../bot/i
 import { loadBacktestData } from "../bot/run";
 import { finalCandles, loadCandles, SYMBOL } from "../ingest/prices";
 import { type AsianScores, type SetupHistory, type SetupNow, historyOf, rangeSetup } from "./setups";
-import { type SessionId, type SessionRule, SESSION_RULES, hourUtc } from "./sessionRules";
+import { type SessionId, type SessionRule, SESSION_IDS, SESSION_RULES, hourUtc } from "./sessionRules";
+import { type ExpId, EXP_IDS, EXP_RULES, expSetup, expTrades, isExpId } from "./expRules";
 import { MN_VIEWER, type Viewer } from "../viewer";
 
 export type Setup = SetupNow & {
@@ -15,6 +16,9 @@ export type Setup = SetupNow & {
   history: SetupHistory; // every stored year
   recent: SetupHistory; // the last 12 months
 };
+/** An experimental method read now (lib/setup/expRules), with its record replayed on the stored candles. */
+export type ExpSetup = Omit<Setup, "id"> & { id: ExpId };
+export type AnySetup = Setup | ExpSetup;
 /**
  * The Asian rule replayed in the MT5 Strategy Tester on one broker's own history: dated research, NOT the site's live
  * record and not what the site trades today. The run differs from the live rule: no news filter (release times do
@@ -35,6 +39,8 @@ export type SetupsView = {
   setups: Setup[]; candles: Candle[]; lastCandleAt: Date | null; historyFrom: Date | null;
   /** The daily and 4-hour trend scores (−100…100) the setups read now, from the newest closed bars. */
   trend?: { daily: number | null; h4: number | null };
+  /** The experimental methods (members opt in on /strategies); the pages built on `setups` never see them. */
+  exp?: ExpSetup[];
 };
 
 const CHART_BARS = 128; // 32 hours of 15-minute candles
@@ -44,7 +50,7 @@ const RECORDS_TTL_MS = 6 * 36e5;
 export const LIVE_D1_BARS = 1000;
 export const LIVE_H4_BARS = 2000;
 
-type Records = { historyFrom: Date | null; rows: { all: SetupHistory; recent: SetupHistory }[] };
+type Records = { historyFrom: Date | null; rows: { all: SetupHistory; recent: SetupHistory }[]; exp: { all: SetupHistory; recent: SetupHistory }[] };
 let records: { at: number; value: Promise<Records> } | null = null;
 export const clearSetupCache = () => { records = null; inputsMemo = null; orderMemo = null; };
 
@@ -68,7 +74,12 @@ async function replayRecords(now: Date): Promise<Records> {
     const trades = data.m15.length ? ideaTrades(prepared, idea, RECORD_BALANCE) : [];
     return { all: historyOf(trades), recent: historyOf(trades.filter((t) => t.openedAt.getTime() >= since)) };
   });
-  return { historyFrom: prepared.ready >= 0 ? data.m15[prepared.ready].time : null, rows };
+  const scores = { daily: prepared.ctx.daily, h4: prepared.ctx.h4, atrD: prepared.ctx.atrD };
+  const exp = EXP_RULES.map((rule) => {
+    const trades = prepared.ready < 0 ? [] : expTrades(rule, data.m15, scores, data.news).filter((x) => x.end && x.i >= prepared.ready).map((x) => ({ r: x.end!.r, at: x.at.getTime() }));
+    return { all: historyOf(trades), recent: historyOf(trades.filter((t) => t.at >= since)) };
+  });
+  return { historyFrom: prepared.ready >= 0 ? data.m15[prepared.ready].time : null, rows, exp };
 }
 
 /**
@@ -85,18 +96,20 @@ export const SLIP_R_MAX = 0.3;
  * seconds); `legacyId` is the bar's close alone, the id robots before v3.70 remember. `entry`, `sl`, `tp` are the
  * setup's own prices; `risk` (= |entry − sl|) and `rr` are kept for robots that only take distances.
  */
-export type AsianOrder = { id: number; legacyId: number; rule: SessionId; dir: 1 | -1; risk: number; rr: number; ageSec: number; exitAt?: number; entry: number; sl: number; tp: number; size: number };
+export type AsianOrder = { id: number; legacyId: number; rule: SessionId | ExpId; dir: 1 | -1; risk: number; rr: number; ageSec: number; exitAt?: number; entry: number; sl: number; tp: number; size: number };
 let orderMemo: { at: number; orders: Promise<AsianOrder[]> } | null = null;
+/** The rule part of an order id: the core rules first (their ids as before), then the experimental ones. */
+const ORDER_RULES: readonly string[] = [...SESSION_IDS, ...EXP_IDS];
 const ORDER_TTL_MS = 20_000; // robots sync every second; the reading changes once per 15-minute candle
 export const ORDER_ID_RULE_STEP = 1e10;
 
-export function asianOrderOf(s: Pick<Setup, "status" | "side" | "entry" | "stop" | "target" | "at" | "size"> & { window?: SetupNow["window"]; id?: SessionId }, now: Date): AsianOrder | null {
+export function asianOrderOf(s: Pick<Setup, "status" | "side" | "entry" | "stop" | "target" | "at" | "size"> & { window?: SetupNow["window"]; id?: SessionId | ExpId }, now: Date): AsianOrder | null {
   if (s.status !== "ACTIVE" || !s.side || s.entry === null || s.stop === null || s.target === null || !s.at) return null;
   const risk = Math.round(Math.abs(s.entry - s.stop) * 100) / 100;
   if (!(risk > 0)) return null;
   const rr = Math.round((Math.abs(s.target - s.entry) / Math.abs(s.entry - s.stop)) * 100) / 100;
-  const rule: SessionId = s.id ?? "asian-breakout";
-  const index = Math.max(0, SESSION_RULES.findIndex((r) => r.id === rule));
+  const rule = s.id ?? "asian-breakout";
+  const index = Math.max(0, ORDER_RULES.indexOf(rule));
   const barSec = Math.round(s.at.getTime() / 1000);
   return {
     id: index * ORDER_ID_RULE_STEP + barSec, legacyId: barSec, rule, dir: s.side === "BUY" ? 1 : -1, risk, rr,
@@ -108,13 +121,19 @@ export function asianOrderOf(s: Pick<Setup, "status" | "side" | "entry" | "stop"
 /**
  * Every live setup the robot may take now (each session's rule its own order), newest first; none older than
  * ENTRY_FRESH_MS. Every robot asks every second or two: they share one reading (kept while it runs, too).
+ * Core rules only: the demo bots and anything else that is not filtered per member.
  */
 export async function getAsianOrders(now: Date): Promise<AsianOrder[]> {
+  return (await getMethodOrders(now)).filter((o) => !isExpId(o.rule));
+}
+
+/** getAsianOrders plus the experimental methods' live setups (size EXP_SIZE); the caller filters them per member. */
+export async function getMethodOrders(now: Date): Promise<AsianOrder[]> {
   let memo = orderMemo;
   if (!memo || now.getTime() - memo.at > ORDER_TTL_MS) {
     const mine = {
       at: now.getTime(),
-      orders: getSetupsCached(now).then((view) => view.setups.filter((x) => x.status === "ACTIVE" && x.at).sort((a, b) => b.at!.getTime() - a.at!.getTime())
+      orders: getSetupsCached(now).then((view) => [...view.setups, ...(view.exp ?? [])].filter((x) => x.status === "ACTIVE" && x.at).sort((a, b) => b.at!.getTime() - a.at!.getTime())
         .map((x) => asianOrderOf(x, now)).filter((o): o is AsianOrder => o !== null)),
     };
     memo = orderMemo = mine;
@@ -187,6 +206,7 @@ function present(inp: SetupInputs, now: Date, v: Viewer): SetupsView {
     lastCandleAt: inp.lastCandleAt,
     historyFrom: rec.historyFrom,
     trend: inp.trend,
+    exp: EXP_RULES.map((rule, i) => ({ ...expSetup(rule, bars, scores, news, now, v), id: rule.id, name: rule.name(v), rule: rule.entry(v), history: rec.exp[i].all, recent: rec.exp[i].recent })),
   };
 }
 

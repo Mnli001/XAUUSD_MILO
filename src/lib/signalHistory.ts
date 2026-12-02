@@ -20,8 +20,7 @@ export const PUBLIC_DELAY_MS = 24 * 36e5;
  */
 export async function signalHistory(now: Date, limit = 60, o: { delayMs?: number; includeUnsent?: boolean } = {}): Promise<SignalRow[]> {
   // Only the three session setups the system trades today; signals from retired rules stay in the database but are not shown.
-  const signals = (await listSignals(limit, o.delayMs ? new Date(now.getTime() - o.delayMs) : undefined, { includeUnsent: o.includeUnsent }))
-    .filter((s) => (SESSION_IDS as readonly string[]).includes(s.setupId));
+  const signals = (await listSignals(limit, o.delayMs ? new Date(now.getTime() - o.delayMs) : undefined, { includeUnsent: o.includeUnsent, setupIds: SESSION_IDS }));
   if (signals.length === 0) return [];
   const oldest = Math.min(...signals.map((s) => s.createdAt.getTime()));
   const bars = finalCandles(await loadCandles(SYMBOL, "15min", Math.min(MAX_BARS, Math.ceil((now.getTime() - oldest) / M15) + 8)), "15min", now);

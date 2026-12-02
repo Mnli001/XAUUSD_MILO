@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { hasAccess } from "@/lib/access";
 import { getAlertsFeed } from "@/lib/alertsFeed";
+import { retiredMethods, wantsMethod } from "@/lib/methods";
 
 export const dynamic = "force-dynamic";
 
@@ -14,5 +15,6 @@ export async function GET() {
   const user = await getSessionUser();
   const now = new Date();
   if (!user || !hasAccess(user, now)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  return NextResponse.json(await getAlertsFeed(now));
+  const [feed, retired] = await Promise.all([getAlertsFeed(now), retiredMethods()]);
+  return NextResponse.json({ ...feed, active: feed.active.filter((a) => wantsMethod(user, a.split("@")[0], retired)) });
 }
