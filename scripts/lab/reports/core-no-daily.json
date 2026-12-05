@@ -1,0 +1,196 @@
+{
+  "id": "core-no-daily",
+  "hypothesis": "Without the daily trend filter (4-hour trend only, no minimum daily strength): the first 15-minute close out of the Asian (00–07 UTC), New York opening (12:30–13:30) or second-hour (13:30–14:30) range, in the direction the daily and 4-hour trends agree on, reaches 2–3R before the stop at the range middle.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 426,
+        "exp": 0.0651
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "a4fc88b38cad8cac",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T12:08:36.344Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 426,
+      "perDay": 0.41,
+      "winPct": 44.8,
+      "avgWin": 1.048,
+      "avgLoss": -0.734,
+      "payoff": 1.428,
+      "exp": 0.065,
+      "pf": 1.16,
+      "totalR": 27.7,
+      "maxDd": 11.1,
+      "streak": 8,
+      "t": 1.24,
+      "exp50": 0.042,
+      "total50": 17.8
+    },
+    "oos": {
+      "n": 386,
+      "perDay": 0.59,
+      "winPct": 47.9,
+      "avgWin": 0.932,
+      "avgLoss": -0.743,
+      "payoff": 1.255,
+      "exp": 0.06,
+      "pf": 1.16,
+      "totalR": 23.1,
+      "maxDd": 15.3,
+      "streak": 10,
+      "t": 1.14,
+      "exp50": 0.04,
+      "total50": 15.3
+    },
+    "final": null,
+    "p": 0.024,
+    "mc": {
+      "runs": 10000,
+      "p5": -11.6,
+      "p50": 14.7,
+      "p95": 41.9,
+      "ddP95": 25.2,
+      "ddP95Shuffled": 23.6,
+      "pLoss100": 0.283,
+      "ruin1": 0.0021,
+      "ruin2": 0.0892
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.02"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.043 (386 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 20: -0.064"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": true,
+        "detail": "p = 0.024 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": true,
+        "detail": "losing years (IS + OOS): 2019"
+      },
+      {
+        "name": "long vs short",
+        "pass": false,
+        "detail": "long 450 trades 0.127R avg, short 362 trades -0.017R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.063 → 0.091 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "profit from fewer than 10% of trades",
+        "level": "minor",
+        "detail": "the best 2.3% of OOS trades hold all the net profit"
+      },
+      {
+        "name": "one side carrying everything",
+        "level": "minor",
+        "detail": "long 450 trades 0.127R avg, short 362 trades -0.017R avg"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 20: -0.064"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": false,
+        "detail": "0.04R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": false,
+        "detail": "PF 1.16"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": true,
+        "detail": "p = 0.024"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "3 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": false,
+        "detail": "28.3%"
+      }
+    ],
+    "years": {
+      "2019": -0.7,
+      "2020": 9.2,
+      "2021": 3.8,
+      "2022": 16.6,
+      "2023": 0,
+      "2024": 8.4,
+      "2025": 17
+    },
+    "sides": {
+      "long": {
+        "n": 450,
+        "perDay": 0.27,
+        "winPct": 48.7,
+        "avgWin": 1.056,
+        "avgLoss": -0.754,
+        "payoff": 1.4,
+        "exp": 0.127,
+        "pf": 1.33,
+        "totalR": 57.1,
+        "maxDd": 14,
+        "streak": 10,
+        "t": 2.47,
+        "exp50": 0.105,
+        "total50": 47.2
+      },
+      "short": {
+        "n": 362,
+        "perDay": 0.21,
+        "winPct": 43.4,
+        "avgWin": 0.9,
+        "avgLoss": -0.72,
+        "payoff": 1.251,
+        "exp": -0.017,
+        "pf": 0.96,
+        "totalR": -6.2,
+        "maxDd": 15.4,
+        "streak": 9,
+        "t": -0.32,
+        "exp50": -0.039,
+        "total50": -14.1
+      }
+    },
+    "autopsy": "KILL: out of sample it made 0.06R a trade, not enough to trust. Why: the net profit rests on a handful of trades (the best 2.3% of OOS trades hold all the net profit); only one direction makes money (long 450 trades 0.127R avg, short 362 trades -0.017R avg); without its few best winners it loses (OOS avg R without the best 20: -0.064); it misses \"OOS expectancy > 0.05R at $0.50 spread\" (0.04R); it misses \"OOS PF >= 1.2\" (PF 1.16); it misses \"Monte Carlo P(loss after 100 trades) < 25%\" (28.3%). What would have to be true: the profit would have to be spread over more of the trades; longs and shorts would both have to pay; the typical trade would have to be profitable, not just the outliers; it would have to meet \"OOS expectancy > 0.05R at $0.50 spread\"; it would have to meet \"OOS PF >= 1.2\"; it would have to meet \"Monte Carlo P(loss after 100 trades) < 25%\"."
+  }
+}

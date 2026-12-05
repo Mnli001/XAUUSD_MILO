@@ -108,25 +108,27 @@ describe("member choice", () => {
     expect(shouldPromote(p(30, 1.5, 1.3))).toBe(false); // exactly +0.05R a trade: not above
     expect(shouldPromote(p(30, 30, null))).toBe(true); // no loss at all
   });
-  test("every lab method ships as paper but the one reserve; the reserve replaces a stopped one", () => {
-    expect(EXP_RULES.filter((r) => r.reserve).map((r) => r.id)).toEqual(["london-orb"]);
-    const st = Object.fromEntries([["core", "core"], ...EXP_RULES.map((r) => [r.id, r.reserve ? "reserve" : "paper"])]) as unknown as Statuses;
-    expect(nextReserve(st)).toBe("london-orb");
-    expect(nextReserve({ ...st, "london-orb": "paper" })).toBeNull();
-    expect(expectedPerDay(st)).toBeGreaterThanOrEqual(4); // the owner's 4–5 signals a weekday
+  test("only the lab methods that made money out of sample send; the losers are off for good and none is held in reserve", () => {
+    expect(EXP_RULES.filter((r) => r.reserve)).toEqual([]);
+    expect(EXP_RULES.filter((r) => r.dropped).map((r) => r.id).sort()).toEqual(["asian-fade-london", "inside-day-breakout", "london-orb", "monday-gap-fill", "nr7-breakout", "ny-1500-fade", "overlap-ema-pullback", "pweek-sweep"]);
+    expect(EXP_RULES.filter((r) => !r.dropped).every((r) => BACKTEST[r.id].second.avgR > 0)).toBe(true); // 2023 → after costs
+    const st = Object.fromEntries([["core", "core"], ...EXP_RULES.map((r) => [r.id, r.dropped ? "retired" : "paper"])]) as unknown as Statuses;
+    expect(nextReserve(st)).toBeNull();
+    expect(nextReserve({ ...st, "london-orb": "reserve" })).toBe("london-orb"); // the machinery still works for a future reserve
+    expect(expectedPerDay(st)).toBeGreaterThanOrEqual(2); // 2–3 signals a weekday
     expect(expectedPerDay(st, ["core"])).toBe(BACKTEST.core.perDay);
   });
 });
 
 describe("tier routing and the daily cap", () => {
-  const st = Object.fromEntries([["core", "core"], ...EXP_RULES.map((r) => [r.id, r.reserve ? "reserve" : "paper"])]) as unknown as Statuses;
+  const st = Object.fromEntries([["core", "core"], ...EXP_RULES.map((r) => [r.id, r.dropped ? "retired" : "paper"])]) as unknown as Statuses;
   test("paper goes to everyone who has not muted it, and always to a member whose robot trades it; core follows the robot list", () => {
     expect(wantsNotice({ methods: null }, "exp-ny-orb", st)).toBe(true);
     expect(wantsNotice({ methods: null, paperMuted: true }, "exp-ny-orb", st)).toBe(false);
     expect(wantsNotice({ methods: ["core", "exp-ny-orb"], paperMuted: true }, "exp-ny-orb", st)).toBe(true);
     expect(wantsNotice({ methods: null, paperMuted: true }, "asian-breakout", st)).toBe(true);
     expect(wantsNotice({ methods: ["exp-ny-orb"] }, "asian-breakout", st)).toBe(false);
-    expect(wantsNotice({ methods: null }, "london-orb", st)).toBe(false); // reserve: silent
+    expect(wantsNotice({ methods: null }, "london-orb", st)).toBe(false); // dropped: silent
     expect(wantsNotice({ methods: null }, "exp-ny-orb", { ...st, "exp-ny-orb": "retired" })).toBe(false);
     expect(wantsNotice({ methods: null, paperMuted: true }, "exp-ny-orb", { ...st, "exp-ny-orb": "promoted" })).toBe(true);
     // the robot still takes only its own list
@@ -135,8 +137,8 @@ describe("tier routing and the daily cap", () => {
   test(`at most ${DAILY_CAP} a day: paper is held back past the cap, the core never`, () => {
     const u = { methods: null };
     const at = (h: number) => new Date(Date.UTC(2026, 11, 8, h));
-    const paper = ["exp-ny-orb", "exp-smc-ob", "exp-rsi-pullback", "pdhl-breakout-h4", "shanghai-open-breakout", "overlap-ema-pullback"].map((id, i) => ({ setupId: id, createdAt: at(i + 1) }));
-    const seventh = { setupId: "pweek-sweep", createdAt: at(10) };
+    const paper = ["exp-ny-orb", "exp-smc-ob", "exp-rsi-pullback", "pdhl-breakout-h4", "shanghai-open-breakout", "late-trend-drift"].map((id, i) => ({ setupId: id, createdAt: at(i + 1) }));
+    const seventh = { setupId: "exp-rsi-pullback", createdAt: at(10) };
     expect(paper.every((x, i) => underCap(u, x, paper.slice(0, i), st))).toBe(true);
     expect(underCap(u, seventh, paper, st)).toBe(false);
     expect(underCap(u, { setupId: "ny-open-breakout", createdAt: at(11) }, [...paper, seventh], st)).toBe(true);
@@ -202,7 +204,7 @@ describe("delivery, promoting and stopping (database)", () => {
     expect(await emitSignals(new Date(now.getTime() + 864e5), { view: view([{ ...exp, at: new Date(now.getTime() + 864e5 - 5 * 6e4) }]), send })).toBe(0);
     expect(sent.every((s) => s.text.includes("NY open"))).toBe(true);
   });
-  test("admin only; stopping moves robots back to the core, brings in the reserve and tells each member once", async () => {
+  test("admin only; stopping moves robots back to the core and tells each member once; a dropped method stays off", async () => {
     const member = await makeUser("m@x.mn");
     await expect(setMethodStatus(member.id, "exp-ny-orb", "retired", now, send)).rejects.toThrow("admin only");
     const admin = await makeUser("adm@x.mn", "ADMIN");
@@ -212,8 +214,9 @@ describe("delivery, promoting and stopping (database)", () => {
     expect(await methodsOf("c@x.mn")).toEqual(["core"]);
     expect(sent.map((s) => s.chat).sort()).toEqual(["111", "222", "333"]); // the ones who were getting it
     expect(sent[0].text).toContain("зогслоо");
-    expect(sent[0].text).toContain("Лондонгийн нээлтийн breakout");
-    expect((await methodStatuses())["london-orb"]).toBe("paper");
+    expect(sent[0].text).not.toContain("Лондонгийн нээлтийн breakout"); // no reserve to bring in
+    await setMethodStatus(admin.id, "london-orb", "active", now, send);
+    expect((await methodStatuses())["london-orb"]).toBe("retired");
     await setMethodStatus(admin.id, "exp-ny-orb", "retired", now, send);
     expect(sent).toHaveLength(3); // once
     expect(await saveMethods(member.id, ["exp-ny-orb"])).toEqual({ error: "retired" });
@@ -221,11 +224,11 @@ describe("delivery, promoting and stopping (database)", () => {
     expect(await methodsOf("b@x.mn")).toEqual(["core"]); // restoring does not opt robots back in
     expect(await saveMethods(member.id, ["exp-ny-orb"])).toEqual({});
   });
-  test("the scheduler's review stops a method below −8R and replaces it", async () => {
+  test("the scheduler's review stops a method below −8R", async () => {
     const later = await insertTrades("pdhl-breakout-h4", 9, false);
     expect(await reviewMethods(later, send)).toBe(1);
     const st = await methodStatuses();
-    expect([st["pdhl-breakout-h4"], st["london-orb"]]).toEqual(["retired", "paper"]);
+    expect([st["pdhl-breakout-h4"], st["london-orb"]]).toEqual(["retired", "retired"]);
     expect(sent.map((s) => s.chat).sort()).toEqual(["111", "222"]); // c and d muted paper
     expect(await reviewMethods(later, send)).toBe(0);
   });

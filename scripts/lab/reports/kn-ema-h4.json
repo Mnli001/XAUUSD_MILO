@@ -1,0 +1,402 @@
+{
+  "id": "kn-ema-h4",
+  "hypothesis": "On the 4-hour chart, EMA 5 crossing EMA 13 (the KN Smart TP SL indicator) with a 1.5 x ATR(14) stop reaches its R target before the stop more often than costs allow.",
+  "grid": {
+    "rr": [
+      1,
+      2,
+      3
+    ],
+    "trend": [
+      "none",
+      "h4",
+      "both"
+    ],
+    "session": [
+      "all",
+      "ldn-ny"
+    ]
+  },
+  "selection": {
+    "best": {
+      "rr": 3,
+      "trend": "both",
+      "session": "ldn-ny"
+    },
+    "rows": [
+      {
+        "params": {
+          "rr": 1,
+          "trend": "none",
+          "session": "all"
+        },
+        "n": 224,
+        "exp": 0.0232
+      },
+      {
+        "params": {
+          "rr": 1,
+          "trend": "none",
+          "session": "ldn-ny"
+        },
+        "n": 160,
+        "exp": -0.0122
+      },
+      {
+        "params": {
+          "rr": 1,
+          "trend": "h4",
+          "session": "all"
+        },
+        "n": 117,
+        "exp": 0.0458
+      },
+      {
+        "params": {
+          "rr": 1,
+          "trend": "h4",
+          "session": "ldn-ny"
+        },
+        "n": 77,
+        "exp": 0.0593
+      },
+      {
+        "params": {
+          "rr": 1,
+          "trend": "both",
+          "session": "all"
+        },
+        "n": 96,
+        "exp": 0.1565
+      },
+      {
+        "params": {
+          "rr": 1,
+          "trend": "both",
+          "session": "ldn-ny"
+        },
+        "n": 59,
+        "exp": 0.1541
+      },
+      {
+        "params": {
+          "rr": 2,
+          "trend": "none",
+          "session": "all"
+        },
+        "n": 175,
+        "exp": -0.0247
+      },
+      {
+        "params": {
+          "rr": 2,
+          "trend": "none",
+          "session": "ldn-ny"
+        },
+        "n": 133,
+        "exp": -0.0145
+      },
+      {
+        "params": {
+          "rr": 2,
+          "trend": "h4",
+          "session": "all"
+        },
+        "n": 109,
+        "exp": 0.0197
+      },
+      {
+        "params": {
+          "rr": 2,
+          "trend": "h4",
+          "session": "ldn-ny"
+        },
+        "n": 73,
+        "exp": 0.0839
+      },
+      {
+        "params": {
+          "rr": 2,
+          "trend": "both",
+          "session": "all"
+        },
+        "n": 90,
+        "exp": 0.175
+      },
+      {
+        "params": {
+          "rr": 2,
+          "trend": "both",
+          "session": "ldn-ny"
+        },
+        "n": 55,
+        "exp": 0.2302
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "none",
+          "session": "all"
+        },
+        "n": 168,
+        "exp": -0.053
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "none",
+          "session": "ldn-ny"
+        },
+        "n": 132,
+        "exp": 0.1034
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "h4",
+          "session": "all"
+        },
+        "n": 107,
+        "exp": -0.0327
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "h4",
+          "session": "ldn-ny"
+        },
+        "n": 72,
+        "exp": 0.1272
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "both",
+          "session": "all"
+        },
+        "n": 88,
+        "exp": 0.1309
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "both",
+          "session": "ldn-ny"
+        },
+        "n": 54,
+        "exp": 0.2798
+      }
+    ],
+    "neighbours": [
+      {
+        "params": {
+          "rr": 2,
+          "trend": "both",
+          "session": "ldn-ny"
+        },
+        "exp": 0.2302
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "h4",
+          "session": "ldn-ny"
+        },
+        "exp": 0.1272
+      },
+      {
+        "params": {
+          "rr": 3,
+          "trend": "both",
+          "session": "all"
+        },
+        "exp": 0.1309
+      }
+    ],
+    "fragile": false
+  },
+  "defHash": "9f353ea7b73d4ff6",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T12:16:47.684Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 54,
+      "perDay": 0.05,
+      "winPct": 38.9,
+      "avgWin": 2.283,
+      "avgLoss": -0.995,
+      "payoff": 2.294,
+      "exp": 0.28,
+      "pf": 1.46,
+      "totalR": 15.1,
+      "maxDd": 8,
+      "streak": 6,
+      "t": 1.19,
+      "exp50": 0.264,
+      "total50": 14.2
+    },
+    "oos": {
+      "n": 44,
+      "perDay": 0.07,
+      "winPct": 38.6,
+      "avgWin": 2.382,
+      "avgLoss": -0.989,
+      "payoff": 2.409,
+      "exp": 0.314,
+      "pf": 1.52,
+      "totalR": 13.8,
+      "maxDd": 6.1,
+      "streak": 6,
+      "t": 1.19,
+      "exp50": 0.301,
+      "total50": 13.2
+    },
+    "final": null,
+    "p": 0.1059,
+    "mc": {
+      "runs": 10000,
+      "p5": 34.4,
+      "p50": 78.1,
+      "p95": 123.1,
+      "ddP95": 22.6,
+      "ddP95Shuffled": 11.3,
+      "pLoss100": 0.032,
+      "ruin1": 0.0001,
+      "ruin2": 0.0195
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.289"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.313 (44 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": true,
+        "detail": "OOS avg R without the best 3: 0.118"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": false,
+        "detail": "p = 0.1059 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2019, 2021, 2024"
+      },
+      {
+        "name": "long vs short",
+        "pass": false,
+        "detail": "long 65 trades 0.512R avg, short 33 trades -0.133R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.295 → 0.443 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "fewer than 150 trades",
+        "level": "fatal",
+        "detail": "98 trades in IS + OOS"
+      },
+      {
+        "name": "p-value > 0.05",
+        "level": "criterion",
+        "detail": "p = 0.1059"
+      },
+      {
+        "name": "one side carrying everything",
+        "level": "minor",
+        "detail": "long 65 trades 0.512R avg, short 33 trades -0.133R avg"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2019, 2021, 2024"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.301R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.52"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": false,
+        "detail": "p = 0.1059"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "2 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "3.2%"
+      }
+    ],
+    "years": {
+      "2019": -1.6,
+      "2020": 6.3,
+      "2021": -1.1,
+      "2022": 12.9,
+      "2023": 4.6,
+      "2024": -2,
+      "2025": 12
+    },
+    "sides": {
+      "long": {
+        "n": 65,
+        "perDay": 0.04,
+        "winPct": 43.1,
+        "avgWin": 2.483,
+        "avgLoss": -0.979,
+        "payoff": 2.536,
+        "exp": 0.512,
+        "pf": 1.92,
+        "totalR": 33.3,
+        "maxDd": 6.6,
+        "streak": 7,
+        "t": 2.26,
+        "exp50": 0.499,
+        "total50": 32.4
+      },
+      "short": {
+        "n": 33,
+        "perDay": 0.02,
+        "winPct": 30.3,
+        "avgWin": 1.891,
+        "avgLoss": -1.013,
+        "payoff": 1.866,
+        "exp": -0.133,
+        "pf": 0.81,
+        "totalR": -4.4,
+        "maxDd": 8.4,
+        "streak": 8,
+        "t": -0.53,
+        "exp50": -0.149,
+        "total50": -4.9
+      }
+    },
+    "autopsy": "KILL: out of sample it made 0.314R a trade, not enough to trust. Why: there are too few trades to tell an edge from luck (98 trades in IS + OOS); random trades at the same hours do about as well (p = 0.1059); only one direction makes money (long 65 trades 0.512R avg, short 33 trades -0.133R avg); it lost money in more than one year (losing years (IS + OOS): 2019, 2021, 2024). What would have to be true: the setup would have to fire at least 150 times in 2019 → mid-2025; the real trades would have to beat 95% of random ones; longs and shorts would both have to pay; no more than one year in 2019 → mid-2025 could be a loser."
+  }
+}

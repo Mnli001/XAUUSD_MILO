@@ -4655,5 +4655,502 @@
       "more than one losing year"
     ],
     "at": "2026-12-05T09:20:00.813Z"
+  },
+  {
+    "id": "core-no-daily",
+    "hypothesis": "Without the daily trend filter (4-hour trend only, no minimum daily strength): the first 15-minute close out of the Asian (00–07 UTC), New York opening (12:30–13:30) or second-hour (13:30–14:30) range, in the direction the daily and 4-hour trends agree on, reaches 2–3R before the stop at the range middle.",
+    "params": {},
+    "grid": {},
+    "defHash": "a4fc88b38cad8cac",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 426,
+        "perDay": 0.41,
+        "winPct": 44.8,
+        "avgWin": 1.048,
+        "avgLoss": -0.734,
+        "payoff": 1.428,
+        "exp": 0.065,
+        "pf": 1.16,
+        "totalR": 27.7,
+        "maxDd": 11.1,
+        "streak": 8,
+        "t": 1.24,
+        "exp50": 0.042,
+        "total50": 17.8
+      },
+      "oos": {
+        "n": 386,
+        "perDay": 0.59,
+        "winPct": 47.9,
+        "avgWin": 0.932,
+        "avgLoss": -0.743,
+        "payoff": 1.255,
+        "exp": 0.06,
+        "pf": 1.16,
+        "totalR": 23.1,
+        "maxDd": 15.3,
+        "streak": 10,
+        "t": 1.14,
+        "exp50": 0.04,
+        "total50": 15.3
+      },
+      "final": null,
+      "p": 0.024,
+      "mc": {
+        "runs": 10000,
+        "p5": -11.6,
+        "p50": 14.7,
+        "p95": 41.9,
+        "ddP95": 25.2,
+        "ddP95Shuffled": 23.6,
+        "pLoss100": 0.283,
+        "ruin1": 0.0021,
+        "ruin2": 0.0892
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "one side carrying everything",
+      "dies without the top 5% winners"
+    ],
+    "at": "2026-12-05T12:08:36.344Z"
+  },
+  {
+    "id": "core-no-h4",
+    "hypothesis": "Without the 4-hour filter (daily trend only): the first 15-minute close out of the Asian (00–07 UTC), New York opening (12:30–13:30) or second-hour (13:30–14:30) range, in the direction the daily and 4-hour trends agree on, reaches 2–3R before the stop at the range middle.",
+    "params": {},
+    "grid": {},
+    "defHash": "f278f3868f059b9c",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 258,
+        "perDay": 0.25,
+        "winPct": 46.5,
+        "avgWin": 1.148,
+        "avgLoss": -0.857,
+        "payoff": 1.339,
+        "exp": 0.075,
+        "pf": 1.16,
+        "totalR": 19.5,
+        "maxDd": 15.1,
+        "streak": 9,
+        "t": 1.03,
+        "exp50": 0.051,
+        "total50": 13.1
+      },
+      "oos": {
+        "n": 243,
+        "perDay": 0.37,
+        "winPct": 49,
+        "avgWin": 1.175,
+        "avgLoss": -0.823,
+        "payoff": 1.428,
+        "exp": 0.156,
+        "pf": 1.37,
+        "totalR": 37.8,
+        "maxDd": 11.5,
+        "streak": 9,
+        "t": 2.05,
+        "exp50": 0.134,
+        "total50": 32.6
+      },
+      "final": null,
+      "p": 0.003,
+      "mc": {
+        "runs": 10000,
+        "p5": 7.5,
+        "p50": 38.6,
+        "p95": 69.7,
+        "ddP95": 19.7,
+        "ddP95Shuffled": 16.6,
+        "pLoss100": 0.096,
+        "ruin1": 0.0001,
+        "ruin2": 0.015
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T12:08:44.380Z"
+  },
+  {
+    "id": "kn-ema-h1",
+    "hypothesis": "On the h1 chart, EMA 5 crossing EMA 13 (the KN Smart TP SL indicator) with a 1.5 x ATR(14) stop reaches its R target before the stop more often than costs allow.",
+    "params": {
+      "rr": 2,
+      "trend": "h4",
+      "session": "ldn-ny"
+    },
+    "grid": {
+      "rr": [
+        1,
+        2,
+        3
+      ],
+      "trend": [
+        "none",
+        "h4",
+        "both"
+      ],
+      "session": [
+        "all",
+        "ldn-ny"
+      ]
+    },
+    "defHash": "6eec1b28c43373b6",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 263,
+        "perDay": 0.25,
+        "winPct": 39.5,
+        "avgWin": 1.782,
+        "avgLoss": -1.059,
+        "payoff": 1.683,
+        "exp": 0.065,
+        "pf": 1.1,
+        "totalR": 17,
+        "maxDd": 20.2,
+        "streak": 7,
+        "t": 0.74,
+        "exp50": 0.033,
+        "total50": 8.8
+      },
+      "oos": {
+        "n": 208,
+        "perDay": 0.32,
+        "winPct": 33.2,
+        "avgWin": 1.871,
+        "avgLoss": -1.056,
+        "payoff": 1.771,
+        "exp": -0.085,
+        "pf": 0.88,
+        "totalR": -17.8,
+        "maxDd": 23.2,
+        "streak": 8,
+        "t": -0.88,
+        "exp50": -0.112,
+        "total50": -23.4
+      },
+      "final": null,
+      "p": 0.6653,
+      "mc": {
+        "runs": 10000,
+        "p5": -56.7,
+        "p50": -21.7,
+        "p95": 15,
+        "ddP95": 64.8,
+        "ddP95Shuffled": 41.6,
+        "pLoss100": 0.733,
+        "ruin1": 0.4044,
+        "ruin2": 0.7982
+      }
+    },
+    "flags": [
+      "martingale / grid / no-stop (a loss beyond 1.5R)",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T12:12:10.084Z"
+  },
+  {
+    "id": "kn-ema-m15",
+    "hypothesis": "On the m15 chart, EMA 5 crossing EMA 13 (the KN Smart TP SL indicator) with a 1.5 x ATR(14) stop reaches its R target before the stop more often than costs allow.",
+    "params": {
+      "rr": 3,
+      "trend": "both",
+      "session": "ldn-ny"
+    },
+    "grid": {
+      "rr": [
+        1,
+        2,
+        3
+      ],
+      "trend": [
+        "none",
+        "h4",
+        "both"
+      ],
+      "session": [
+        "all",
+        "ldn-ny"
+      ]
+    },
+    "defHash": "d33b1ccdb7906292",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 749,
+        "perDay": 0.72,
+        "winPct": 30.2,
+        "avgWin": 2.56,
+        "avgLoss": -1.104,
+        "payoff": 2.318,
+        "exp": 0.001,
+        "pf": 1,
+        "totalR": 0.9,
+        "maxDd": 77.4,
+        "streak": 18,
+        "t": 0.02,
+        "exp50": -0.058,
+        "total50": -43.8
+      },
+      "oos": {
+        "n": 589,
+        "perDay": 0.9,
+        "winPct": 26.7,
+        "avgWin": 2.598,
+        "avgLoss": -1.103,
+        "payoff": 2.356,
+        "exp": -0.116,
+        "pf": 0.86,
+        "totalR": -68.6,
+        "maxDd": 68.6,
+        "streak": 18,
+        "t": -1.68,
+        "exp50": -0.169,
+        "total50": -99.6
+      },
+      "final": null,
+      "p": 0.5554,
+      "mc": {
+        "runs": 10000,
+        "p5": -72.8,
+        "p50": -29.5,
+        "p95": 15.1,
+        "ddP95": 81,
+        "ddP95Shuffled": 107.2,
+        "pLoss100": 0.757,
+        "ruin1": 0.5873,
+        "ruin2": 0.8809
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T12:12:19.918Z"
+  },
+  {
+    "id": "kn-ema-h4",
+    "hypothesis": "On the 4-hour chart, EMA 5 crossing EMA 13 (the KN Smart TP SL indicator) with a 1.5 x ATR(14) stop reaches its R target before the stop more often than costs allow.",
+    "params": {
+      "rr": 3,
+      "trend": "both",
+      "session": "ldn-ny"
+    },
+    "grid": {
+      "rr": [
+        1,
+        2,
+        3
+      ],
+      "trend": [
+        "none",
+        "h4",
+        "both"
+      ],
+      "session": [
+        "all",
+        "ldn-ny"
+      ]
+    },
+    "defHash": "9f353ea7b73d4ff6",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 54,
+        "perDay": 0.05,
+        "winPct": 38.9,
+        "avgWin": 2.283,
+        "avgLoss": -0.995,
+        "payoff": 2.294,
+        "exp": 0.28,
+        "pf": 1.46,
+        "totalR": 15.1,
+        "maxDd": 8,
+        "streak": 6,
+        "t": 1.19,
+        "exp50": 0.264,
+        "total50": 14.2
+      },
+      "oos": {
+        "n": 44,
+        "perDay": 0.07,
+        "winPct": 38.6,
+        "avgWin": 2.382,
+        "avgLoss": -0.989,
+        "payoff": 2.409,
+        "exp": 0.314,
+        "pf": 1.52,
+        "totalR": 13.8,
+        "maxDd": 6.1,
+        "streak": 6,
+        "t": 1.19,
+        "exp50": 0.301,
+        "total50": 13.2
+      },
+      "final": null,
+      "p": 0.1059,
+      "mc": {
+        "runs": 10000,
+        "p5": 34.4,
+        "p50": 78.1,
+        "p95": 123.1,
+        "ddP95": 22.6,
+        "ddP95Shuffled": 11.3,
+        "pLoss100": 0.032,
+        "ruin1": 0.0001,
+        "ruin2": 0.0195
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "one side carrying everything",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T12:16:47.684Z"
+  },
+  {
+    "id": "kn-ema-d1",
+    "hypothesis": "On the daily chart, EMA 5 crossing EMA 13 (the KN Smart TP SL indicator) with a 1.5 x ATR(14) stop reaches its R target before the stop more often than costs allow.",
+    "params": {
+      "rr": 1,
+      "trend": "none",
+      "session": "all"
+    },
+    "grid": {
+      "rr": [
+        1,
+        2,
+        3
+      ],
+      "trend": [
+        "none",
+        "h4",
+        "both"
+      ],
+      "session": [
+        "all",
+        "ldn-ny"
+      ]
+    },
+    "defHash": "0d8ef9b160d26394",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 39,
+        "perDay": 0.04,
+        "winPct": 64.1,
+        "avgWin": 0.787,
+        "avgLoss": -0.908,
+        "payoff": 0.867,
+        "exp": 0.178,
+        "pf": 1.55,
+        "totalR": 7,
+        "maxDd": 3.2,
+        "streak": 4,
+        "t": 1.26,
+        "exp50": 0.173,
+        "total50": 6.7
+      },
+      "oos": {
+        "n": 41,
+        "perDay": 0.06,
+        "winPct": 61,
+        "avgWin": 0.884,
+        "avgLoss": -0.963,
+        "payoff": 0.917,
+        "exp": 0.163,
+        "pf": 1.43,
+        "totalR": 6.7,
+        "maxDd": 4.1,
+        "streak": 3,
+        "t": 1.1,
+        "exp50": 0.158,
+        "total50": 6.5
+      },
+      "final": null,
+      "p": 0.1279,
+      "mc": {
+        "runs": 10000,
+        "p5": 16.2,
+        "p50": 40.6,
+        "p95": 65.1,
+        "ddP95": 14.3,
+        "ddP95Shuffled": 6.4,
+        "pLoss100": 0.045,
+        "ruin1": 0,
+        "ruin2": 0.002
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "FRAGILE params"
+    ],
+    "at": "2026-12-05T12:16:54.529Z"
   }
 ]

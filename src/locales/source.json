@@ -985,8 +985,8 @@
   "file": "src/app/(app)/strategies/page.tsx"
  },
  {
-  "h": "ab65e2bc",
-  "en": "Order: methods with 10+ live trades by live total R, the rest by backtest average R. A paper method is promoted to ✅ Proven live on its own at {0}+ live trades with PF {1}+ and an average above +{2}R. It stops at a PF under {3} over {4}+ trades, below {5}R in all, or at a drawdown past its Monte Carlo 95th percentile, and the next method in reserve takes its place. Only robot v3.80 or newer takes paper orders. Statistics, not financial advice.",
+  "h": "c1b4e2f6",
+  "en": "Order: methods with 10+ live trades by live total R, the rest by backtest average R. A paper method is promoted to ✅ Proven live on its own at {0}+ live trades with PF {1}+ and an average above +{2}R. It stops at a PF under {3} over {4}+ trades, below {5}R in all, or at a drawdown past its Monte Carlo 95th percentile. Only robot v3.80 or newer takes paper orders. Statistics, not financial advice.",
   "file": "src/app/(app)/strategies/page.tsx"
  },
  {
@@ -6210,6 +6210,11 @@
   "file": "src/components/SignalsBoard.tsx"
  },
  {
+  "h": "3cd1dd9d",
+  "en": "Backtest R/trade",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
   "h": "6e8262f9",
   "en": "Win",
   "file": "src/components/SignalsBoard.tsx"
@@ -6222,11 +6227,6 @@
  {
   "h": "73fb0ba1",
   "en": "Last 20",
-  "file": "src/components/SignalsBoard.tsx"
- },
- {
-  "h": "3cd1dd9d",
-  "en": "Backtest R/trade",
   "file": "src/components/SignalsBoard.tsx"
  },
  {

@@ -42,6 +42,7 @@ export type ExpRule = {
   /** Lab out-of-sample (2023-01 → 2025-06, after costs): average R and signals per weekday (scripts/lab/ledger.json). */
   oos: { exp: number; perDay: number };
   reserve?: true; // held back until a stopped method frees a place
+  dropped?: true; // lost money out of sample in the lab: switched off for good, whatever is stored
   days?: readonly number[]; // UTC weekdays it can signal on (all when absent)
 };
 
@@ -335,7 +336,7 @@ export const EXP_RULES: readonly ExpRule[] = [
     why: (v, d) => (d > 0 ? v.t("Хүчтэй өсөх trend өдөр, үнэ өдрийн оргилын ойролцоо хаагдав", "Strong up day, price closed near the day's high") : v.t("Хүчтэй буурах trend өдөр, үнэ өдрийн ёроолын ойролцоо хаагдав", "Strong down day, price closed near the day's low")),
   },
   {
-    id: "monday-gap-fill", lab: KILL("monday-gap-fill"), oos: { exp: 0.06, perDay: 0.09 }, from: 0, to: 0.25, exit: "same20", signals: mondayGapSignals, days: [1],
+    id: "monday-gap-fill", lab: KILL("monday-gap-fill"), dropped: true, oos: { exp: 0.06, perDay: 0.09 }, from: 0, to: 0.25, exit: "same20", signals: mondayGapSignals, days: [1],
     name: (v) => v.t("Даваа гарагийн gap нөхөлт", "Monday gap fill"),
     entry: (v) => v.t(`Даваа гарагийн ${at(v, 0)} (${v.zone}) лааны хаалт баасан гарагийн хаалтаас өдрийн ATR-ийн 0.1-ээс хол байвал баасны хаалт руу чиглэн орно. Target баасны хаалт, stop gap-ийн хэмжээгээр цааш.`, `When Monday's ${at(v, 0)} (${v.zone}) candle closes at least 0.1 daily ATR from Friday's close, trade back toward it. Target Friday's close, stop one gap beyond.`),
     why: (v, d) => (d > 0 ? v.t("Даваа гарагт доош gap: баасны хаалт руу буцахыг хүлээнэ", "Monday gap down: expecting a return to Friday's close") : v.t("Даваа гарагт дээш gap: баасны хаалт руу буцахыг хүлээнэ", "Monday gap up: expecting a return to Friday's close")),
@@ -353,43 +354,43 @@ export const EXP_RULES: readonly ExpRule[] = [
     why: (v, d) => (d > 0 ? v.t("Өчигдрийн оргилыг дээш эвдэв, 4ц trend өсөх", "Broke yesterday's high, 4h trend up") : v.t("Өчигдрийн ёроолыг доош эвдэв, 4ц trend буурах", "Broke yesterday's low, 4h trend down")),
   },
   {
-    id: "pweek-sweep", lab: KILL("pweek-sweep"), oos: { exp: -0.057, perDay: 0.27 }, from: 7, to: 18, exit: "same20", signals: pweekSignals,
+    id: "pweek-sweep", lab: KILL("pweek-sweep"), dropped: true, oos: { exp: -0.057, perDay: 0.27 }, from: 7, to: 18, exit: "same20", signals: pweekSignals,
     name: (v) => v.t("Өмнөх 7 хоногийн оргил/ёроолын sweep", "Last week's high/low sweep"),
     entry: (v) => v.t(`${at(v, 7)}–${at(v, 18)} (${v.zone}) цагт үнэ өмнөх 7 хоногийн оргилоос дээш (ёроолоос доош) гараад тэр лаа дотогшоо хаагдвал эсрэг чиглэлд орно. Stop өнөөдрийн оргил (ёроол)-ын цаана, target 2R.`, `Between ${at(v, 7)} and ${at(v, 18)} (${v.zone}), a candle that runs past last week's high (low) and closes back inside is faded. Stop beyond today's extreme, target 2R.`),
     why: (v, d) => (d > 0 ? v.t("Өмнөх 7 хоногийн ёроолоос доош гараад буцаж хаагдав (хуурамч эвдрэл)", "Ran under last week's low and closed back inside (false break)") : v.t("Өмнөх 7 хоногийн оргилоос дээш гараад буцаж хаагдав (хуурамч эвдрэл)", "Ran over last week's high and closed back inside (false break)")),
   },
   {
-    id: "ny-1500-fade", lab: KILL("ny-1500-fade"), oos: { exp: -0.102, perDay: 0.26 }, from: 14.75, to: 15, exit: "same20", signals: ny1500Signals,
+    id: "ny-1500-fade", lab: KILL("ny-1500-fade"), dropped: true, oos: { exp: -0.102, perDay: 0.26 }, from: 14.75, to: 15, exit: "same20", signals: ny1500Signals,
     name: (v) => v.t("Нью-Йоркийн огцом хөдөлгөөний эсрэг", "New York spike fade"),
     entry: (v) => v.t(`${at(v, 13.5)}-аас ${at(v, 15)} (${v.zone}) хүртэл үнэ өдрийн ATR-ийн 0.3-аас их хөдөлсөн бол ${at(v, 15)}-ийн хаалтаар эсрэг чиглэлд орно. Stop тэр хугацааны оргил (ёроол)-ын цаана, target 2R.`, `When price has moved at least 0.3 daily ATR from ${at(v, 13.5)} to ${at(v, 15)} (${v.zone}), fade it at the ${at(v, 15)} close. Stop beyond that move's extreme, target 2R.`),
     why: (v, d) => (d > 0 ? v.t("Нью-Йоркийн нээлтээс хойш хэт хурдан унасан: эсрэг чиглэлд", "Fell too fast since the New York open: fading it") : v.t("Нью-Йоркийн нээлтээс хойш хэт хурдан өссөн: эсрэг чиглэлд", "Rose too fast since the New York open: fading it")),
   },
   {
-    id: "inside-day-breakout", lab: KILL("inside-day-breakout"), oos: { exp: -0.116, perDay: 0.09 }, from: 7, to: 17, exit: "same20", signals: narrowDayBreak(insideDay, true, 2),
+    id: "inside-day-breakout", lab: KILL("inside-day-breakout"), dropped: true, oos: { exp: -0.116, perDay: 0.09 }, from: 7, to: 17, exit: "same20", signals: narrowDayBreak(insideDay, true, 2),
     name: (v) => v.t("Inside day breakout", "Inside day breakout"),
     entry: (v) => v.t(`Өчигдөр өмнөх өдрийнхөө хүрээн дотор байсан (inside day) бол ${at(v, 7)}–${at(v, 17)} (${v.zone}) цагт өчигдрийн оргил (ёроол)-оос өдрийн trend-ийн чиглэлд гарсан эхний хаалтаар орно. Stop өчигдрийн дунд, target 2R.`, `After an inside day, the first close beyond yesterday's high (low) between ${at(v, 7)} and ${at(v, 17)} (${v.zone}) with the daily trend. Stop at yesterday's middle, target 2R.`),
     why: (v, d) => (d > 0 ? v.t("Inside day-ийн оргилыг дээш эвдэв, өдрийн trend өсөх", "Broke the inside day's high, daily trend up") : v.t("Inside day-ийн ёроолыг доош эвдэв, өдрийн trend буурах", "Broke the inside day's low, daily trend down")),
   },
   {
-    id: "asian-fade-london", lab: KILL("asian-fade-london"), oos: { exp: -0.118, perDay: 0.08 }, from: 7, to: 10, exit: "same20", signals: asianFadeSignals,
+    id: "asian-fade-london", lab: KILL("asian-fade-london"), dropped: true, oos: { exp: -0.118, perDay: 0.08 }, from: 7, to: 10, exit: "same20", signals: asianFadeSignals,
     name: (v) => v.t("Лондонгийн хуурамч эвдрэл (Азийн хүрээ)", "London false break of the Asian range"),
     entry: (v) => v.t(`Өдрийн trend сул үед ${at(v, 7)}–${at(v, 10)} (${v.zone}) цагт үнэ Азийн хүрээнээс гараад буцаж дотогшоо хаагдвал эсрэг чиглэлд орно. Stop гарсан цэгийн цаана, target 2R.`, `On a weak daily trend, when London pokes out of the Asian range and closes back inside between ${at(v, 7)} and ${at(v, 10)} (${v.zone}), fade it. Stop beyond the poke, target 2R.`),
     why: (v, d) => (d > 0 ? v.t("Лондон Азийн хүрээнээс доош гараад буцаж орлоо (хуурамч эвдрэл), өдрийн trend сул", "London broke under the Asian range and came back (false break), daily trend weak") : v.t("Лондон Азийн хүрээнээс дээш гараад буцаж орлоо (хуурамч эвдрэл), өдрийн trend сул", "London broke over the Asian range and came back (false break), daily trend weak")),
   },
   {
-    id: "nr7-breakout", lab: KILL("nr7-breakout"), oos: { exp: -0.137, perDay: 0.12 }, from: 7, to: 17, exit: "same20", signals: narrowDayBreak(nr7, false, 3),
+    id: "nr7-breakout", lab: KILL("nr7-breakout"), dropped: true, oos: { exp: -0.137, perDay: 0.12 }, from: 7, to: 17, exit: "same20", signals: narrowDayBreak(nr7, false, 3),
     name: (v) => v.t("NR7 breakout", "NR7 breakout"),
     entry: (v) => v.t(`Өчигдөр сүүлийн 7 өдрийн хамгийн нарийн өдөр (NR7) байсан бол ${at(v, 7)}–${at(v, 17)} (${v.zone}) цагт өчигдрийн оргил (ёроол)-оос гарсан эхний хаалтаар орно. Stop өчигдрийн дунд, target 3R.`, `After the narrowest day of the last seven (NR7), the first close beyond yesterday's high (low) between ${at(v, 7)} and ${at(v, 17)} (${v.zone}). Stop at yesterday's middle, target 3R.`),
     why: (v, d) => (d > 0 ? v.t("NR7 өдрийн (7 хоногийн хамгийн нарийн) оргилыг дээш эвдэв", "Broke the NR7 day's high (the narrowest of seven)") : v.t("NR7 өдрийн (7 хоногийн хамгийн нарийн) ёроолыг доош эвдэв", "Broke the NR7 day's low (the narrowest of seven)")),
   },
   {
-    id: "overlap-ema-pullback", lab: KILL("overlap-ema-pullback"), oos: { exp: -0.163, perDay: 0.43 }, from: 12, to: 16, exit: "same20", signals: overlapEmaSignals,
+    id: "overlap-ema-pullback", lab: KILL("overlap-ema-pullback"), dropped: true, oos: { exp: -0.163, perDay: 0.43 }, from: 12, to: 16, exit: "same20", signals: overlapEmaSignals,
     name: (v) => v.t("Лондон–Нью-Йорк давхцлын EMA pullback", "London–New York overlap EMA pullback"),
     entry: (v) => v.t(`Өдрийн trend хүчтэй (65+), 4 цагийнх ижил үед ${at(v, 12)}–${at(v, 16)} (${v.zone}) цагт 15 минутын лаа 20 EMA-д хүрээд trend-ийн чиглэлд хаагдвал орно. Stop сүүлийн 3 лааны оргил (ёроол)-ын цаана, target 1.5R.`, `In a strong daily trend (65+) with the 4-hour agreeing, a 15-minute candle that touches the 20 EMA and closes back with the trend between ${at(v, 12)} and ${at(v, 16)} (${v.zone}). Stop beyond the last 3 candles, target 1.5R.`),
     why: (v, d) => (d > 0 ? v.t("Хүчтэй өсөх trend-д үнэ 20 EMA руу буцаад дээш хаагдав", "Strong uptrend: pulled back to the 20 EMA and closed up") : v.t("Хүчтэй буурах trend-д үнэ 20 EMA руу буцаад доош хаагдав", "Strong downtrend: pulled back to the 20 EMA and closed down")),
   },
   {
-    id: "london-orb", lab: KILL("london-orb"), oos: { exp: -0.186, perDay: 0.36 }, reserve: true, from: 8, to: 11, exit: "same20", signals: rangeBreak(7, 8, 4, 8, 11, true, true, 3),
+    id: "london-orb", lab: KILL("london-orb"), oos: { exp: -0.186, perDay: 0.36 }, dropped: true, from: 8, to: 11, exit: "same20", signals: rangeBreak(7, 8, 4, 8, 11, true, true, 3),
     name: (v) => v.t("Лондонгийн нээлтийн breakout", "London open breakout"),
     entry: (v) => v.t(`${at(v, 7)}–${at(v, 8)} (${v.zone}) цагийн хүрээнээс ${at(v, 8)}–${at(v, 11)} цагт өдөр ба 4 цагийн trend-ийн чиглэлд гарсан эхний 15 минутын хаалтаар орно. Stop хүрээний нөгөө талд, target 3R.`, `The first 15-minute close outside the ${at(v, 7)}–${at(v, 8)} (${v.zone}) range between ${at(v, 8)} and ${at(v, 11)}, with the daily and 4-hour trends. Stop at the far side of the range, target 3R.`),
     why: (v, d) => (d > 0 ? v.t("Лондонгийн нээлтийн хүрээг дээш эвдэв, өдрийн + 4ц trend өсөх", "Broke the London opening range up, daily + 4h trend up") : v.t("Лондонгийн нээлтийн хүрээг доош эвдэв, өдрийн + 4ц trend буурах", "Broke the London opening range down, daily + 4h trend down")),

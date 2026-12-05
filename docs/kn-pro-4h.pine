@@ -1,0 +1,117 @@
+//@version=6
+// KN Pro: the KN Smart TP SL signal (EMA 5/13 cross, 1.5 × ATR stop, 1/2/3R targets) with the two filters that made
+// it profitable in the XAU Analytics lab on the 4-hour chart, 2019 → mid-2025: daily and 4-hour trend agree, and the
+// cross closes 07:00–17:00 UTC. Lab result (after spread): about +0.31R a trade, PF 1.5, roughly 1–2 signals a month.
+indicator("KN Pro: trend-filtered EMA 5/13", "KN Pro", overlay = true, max_lines_count = 50, max_labels_count = 200)
+
+const string G1 = "Signal"
+int   fastLen = input.int(5, "Fast EMA", minval = 1, group = G1)
+int   slowLen = input.int(13, "Slow EMA", minval = 2, group = G1)
+int   atrLen  = input.int(14, "ATR length", minval = 1, group = G1)
+float atrMult = input.float(1.5, "Stop = ATR ×", minval = 0.1, step = 0.1, group = G1)
+float finalR  = input.float(3.0, "TP3 (R)", minval = 1.0, step = 0.5, group = G1)
+
+const string G2 = "Filters"
+bool useTrend   = input.bool(true, "Daily + 4H trend must agree", group = G2)
+bool useSession = input.bool(true, "Only 07:00–17:00 UTC", group = G2)
+bool allowSell  = input.bool(true, "SELL signals", group = G2)
+
+const string G3 = "Style"
+color buyCol  = input.color(color.teal, "Buy", group = G3)
+color sellCol = input.color(color.red, "Sell", group = G3)
+int   extend  = input.int(20, "Level length (bars)", minval = 1, group = G3)
+
+// Trend score −100…+100: the site's bias score (EMA 50/200, EMA 20 slope, RSI, MACD), without its swing-structure part.
+float e20Tf  = ta.ema(close, 20)
+float e50Tf  = ta.ema(close, 50)
+float e200Tf = ta.ema(close, 200)
+float rsiTf  = ta.rsi(close, 14)
+[macdLine, macdSig, macdHist] = ta.macd(close, 12, 26, 9)
+float score = (close > e50Tf ? 20 : -20) + (close > e200Tf ? 20 : -20) + (e20Tf > e20Tf[5] ? 10 : -10) + math.max(-1.0, math.min(1.0, (rsiTf - 50) / 20)) * 15 + (macdHist > 0 ? 15 : -15)
+
+// last closed daily / 4-hour bar only, so nothing repaints
+float dScore = request.security(syminfo.tickerid, "1D", score[1], lookahead = barmerge.lookahead_on)
+float hScore = request.security(syminfo.tickerid, "240", score[1], lookahead = barmerge.lookahead_on)
+
+float emaF = ta.ema(close, fastLen)
+float emaS = ta.ema(close, slowLen)
+float atr  = ta.atr(atrLen)
+bool  up   = ta.crossover(emaF, emaS)
+bool  dn   = ta.crossunder(emaF, emaS)
+
+int  hUtc    = hour(time_close - 60000, "UTC")
+bool inSess  = not useSession or (hUtc >= 7 and hUtc < 17)
+bool upTrend = not useTrend or (dScore > 0 and hScore > 0)
+bool dnTrend = not useTrend or (dScore < 0 and hScore < 0)
+bool buySig  = barstate.isconfirmed and up and inSess and upTrend
+bool sellSig = barstate.isconfirmed and allowSell and dn and inSess and dnTrend
+
+plot(emaF, "EMA fast", color = color.new(color.green, 30))
+plot(emaS, "EMA slow", color = color.new(color.red, 30))
+plotshape(buySig, "BUY", shape.labelup, location.belowbar, buyCol, text = "BUY", textcolor = color.white, size = size.small)
+plotshape(sellSig, "SELL", shape.labeldown, location.abovebar, sellCol, text = "SELL", textcolor = color.white, size = size.small)
+
+// Record on this chart: the open trade ends at the stop or at TP3 (stop first when both are hit in one bar).
+var float tDir = 0.0
+var float tEntry = na
+var float tRisk = na
+var int   wins = 0
+var int   losses = 0
+var float totalR = 0.0
+
+if tDir != 0 and not (buySig or sellSig)
+    float sl = tEntry - tDir * tRisk
+    float tp = tEntry + tDir * finalR * tRisk
+    bool hitSl = tDir > 0 ? low <= sl : high >= sl
+    bool hitTp = tDir > 0 ? high >= tp : low <= tp
+    if hitSl
+        losses += 1
+        totalR -= 1
+        tDir := 0
+    else if hitTp
+        wins += 1
+        totalR += finalR
+        tDir := 0
+
+var line[]  lvls = array.new<line>()
+var label[] tags = array.new<label>()
+
+if buySig or sellSig
+    if tDir != 0 // a new signal closes the open trade at this close
+        float r = tDir * (close - tEntry) / tRisk
+        totalR += r
+        if r > 0
+            wins += 1
+        else
+            losses += 1
+    tDir   := buySig ? 1.0 : -1.0
+    tEntry := close
+    tRisk  := atrMult * atr
+    for l in lvls
+        line.delete(l)
+    for t in tags
+        label.delete(t)
+    array.clear(lvls)
+    array.clear(tags)
+    array<float>  prices = array.from(tEntry - tDir * tRisk, tEntry, tEntry + tDir * tRisk, tEntry + tDir * 2 * tRisk, tEntry + tDir * finalR * tRisk)
+    array<string> names  = array.from("SL", "ENTRY", "TP1", "TP2", "TP3")
+    array<color>  cols   = array.from(color.orange, color.gray, color.new(buyCol, 40), color.new(buyCol, 20), buyCol)
+    for i = 0 to 4
+        float p = prices.get(i)
+        lvls.push(line.new(bar_index, p, bar_index + extend, p, color = cols.get(i), width = i == 1 ? 1 : 2))
+        tags.push(label.new(bar_index + extend, p, names.get(i) + " " + str.tostring(p, format.mintick), style = label.style_label_left, color = cols.get(i), textcolor = color.white, size = size.small))
+
+var table stats = table.new(position.top_right, 2, 4, bgcolor = color.new(color.black, 20), border_width = 1)
+if barstate.islast
+    int n = wins + losses
+    table.cell(stats, 0, 0, "KN Pro", text_color = color.white)
+    table.cell(stats, 1, 0, "D " + (dScore > 0 ? "▲" : dScore < 0 ? "▼" : "–") + "  4H " + (hScore > 0 ? "▲" : hScore < 0 ? "▼" : "–"), text_color = color.white)
+    table.cell(stats, 0, 1, "Signals", text_color = color.white)
+    table.cell(stats, 1, 1, str.tostring(n), text_color = color.white)
+    table.cell(stats, 0, 2, "Win %", text_color = color.white)
+    table.cell(stats, 1, 2, n > 0 ? str.tostring(100.0 * wins / n, "#.0") : "–", text_color = color.white)
+    table.cell(stats, 0, 3, "Total R", text_color = color.white)
+    table.cell(stats, 1, 3, str.tostring(totalR, "#.0"), text_color = totalR >= 0 ? color.lime : color.red)
+
+alertcondition(buySig, "KN Pro BUY", "{{ticker}} KN Pro BUY at {{close}}")
+alertcondition(sellSig, "KN Pro SELL", "{{ticker}} KN Pro SELL at {{close}}")

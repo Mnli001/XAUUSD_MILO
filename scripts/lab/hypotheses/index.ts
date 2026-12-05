@@ -14,6 +14,12 @@ import pweek from "./pweek-sweep";
 import overlapEma from "./overlap-ema-pullback";
 import lateTrend from "./late-trend-drift";
 import shanghai from "./shanghai-open-breakout";
+import noDaily from "./core-no-daily";
+import noH4 from "./core-no-h4";
+import knM15 from "./kn-ema-m15";
+import knH1 from "./kn-ema-h1";
+import knH4 from "./kn-ema-h4";
+import knD1 from "./kn-ema-d1";
 
 import ml0 from "./core-sessions-ml";
 import pml0 from "./core-sessions-pml";
@@ -67,4 +73,8 @@ export const HYPOTHESES: Hypothesis[] = [core, orb, smc, rsi, londonOrb, asianFa
   // meta-labeling filters (scripts/lab/meta.ts): each method's own model (-ml) and the pooled model (-pml)
   ml0, ml1, ml2, ml3, ml4, ml5, ml6, ml7, ml8, ml9, ml10, ml11, ml12, ml13, ml14, pml0, pml1, pml2, pml3, pml4, pml5, pml6, pml7, pml8, pml9, pml10, pml11, pml12, pml13, pml14,
   // exit management (scripts/lab/exits.ts) on the methods that were PASS or WATCH after the filters, and on the core
-  x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14];
+  x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14,
+  // trend-filter ablations on the core
+  noDaily, noH4,
+  // the KN Smart TP SL indicator (EMA 5/13 cross, 1.5 ATR stop)
+  knM15, knH1, knH4, knD1];

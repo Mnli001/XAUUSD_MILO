@@ -150,7 +150,7 @@ export const forgetMethodStatus = () => { statusMemo = null; };
 /** A method with no stored status: paper, or reserve for a rule held back (ExpRule.reserve). */
 const defaultStatus = (id: ExpId): MethodStatus => (expRuleOf(id)!.reserve ? "reserve" : "paper");
 /** Stored values: "retired" (stopped), "promoted", "active" (a paper method switched on: a reserve that replaced one, or one an admin restored). */
-const fromStored = (id: ExpId, v: string | undefined): MethodStatus => (v === "retired" ? "retired" : v === "promoted" ? "promoted" : v === "active" ? "paper" : defaultStatus(id));
+const fromStored = (id: ExpId, v: string | undefined): MethodStatus => (expRuleOf(id)!.dropped || v === "retired" ? "retired" : v === "promoted" ? "promoted" : v === "active" ? "paper" : defaultStatus(id));
 
 /** Every method's status (robots ask every second, so this is kept a minute). */
 export function methodStatuses(): Promise<Statuses> {
@@ -366,7 +366,7 @@ export type MethodRow = { id: MethodId; status: MethodStatus; live: LiveStats; m
 /** Every method with its live record, backtest and member count, ranked (rankMethods): what /strategies and the admin show. */
 export async function methodRows(now: Date): Promise<MethodRow[]> {
   const [live, usage, st] = await Promise.all([methodLiveStats(now), methodUsage(), methodStatuses()]);
-  return rankMethods(METHOD_IDS.map((id) => ({ id, status: st[id], live: live[id], members: usage[id], backtest: BACKTEST[id], since: METHOD_SINCE[id] })));
+  return rankMethods(METHOD_IDS.filter((id) => !expRuleOf(id)?.dropped).map((id) => ({ id, status: st[id], live: live[id], members: usage[id], backtest: BACKTEST[id], since: METHOD_SINCE[id] })));
 }
 
 /** A method's tier and status as a badge. */
