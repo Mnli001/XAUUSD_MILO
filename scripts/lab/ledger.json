@@ -1,0 +1,1254 @@
+[
+  {
+    "id": "core-sessions",
+    "hypothesis": "The first 15-minute close out of the Asian (00–07 UTC), New York opening (12:30–13:30) or second-hour (13:30–14:30) range, in the direction the daily and 4-hour trends agree on, reaches 2–3R before the stop at the range middle.",
+    "params": {},
+    "grid": {},
+    "defHash": "2a4124a7b9316dc5",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 216,
+        "perDay": 0.21,
+        "winPct": 47.7,
+        "avgWin": 1.223,
+        "avgLoss": -0.823,
+        "payoff": 1.487,
+        "exp": 0.153,
+        "pf": 1.36,
+        "totalR": 33,
+        "maxDd": 8.9,
+        "streak": 7,
+        "t": 1.87,
+        "exp50": 0.128,
+        "total50": 27.7
+      },
+      "oos": {
+        "n": 205,
+        "perDay": 0.31,
+        "winPct": 51.7,
+        "avgWin": 1.122,
+        "avgLoss": -0.839,
+        "payoff": 1.337,
+        "exp": 0.175,
+        "pf": 1.43,
+        "totalR": 35.8,
+        "maxDd": 11.4,
+        "streak": 6,
+        "t": 2.12,
+        "exp50": 0.154,
+        "total50": 31.6
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 14,
+        "p50": 43.3,
+        "p95": 74.3,
+        "ddP95": 17.9,
+        "ddP95Shuffled": 14.7,
+        "pLoss100": 0.064,
+        "ruin1": 0,
+        "ruin2": 0.0091
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:15.122Z"
+  },
+  {
+    "id": "exp-ny-orb",
+    "hypothesis": "The first 15-minute close beyond the 13:30–14:00 UTC New York opening range, 14:00–17:00 UTC in the 4-hour trend's direction, reaches 1.5R before the far edge of the range.",
+    "params": {},
+    "grid": {},
+    "defHash": "112bb89235bb0c2e",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 405,
+        "perDay": 0.39,
+        "winPct": 47.7,
+        "avgWin": 0.725,
+        "avgLoss": -0.66,
+        "payoff": 1.099,
+        "exp": 0,
+        "pf": 1,
+        "totalR": 0.1,
+        "maxDd": 30.9,
+        "streak": 8,
+        "t": 0.01,
+        "exp50": -0.029,
+        "total50": -11.8
+      },
+      "oos": {
+        "n": 370,
+        "perDay": 0.57,
+        "winPct": 53.8,
+        "avgWin": 0.727,
+        "avgLoss": -0.699,
+        "payoff": 1.04,
+        "exp": 0.068,
+        "pf": 1.21,
+        "totalR": 25.2,
+        "maxDd": 11.1,
+        "streak": 6,
+        "t": 1.53,
+        "exp50": 0.044,
+        "total50": 16.1
+      },
+      "final": null,
+      "p": 0.005,
+      "mc": {
+        "runs": 10000,
+        "p5": -4.8,
+        "p50": 17.1,
+        "p95": 39.5,
+        "ddP95": 19,
+        "ddP95Shuffled": 17.7,
+        "pLoss100": 0.211,
+        "ruin1": 0.0002,
+        "ruin2": 0.0238
+      }
+    },
+    "flags": [
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "one side carrying everything",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:16.198Z"
+  },
+  {
+    "id": "exp-smc-ob",
+    "hypothesis": "After a swing sweep, a reclaim and a break of structure, the first close back out of the order block / FVG in the 4-hour trend's direction (07:00–18:00 UTC) reaches 3R before a stop beyond the sweep.",
+    "params": {},
+    "grid": {},
+    "defHash": "c5ad8d498e41e6fb",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 182,
+        "perDay": 0.17,
+        "winPct": 39,
+        "avgWin": 1.305,
+        "avgLoss": -0.89,
+        "payoff": 1.466,
+        "exp": -0.034,
+        "pf": 0.94,
+        "totalR": -6.2,
+        "maxDd": 20.3,
+        "streak": 7,
+        "t": -0.35,
+        "exp50": -0.068,
+        "total50": -12.4
+      },
+      "oos": {
+        "n": 120,
+        "perDay": 0.18,
+        "winPct": 45,
+        "avgWin": 1.332,
+        "avgLoss": -0.813,
+        "payoff": 1.639,
+        "exp": 0.152,
+        "pf": 1.34,
+        "totalR": 18.3,
+        "maxDd": 6.9,
+        "streak": 6,
+        "t": 1.25,
+        "exp50": 0.124,
+        "total50": 14.8
+      },
+      "final": null,
+      "p": 0.02,
+      "mc": {
+        "runs": 10000,
+        "p5": 3.7,
+        "p50": 37.9,
+        "p95": 73.1,
+        "ddP95": 23.2,
+        "ddP95Shuffled": 14.8,
+        "pLoss100": 0.126,
+        "ruin1": 0.0009,
+        "ruin2": 0.0422
+      }
+    },
+    "flags": [
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "single-year dependence",
+      "one side carrying everything",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:16.954Z"
+  },
+  {
+    "id": "exp-rsi-pullback",
+    "hypothesis": "In a strong 4-hour trend (|score| >= 35), a 15-minute RSI(14) cross back over 40 (under 60 for shorts) 07:00–18:00 UTC reaches 2R before a 0.2 daily ATR stop.",
+    "params": {},
+    "grid": {},
+    "defHash": "65f62293ed44041c",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 662,
+        "perDay": 0.63,
+        "winPct": 40.9,
+        "avgWin": 1.389,
+        "avgLoss": -0.984,
+        "payoff": 1.412,
+        "exp": -0.012,
+        "pf": 0.98,
+        "totalR": -8.2,
+        "maxDd": 40.5,
+        "streak": 10,
+        "t": -0.25,
+        "exp50": -0.054,
+        "total50": -35.5
+      },
+      "oos": {
+        "n": 553,
+        "perDay": 0.85,
+        "winPct": 40.5,
+        "avgWin": 1.378,
+        "avgLoss": -0.972,
+        "payoff": 1.417,
+        "exp": -0.02,
+        "pf": 0.96,
+        "totalR": -11.2,
+        "maxDd": 35.4,
+        "streak": 9,
+        "t": -0.38,
+        "exp50": -0.056,
+        "total50": -30.8
+      },
+      "final": null,
+      "p": 0.1688,
+      "mc": {
+        "runs": 10000,
+        "p5": -37.4,
+        "p50": -5.3,
+        "p95": 27.7,
+        "ddP95": 46.1,
+        "ddP95Shuffled": 52.9,
+        "pLoss100": 0.571,
+        "ruin1": 0.1171,
+        "ruin2": 0.5132
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:17.760Z"
+  },
+  {
+    "id": "london-orb",
+    "hypothesis": "The first 15-minute close beyond the 07:00–08:00 UTC London opening range, 08:00–11:00 UTC in the daily trend's direction, reaches its target before its stop often enough to pay.",
+    "params": {
+      "rr": 3,
+      "stop": "edge",
+      "trend": "both"
+    },
+    "grid": {
+      "rr": [
+        1.5,
+        2,
+        3
+      ],
+      "stop": [
+        "edge",
+        "mid"
+      ],
+      "trend": [
+        "daily",
+        "both"
+      ]
+    },
+    "defHash": "60a46449d4de875e",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 284,
+        "perDay": 0.27,
+        "winPct": 38,
+        "avgWin": 1.767,
+        "avgLoss": -1.048,
+        "payoff": 1.686,
+        "exp": 0.022,
+        "pf": 1.03,
+        "totalR": 6.4,
+        "maxDd": 20.6,
+        "streak": 11,
+        "t": 0.25,
+        "exp50": -0.018,
+        "total50": -5
+      },
+      "oos": {
+        "n": 235,
+        "perDay": 0.36,
+        "winPct": 27.2,
+        "avgWin": 2.082,
+        "avgLoss": -1.035,
+        "payoff": 2.012,
+        "exp": -0.186,
+        "pf": 0.75,
+        "totalR": -43.7,
+        "maxDd": 48.8,
+        "streak": 12,
+        "t": -1.91,
+        "exp50": -0.222,
+        "total50": -52.1
+      },
+      "final": null,
+      "p": 0.8691,
+      "mc": {
+        "runs": 10000,
+        "p5": -84.4,
+        "p50": -47,
+        "p95": -7.8,
+        "ddP95": 89.6,
+        "ddP95Shuffled": 63.7,
+        "pLoss100": 0.897,
+        "ruin1": 0.8061,
+        "ruin2": 0.9687
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:20.509Z"
+  },
+  {
+    "id": "asian-fade-london",
+    "hypothesis": "When London (07:00–10:00 UTC) pokes beyond the Asian 00:00–07:00 UTC range and a 15-minute bar closes back inside, the breakout was false and fading it pays.",
+    "params": {
+      "rr": 2,
+      "weak": "weak",
+      "poke": 0.05
+    },
+    "grid": {
+      "rr": [
+        1,
+        1.5,
+        2
+      ],
+      "weak": [
+        "any",
+        "weak"
+      ],
+      "poke": [
+        0,
+        0.05
+      ]
+    },
+    "defHash": "c9295b287ca42915",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 84,
+        "perDay": 0.08,
+        "winPct": 33.3,
+        "avgWin": 1.653,
+        "avgLoss": -1.07,
+        "payoff": 1.545,
+        "exp": -0.162,
+        "pf": 0.77,
+        "totalR": -13.6,
+        "maxDd": 18.5,
+        "streak": 8,
+        "t": -1.12,
+        "exp50": -0.218,
+        "total50": -18.4
+      },
+      "oos": {
+        "n": 50,
+        "perDay": 0.08,
+        "winPct": 34,
+        "avgWin": 1.746,
+        "avgLoss": -1.078,
+        "payoff": 1.619,
+        "exp": -0.118,
+        "pf": 0.83,
+        "totalR": -5.9,
+        "maxDd": 14.9,
+        "streak": 6,
+        "t": -0.61,
+        "exp50": -0.171,
+        "total50": -8.6
+      },
+      "final": null,
+      "p": 0.5215,
+      "mc": {
+        "runs": 10000,
+        "p5": -65.2,
+        "p50": -29.5,
+        "p95": 6.2,
+        "ddP95": 71.4,
+        "ddP95Shuffled": 17.9,
+        "pLoss100": 0.797,
+        "ruin1": 0.5326,
+        "ruin2": 0.8767
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:23.082Z"
+  },
+  {
+    "id": "ny-1500-fade",
+    "hypothesis": "A 13:30→15:00 UTC move of at least k daily ATR (the US data spike) overshoots, so fading it at the 15:00 UTC (10:00 ET) close pays before 20:00 UTC.",
+    "params": {
+      "k": 0.3,
+      "rr": 2
+    },
+    "grid": {
+      "k": [
+        0.3,
+        0.5,
+        0.7
+      ],
+      "rr": [
+        1,
+        1.5,
+        2
+      ]
+    },
+    "defHash": "2aec0bc976bde726",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 198,
+        "perDay": 0.19,
+        "winPct": 41.9,
+        "avgWin": 1.252,
+        "avgLoss": -1.046,
+        "payoff": 1.198,
+        "exp": -0.082,
+        "pf": 0.86,
+        "totalR": -16.3,
+        "maxDd": 23.9,
+        "streak": 9,
+        "t": -0.94,
+        "exp50": -0.146,
+        "total50": -28.8
+      },
+      "oos": {
+        "n": 171,
+        "perDay": 0.26,
+        "winPct": 38,
+        "avgWin": 1.478,
+        "avgLoss": -1.071,
+        "payoff": 1.38,
+        "exp": -0.102,
+        "pf": 0.85,
+        "totalR": -17.5,
+        "maxDd": 19.3,
+        "streak": 10,
+        "t": -1.02,
+        "exp50": -0.167,
+        "total50": -28.5
+      },
+      "final": null,
+      "p": 0.4376,
+      "mc": {
+        "runs": 10000,
+        "p5": -59.1,
+        "p50": -26.1,
+        "p95": 7.9,
+        "ddP95": 65.3,
+        "ddP95Shuffled": 36.6,
+        "pLoss100": 0.79,
+        "ruin1": 0.458,
+        "ruin2": 0.851
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:25.139Z"
+  },
+  {
+    "id": "pdhl-breakout-h4",
+    "hypothesis": "The first 15-minute close beyond the previous UTC day's high or low, 07:00–17:00 UTC in the 4-hour trend's direction, continues far enough to pay.",
+    "params": {
+      "k": 0.35,
+      "rr": 3
+    },
+    "grid": {
+      "k": [
+        0.15,
+        0.25,
+        0.35
+      ],
+      "rr": [
+        1.5,
+        2,
+        3
+      ]
+    },
+    "defHash": "4d40f4054ef1a1ed",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 507,
+        "perDay": 0.49,
+        "winPct": 39.8,
+        "avgWin": 1.263,
+        "avgLoss": -0.838,
+        "payoff": 1.506,
+        "exp": -0.001,
+        "pf": 1,
+        "totalR": -0.6,
+        "maxDd": 28.5,
+        "streak": 14,
+        "t": -0.02,
+        "exp50": -0.025,
+        "total50": -12.8
+      },
+      "oos": {
+        "n": 405,
+        "perDay": 0.62,
+        "winPct": 42.2,
+        "avgWin": 1.12,
+        "avgLoss": -0.864,
+        "payoff": 1.296,
+        "exp": -0.027,
+        "pf": 0.95,
+        "totalR": -10.8,
+        "maxDd": 34.5,
+        "streak": 10,
+        "t": -0.46,
+        "exp50": -0.047,
+        "total50": -19
+      },
+      "final": null,
+      "p": 0.4216,
+      "mc": {
+        "runs": 10000,
+        "p5": -36.4,
+        "p50": -6.9,
+        "p95": 23.5,
+        "ddP95": 44.5,
+        "ddP95Shuffled": 42.8,
+        "pLoss100": 0.597,
+        "ruin1": 0.1046,
+        "ruin2": 0.5095
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:27.685Z"
+  },
+  {
+    "id": "inside-day-breakout",
+    "hypothesis": "After an inside day, the first 15-minute close beyond that day's high or low (07:00–17:00 UTC) starts a range expansion that reaches its target before the stop at the inside day's middle.",
+    "params": {
+      "rr": 2,
+      "trend": "daily"
+    },
+    "grid": {
+      "rr": [
+        1,
+        1.5,
+        2
+      ],
+      "trend": [
+        "none",
+        "daily"
+      ]
+    },
+    "defHash": "041c9a3e67381bb8",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 62,
+        "perDay": 0.06,
+        "winPct": 51.6,
+        "avgWin": 1.052,
+        "avgLoss": -0.855,
+        "payoff": 1.23,
+        "exp": 0.129,
+        "pf": 1.31,
+        "totalR": 8,
+        "maxDd": 4,
+        "streak": 4,
+        "t": 0.92,
+        "exp50": 0.106,
+        "total50": 6.6
+      },
+      "oos": {
+        "n": 61,
+        "perDay": 0.09,
+        "winPct": 44.3,
+        "avgWin": 0.827,
+        "avgLoss": -0.865,
+        "payoff": 0.957,
+        "exp": -0.116,
+        "pf": 0.76,
+        "totalR": -7.1,
+        "maxDd": 18.7,
+        "streak": 6,
+        "t": -0.92,
+        "exp50": -0.135,
+        "total50": -8.2
+      },
+      "final": null,
+      "p": 0.7542,
+      "mc": {
+        "runs": 10000,
+        "p5": -54,
+        "p50": -28.8,
+        "p95": -2.7,
+        "ddP95": 57.9,
+        "ddP95Shuffled": 15.4,
+        "pLoss100": 0.881,
+        "ruin1": 0.437,
+        "ruin2": 0.8764
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:29.385Z"
+  },
+  {
+    "id": "monday-gap-fill",
+    "hypothesis": "When gold is still at least g daily ATR away from Friday's close at 00:15 UTC on Monday, it returns to Friday's close before 20:00 UTC more often than the stop pays for.",
+    "params": {
+      "g": 0.1,
+      "s": 1
+    },
+    "grid": {
+      "g": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "s": [
+        0.5,
+        1
+      ]
+    },
+    "defHash": "311ba3e3be9b62dd",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 71,
+        "perDay": 0.07,
+        "winPct": 45.1,
+        "avgWin": 0.846,
+        "avgLoss": -1.087,
+        "payoff": 0.778,
+        "exp": -0.216,
+        "pf": 0.64,
+        "totalR": -15.3,
+        "maxDd": 15.3,
+        "streak": 7,
+        "t": -1.85,
+        "exp50": -0.262,
+        "total50": -18.6
+      },
+      "oos": {
+        "n": 60,
+        "perDay": 0.09,
+        "winPct": 58.3,
+        "avgWin": 0.872,
+        "avgLoss": -1.078,
+        "payoff": 0.809,
+        "exp": 0.06,
+        "pf": 1.13,
+        "totalR": 3.6,
+        "maxDd": 3.5,
+        "streak": 3,
+        "t": 0.47,
+        "exp50": 0.021,
+        "total50": 1.3
+      },
+      "final": null,
+      "p": 0.1419,
+      "mc": {
+        "runs": 10000,
+        "p5": -10.4,
+        "p50": 15.1,
+        "p95": 40.1,
+        "ddP95": 24.2,
+        "ddP95Shuffled": 10.1,
+        "pLoss100": 0.273,
+        "ruin1": 0.0019,
+        "ruin2": 0.075
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:29.628Z"
+  },
+  {
+    "id": "nr7-breakout",
+    "hypothesis": "After the narrowest UTC day of the last seven (NR7), the first 15-minute close beyond that day's high or low (07:00–17:00 UTC) starts a trend move that reaches its target before the stop at the NR7 day's middle.",
+    "params": {
+      "rr": 3,
+      "trend": "none"
+    },
+    "grid": {
+      "rr": [
+        1.5,
+        2,
+        3
+      ],
+      "trend": [
+        "none",
+        "daily"
+      ]
+    },
+    "defHash": "90e75ae976f2cb44",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 116,
+        "perDay": 0.11,
+        "winPct": 44,
+        "avgWin": 1.378,
+        "avgLoss": -0.849,
+        "payoff": 1.624,
+        "exp": 0.13,
+        "pf": 1.27,
+        "totalR": 15.1,
+        "maxDd": 7.9,
+        "streak": 5,
+        "t": 1.05,
+        "exp50": 0.106,
+        "total50": 12.3
+      },
+      "oos": {
+        "n": 80,
+        "perDay": 0.12,
+        "winPct": 41.3,
+        "avgWin": 0.948,
+        "avgLoss": -0.899,
+        "payoff": 1.054,
+        "exp": -0.137,
+        "pf": 0.74,
+        "totalR": -11,
+        "maxDd": 18.3,
+        "streak": 5,
+        "t": -1.16,
+        "exp50": -0.156,
+        "total50": -12.5
+      },
+      "final": null,
+      "p": 0.7982,
+      "mc": {
+        "runs": 10000,
+        "p5": -62,
+        "p50": -34.7,
+        "p95": -7,
+        "ddP95": 65.4,
+        "ddP95Shuffled": 20.5,
+        "pLoss100": 0.909,
+        "ruin1": 0.5836,
+        "ruin2": 0.928
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:31.342Z"
+  },
+  {
+    "id": "pweek-sweep",
+    "hypothesis": "When price runs beyond last week's high or low and the same 15-minute bar closes back inside (07:00–18:00 UTC), the sweep fails and price reverses far enough to pay.",
+    "params": {
+      "rr": 2,
+      "poke": 0
+    },
+    "grid": {
+      "rr": [
+        1,
+        2,
+        3
+      ],
+      "poke": [
+        0,
+        0.1
+      ]
+    },
+    "defHash": "fedec3de361646b3",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 233,
+        "perDay": 0.22,
+        "winPct": 38.6,
+        "avgWin": 1.074,
+        "avgLoss": -0.895,
+        "payoff": 1.2,
+        "exp": -0.134,
+        "pf": 0.76,
+        "totalR": -31.3,
+        "maxDd": 40.7,
+        "streak": 7,
+        "t": -1.87,
+        "exp50": -0.175,
+        "total50": -40.8
+      },
+      "oos": {
+        "n": 179,
+        "perDay": 0.27,
+        "winPct": 40.8,
+        "avgWin": 1.092,
+        "avgLoss": -0.849,
+        "payoff": 1.287,
+        "exp": -0.057,
+        "pf": 0.89,
+        "totalR": -10.2,
+        "maxDd": 17.7,
+        "streak": 9,
+        "t": -0.68,
+        "exp50": -0.091,
+        "total50": -16.3
+      },
+      "final": null,
+      "p": 0.4555,
+      "mc": {
+        "runs": 10000,
+        "p5": -44,
+        "p50": -14.4,
+        "p95": 15,
+        "ddP95": 50,
+        "ddP95Shuffled": 28.7,
+        "pLoss100": 0.698,
+        "ruin1": 0.194,
+        "ruin2": 0.6445
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:33.133Z"
+  },
+  {
+    "id": "overlap-ema-pullback",
+    "hypothesis": "In a strong daily trend with the 4-hour trend agreeing, a 15-minute pullback to the 20 EMA during the London–New York overlap (12:00–16:00 UTC) resumes the trend.",
+    "params": {
+      "thr": 65,
+      "rr": 1.5
+    },
+    "grid": {
+      "thr": [
+        35,
+        50,
+        65
+      ],
+      "rr": [
+        1.5,
+        2
+      ]
+    },
+    "defHash": "8725f248db56963c",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 347,
+        "perDay": 0.33,
+        "winPct": 47.3,
+        "avgWin": 1.076,
+        "avgLoss": -0.948,
+        "payoff": 1.135,
+        "exp": 0.009,
+        "pf": 1.02,
+        "totalR": 3,
+        "maxDd": 20.4,
+        "streak": 12,
+        "t": 0.15,
+        "exp50": -0.036,
+        "total50": -12.6
+      },
+      "oos": {
+        "n": 282,
+        "perDay": 0.43,
+        "winPct": 39,
+        "avgWin": 1.091,
+        "avgLoss": -0.965,
+        "payoff": 1.13,
+        "exp": -0.163,
+        "pf": 0.72,
+        "totalR": -46,
+        "maxDd": 47.4,
+        "streak": 9,
+        "t": -2.55,
+        "exp50": -0.202,
+        "total50": -56.9
+      },
+      "final": null,
+      "p": 0.9061,
+      "mc": {
+        "runs": 10000,
+        "p5": -68.6,
+        "p50": -41.4,
+        "p95": -13.4,
+        "ddP95": 72.4,
+        "ddP95Shuffled": 58.8,
+        "pLoss100": 0.936,
+        "ruin1": 0.7253,
+        "ruin2": 0.9687
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:33.857Z"
+  },
+  {
+    "id": "late-trend-drift",
+    "hypothesis": "On a strong trend day, a 17:00–19:00 UTC close near the day's extreme in the trend's direction keeps drifting that way into the 20:00 UTC close.",
+    "params": {
+      "thr": 65,
+      "s": 0.25,
+      "rr": 1
+    },
+    "grid": {
+      "thr": [
+        35,
+        50,
+        65
+      ],
+      "s": [
+        0.15,
+        0.25
+      ],
+      "rr": [
+        1,
+        1.5
+      ]
+    },
+    "defHash": "c16a87de88683d05",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 51,
+        "perDay": 0.05,
+        "winPct": 43.1,
+        "avgWin": 0.513,
+        "avgLoss": -0.502,
+        "payoff": 1.022,
+        "exp": -0.064,
+        "pf": 0.78,
+        "totalR": -3.3,
+        "maxDd": 7.5,
+        "streak": 5,
+        "t": -0.72,
+        "exp50": -0.1,
+        "total50": -5.1
+      },
+      "oos": {
+        "n": 44,
+        "perDay": 0.07,
+        "winPct": 52.3,
+        "avgWin": 0.635,
+        "avgLoss": -0.469,
+        "payoff": 1.354,
+        "exp": 0.108,
+        "pf": 1.48,
+        "totalR": 4.8,
+        "maxDd": 3.7,
+        "streak": 4,
+        "t": 1.05,
+        "exp50": 0.081,
+        "total50": 3.6
+      },
+      "final": null,
+      "p": 0.025,
+      "mc": {
+        "runs": 10000,
+        "p5": 9.7,
+        "p50": 27,
+        "p95": 44.6,
+        "ddP95": 10.7,
+        "ddP95Shuffled": 4.9,
+        "pLoss100": 0.053,
+        "ruin1": 0,
+        "ruin2": 0.0002
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "OOS expectancy < 50% of in-sample",
+      "FRAGILE params",
+      "single-year dependence",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:36.807Z"
+  },
+  {
+    "id": "shanghai-open-breakout",
+    "hypothesis": "The first 15-minute close beyond the 00:00–01:00 UTC (Shanghai open) range, 01:00–05:00 UTC with the daily and 4-hour trends, starts the day's move and reaches its target before 20:00 UTC.",
+    "params": {
+      "rr": 3,
+      "stop": "edge"
+    },
+    "grid": {
+      "rr": [
+        1.5,
+        2,
+        3
+      ],
+      "stop": [
+        "mid",
+        "edge"
+      ]
+    },
+    "defHash": "05349a188c68a565",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 315,
+        "perDay": 0.3,
+        "winPct": 26.3,
+        "avgWin": 2.549,
+        "avgLoss": -1.094,
+        "payoff": 2.329,
+        "exp": -0.134,
+        "pf": 0.83,
+        "totalR": -42.3,
+        "maxDd": 63.1,
+        "streak": 14,
+        "t": -1.44,
+        "exp50": -0.191,
+        "total50": -60
+      },
+      "oos": {
+        "n": 296,
+        "perDay": 0.45,
+        "winPct": 31.1,
+        "avgWin": 2.444,
+        "avgLoss": -1.095,
+        "payoff": 2.233,
+        "exp": 0.005,
+        "pf": 1.01,
+        "totalR": 1.5,
+        "maxDd": 45.6,
+        "streak": 16,
+        "t": 0.05,
+        "exp50": -0.045,
+        "total50": -13.3
+      },
+      "final": null,
+      "p": 0.3037,
+      "mc": {
+        "runs": 10000,
+        "p5": -41.9,
+        "p50": 1.2,
+        "p95": 46.3,
+        "ddP95": 56.4,
+        "ddP95Shuffled": 45.5,
+        "pLoss100": 0.493,
+        "ruin1": 0.1897,
+        "ruin2": 0.56
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "FRAGILE params",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T07:24:38.948Z"
+  }
+]

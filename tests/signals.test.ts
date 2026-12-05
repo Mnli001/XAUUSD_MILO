@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { db as database, schema } from "@/lib/db";
-import { NOT_SENT, emitNewsAlerts, emitSignals, listSignals, newsText, signalText } from "@/lib/signals";
+import { NOT_SENT, emitNewsAlerts, emitSignals, listSignals, lotFor, newsText, resultText, signalText } from "@/lib/signals";
 import { ENTRY_FRESH_MS } from "@/lib/setup/build";
 import { telegramTiming } from "@/lib/telegram";
 import { viewer } from "@/lib/viewer";
@@ -47,19 +47,52 @@ beforeEach(async () => {
 
 test("the message says what to do, where, how much is at risk, and how the rule has done", () => {
   const text = signalText(setup(), new Date(now.getTime() - 15 * 6e4), now, undefined, "https://xau.example");
-  for (const part of ["BUY · АВАХ", "XAUUSD", "<b>Азийн хүрээний breakout</b>", "4006.00", "4000.00", "4018.00", "0.01 lot: эрсдэл $6.00, ашиг $12.00", "R:R 1 : 2.0", "<b>4007.80</b>-аас дээш гарсан бол орохгүй (0.3R)", "хүртэл хүчинтэй", "Trend breakout-тай нэг чиглэлд", "152", "34.1%", "16:45 (УБ)", "15 минут", '<a href="https://xau.example/setup">', "зөвлөгөө биш"]) expect(text).toContain(part);
+  for (const part of ["BUY · АВАХ", "XAUUSD", "<b>Азийн хүрээний breakout</b>", "4006.00", "4000.00", "4018.00", "0.01 lot: эрсдэл $6.00, ашиг $12.00", "($6.00 · 60 pip)", "($12.00 · 120 pip) · R:R 1:2.0", "<b>4007.80</b>-аас дээш гарсан бол хөөж орохгүй (0.3R)", "хүртэл хүчинтэй", "✅ Баталгаатай арга · робот автоматаар орно", "💡 Азийн хүрээг дээш эвдэв, өдрийн + 4ц trend өсөх", "152", "34.1%", "16:45 (УБ)", "15 минут", '<a href="https://xau.example/setup">', "зөвлөгөө биш"]) expect(text).toContain(part);
   const sell = signalText(setup({ side: "SELL", entry: 3994, stop: 4000, target: 3982 }), null, now);
   expect(sell).toContain("SELL · ЗАРАХ");
-  expect(sell).toContain("<b>3992.20</b>-аас доош гарсан бол орохгүй");
+  expect(sell).toContain("<b>3992.20</b>-аас доош гарсан бол хөөж орохгүй");
+  expect(sell).toContain("💡 Азийн хүрээг доош эвдэв, өдрийн + 4ц trend буурах");
   expect(sell).not.toContain("хүчинтэй"); // no candle time, no validity line
   expect(signalText(setup({ history: { n: 4, winPct: null, avgR: null, profitFactor: null } }), null, now)).toContain("дата хангалтгүй");
   // no site address known: no link, nothing broken
   expect(signalText(setup(), null, now, undefined, null)).not.toContain("<a ");
 });
+describe("the message for each tier, in both languages", () => {
+  const en = viewer({ locale: "en", timeZone: "Europe/London" });
+  const candle = new Date(now.getTime() - 15 * 6e4);
+  const paper = { ...setup({ name: "Yesterday's high/low breakout" }), id: "pdhl-breakout-h4" as const, size: 0.5 };
+  const record = { trades: 12, wins: 6, totalR: 3.4, pf: 1.5, maxDdR: 2, last: [] };
+  const sizing = { balance: 10_000, mode: "PCT" as const, value: 1, lots: 0.01 };
+  test("paper: the tier line, the reason, the member's lot at ×0.5, the live record", () => {
+    const mn = signalText(paper, candle, now, undefined, null, { status: "paper", record, sizing });
+    for (const part of ["<b>🧪 Yesterday's high/low breakout</b>", "🧪 Туршилтын · цаасан туршилт · робот автоматаар орохгүй", "💡 ", "R:R 1:2.0", "Lot: <b>0.08</b> · таны $10,000 дансанд эрсдэл $48.00 (0.48%) · хэмжээ ×0.5", "хүртэл хүчинтэй", "📊 Бодит үр дүн: 12 арилжаа, +3.4R"]) expect(mn).toContain(part);
+    expect(mn).not.toContain("🤖");
+    const english = signalText(paper, candle, now, en, null, { status: "paper", record, sizing, robot: true });
+    for (const part of ["🧪 Paper · a paper test · the robot does not trade it by default", "🤖 You turned this method on for your robot: it trades it at ×0.5", "Lot: <b>0.08</b> · risk $48.00 (0.48%) of your $10,000 account · size ×0.5", `Valid until ${en.time(new Date(candle.getTime() + ENTRY_FRESH_MS))} (London)`, "📊 Live record: 12 trades, +3.4R"]) expect(english).toContain(part);
+    expect(english).not.toMatch(/[Ѐ-ӿ]/);
+    expect(signalText(paper, candle, now, undefined, null, { status: "promoted" })).toContain("✅ Баталгаажсан");
+  });
+  test("proven: the core's tier line, full size, no paper mark", () => {
+    const mn = signalText(setup(), candle, now, undefined, null, { status: "core", record, sizing });
+    for (const part of ["✅ Баталгаатай арга · робот автоматаар орно", "Lot: <b>0.16</b> · таны $10,000 дансанд эрсдэл $96.00 (0.96%)", "📊 Бодит үр дүн"]) expect(mn).toContain(part);
+    expect(mn).not.toContain("🧪");
+    expect(signalText(setup(), candle, now, en, null, { status: "core" })).toContain("✅ Proven method · the robot trades it");
+  });
+  test("the lot follows the robot's risk setting: a % of balance, a fixed $, or fixed lots, times the size factor", () => {
+    expect(lotFor(sizing, 6, 12)).toMatchObject({ lots: 0.16, risk: 96 });
+    expect(lotFor({ ...sizing, mode: "USD", value: 50 }, 6, 12)).toMatchObject({ lots: 0.08, risk: 48 });
+    expect(lotFor({ ...sizing, mode: "LOTS", lots: 0.1 }, 6, 12, 0.5)).toMatchObject({ lots: 0.05, risk: 30, riskPct: 0.3, reward: 60 });
+    expect(lotFor({ ...sizing, mode: "LOTS", lots: 0.01 }, 6, 12, 0.5)).toMatchObject({ lots: 0.01 }); // never below the broker's minimum
+  });
+  test("the close message gives the R and the running record", () => {
+    const text = resultText({ side: "BUY", name: "NY open", entry: 4006, stop: 4000, target: 4018 }, { kind: "WIN", r: 2, at: now }, undefined, null, record);
+    expect(text).toContain("+2.00R");
+    expect(text).toContain("📊 Бодит үр дүн: 12 арилжаа, +3.4R");
+  });
+});
 test("text from a setup is escaped for Telegram's HTML", () => {
-  const text = signalText(setup({ name: "A <b> & B", checks: [{ label: "RSI < 30", ok: true }] }), null, now);
+  const text = signalText(setup({ name: "A <b> & B" }), null, now);
   expect(text).toContain("A &lt;b&gt; &amp; B");
-  expect(text).toContain("RSI &lt; 30");
 });
 test("an active setup is recorded once and sent to linked users who have access", async () => {
   expect(await emitSignals(now, { view: view([setup()]), send })).toBe(1);
@@ -101,8 +134,8 @@ test("each user gets the message in their own language", async () => {
   expect(await emitSignals(now, { view: view([setup()]), viewFor, send })).toBe(1);
   expect(asked).toEqual(["en Europe/London"]); // the default reading is reused for everyone else
   const byChat = Object.fromEntries(sent.map((s) => [s.chatId, s.text]));
-  expect(byChat["111"]).toContain("Азийн хүрээ бүрдсэн (15:00 УБ)");
-  for (const part of ["🟢 <b>BUY</b> XAUUSD", "Asian range breakout", "Entry: around <b>4006.00</b>", "0.01 lot: risk $6.00, reward $12.00", "Asian range complete (07:00 London)", "152 trades, 34.1% profitable", "08:45 (London) candle, 15 minutes ago", "not financial advice"]) expect(byChat["999"]).toContain(part);
+  expect(byChat["111"]).toContain("💡 Азийн хүрээг дээш эвдэв");
+  for (const part of ["🟢 <b>BUY</b> XAUUSD", "Asian range breakout", "Entry: around <b>4006.00</b>", "0.01 lot: risk $6.00, reward $12.00", "💡 Broke the Asian range up, daily + 4h trend up", "R:R 1:2.0", "✅ Proven method", "152 trades, 34.1% profitable", "08:45 (London) candle, 15 minutes ago", "not financial advice"]) expect(byChat["999"]).toContain(part);
   expect(byChat["999"]).not.toMatch(/[Ѐ-ӿ]/);
 });
 

@@ -3,7 +3,7 @@ import "../i18n.server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireUser } from "../auth";
 import { getT } from "../prefs.server";
-import { saveMethods, setMethodStatus } from "../methods";
+import { saveMethods, savePaperMuted, setMethodStatus } from "../methods";
 
 export type MethodsState = { error?: string; ok?: string };
 
@@ -17,6 +17,14 @@ export async function saveMethodsAction(_prev: MethodsState, form: FormData): Pr
   if (r.error) return { error: t("Хадгалж чадсангүй", "Could not save") };
   revalidatePath("/strategies");
   return { ok: t("Хадгаллаа", "Saved") };
+}
+
+/** 🧪 Paper signals off or on for this member (/strategies); the core and promoted methods still come. */
+export async function savePaperAction(form: FormData) {
+  const user = await requireUser();
+  await savePaperMuted(user.id, form.get("muted") === "1");
+  revalidatePath("/strategies");
+  revalidatePath("/setup");
 }
 
 /** The admin's retire / restore button on /admin/strategies. */

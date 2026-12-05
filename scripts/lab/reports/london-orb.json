@@ -1,0 +1,372 @@
+{
+  "id": "london-orb",
+  "hypothesis": "The first 15-minute close beyond the 07:00–08:00 UTC London opening range, 08:00–11:00 UTC in the daily trend's direction, reaches its target before its stop often enough to pay.",
+  "grid": {
+    "rr": [
+      1.5,
+      2,
+      3
+    ],
+    "stop": [
+      "edge",
+      "mid"
+    ],
+    "trend": [
+      "daily",
+      "both"
+    ]
+  },
+  "selection": {
+    "best": {
+      "rr": 3,
+      "stop": "edge",
+      "trend": "both"
+    },
+    "rows": [
+      {
+        "params": {
+          "rr": 1.5,
+          "stop": "edge",
+          "trend": "daily"
+        },
+        "n": 369,
+        "exp": -0.0754
+      },
+      {
+        "params": {
+          "rr": 1.5,
+          "stop": "edge",
+          "trend": "both"
+        },
+        "n": 284,
+        "exp": -0.0238
+      },
+      {
+        "params": {
+          "rr": 1.5,
+          "stop": "mid",
+          "trend": "daily"
+        },
+        "n": 367,
+        "exp": -0.1063
+      },
+      {
+        "params": {
+          "rr": 1.5,
+          "stop": "mid",
+          "trend": "both"
+        },
+        "n": 284,
+        "exp": -0.0619
+      },
+      {
+        "params": {
+          "rr": 2,
+          "stop": "edge",
+          "trend": "daily"
+        },
+        "n": 369,
+        "exp": -0.0629
+      },
+      {
+        "params": {
+          "rr": 2,
+          "stop": "edge",
+          "trend": "both"
+        },
+        "n": 284,
+        "exp": -0.0363
+      },
+      {
+        "params": {
+          "rr": 2,
+          "stop": "mid",
+          "trend": "daily"
+        },
+        "n": 367,
+        "exp": -0.1007
+      },
+      {
+        "params": {
+          "rr": 2,
+          "stop": "mid",
+          "trend": "both"
+        },
+        "n": 284,
+        "exp": -0.0152
+      },
+      {
+        "params": {
+          "rr": 3,
+          "stop": "edge",
+          "trend": "daily"
+        },
+        "n": 369,
+        "exp": -0.0408
+      },
+      {
+        "params": {
+          "rr": 3,
+          "stop": "edge",
+          "trend": "both"
+        },
+        "n": 284,
+        "exp": 0.0225
+      },
+      {
+        "params": {
+          "rr": 3,
+          "stop": "mid",
+          "trend": "daily"
+        },
+        "n": 367,
+        "exp": -0.0843
+      },
+      {
+        "params": {
+          "rr": 3,
+          "stop": "mid",
+          "trend": "both"
+        },
+        "n": 284,
+        "exp": 0.0139
+      }
+    ],
+    "neighbours": [
+      {
+        "params": {
+          "rr": 2,
+          "stop": "edge",
+          "trend": "both"
+        },
+        "exp": -0.0363
+      },
+      {
+        "params": {
+          "rr": 3,
+          "stop": "mid",
+          "trend": "both"
+        },
+        "exp": 0.0139
+      },
+      {
+        "params": {
+          "rr": 3,
+          "stop": "edge",
+          "trend": "daily"
+        },
+        "exp": -0.0408
+      }
+    ],
+    "fragile": true
+  },
+  "defHash": "60a46449d4de875e",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T07:24:20.509Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 284,
+      "perDay": 0.27,
+      "winPct": 38,
+      "avgWin": 1.767,
+      "avgLoss": -1.048,
+      "payoff": 1.686,
+      "exp": 0.022,
+      "pf": 1.03,
+      "totalR": 6.4,
+      "maxDd": 20.6,
+      "streak": 11,
+      "t": 0.25,
+      "exp50": -0.018,
+      "total50": -5
+    },
+    "oos": {
+      "n": 235,
+      "perDay": 0.36,
+      "winPct": 27.2,
+      "avgWin": 2.082,
+      "avgLoss": -1.035,
+      "payoff": 2.012,
+      "exp": -0.186,
+      "pf": 0.75,
+      "totalR": -43.7,
+      "maxDd": 48.8,
+      "streak": 12,
+      "t": -1.91,
+      "exp50": -0.222,
+      "total50": -52.1
+    },
+    "final": null,
+    "p": 0.8691,
+    "mc": {
+      "runs": 10000,
+      "p5": -84.4,
+      "p50": -47,
+      "p95": -7.8,
+      "ddP95": 89.6,
+      "ddP95Shuffled": 63.7,
+      "pLoss100": 0.897,
+      "ruin1": 0.8061,
+      "ruin2": 0.9687
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": false,
+        "detail": "OOS avg R at $0.80 a trade: -0.257"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": false,
+        "detail": "OOS avg R: -0.186 (235 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 12: -0.355"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": false,
+        "detail": "p = 0.8691 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2020, 2023, 2024"
+      },
+      {
+        "name": "long vs short",
+        "pass": false,
+        "detail": "long 340 trades -0.107R avg, short 179 trades -0.006R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R -0.072 → -0.101 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "expectancy <= 0 at $0.50 spread",
+        "level": "criterion",
+        "detail": "OOS -0.222R"
+      },
+      {
+        "name": "p-value > 0.05",
+        "level": "criterion",
+        "detail": "p = 0.8691"
+      },
+      {
+        "name": "OOS expectancy < 50% of in-sample",
+        "level": "minor",
+        "detail": "IS 0.022R, OOS -0.186R"
+      },
+      {
+        "name": "FRAGILE params",
+        "level": "minor",
+        "detail": "a neighbour of the chosen parameters loses in-sample"
+      },
+      {
+        "name": "one side carrying everything",
+        "level": "minor",
+        "detail": "long 340 trades -0.107R avg, short 179 trades -0.006R avg"
+      },
+      {
+        "name": "dies at double costs",
+        "level": "minor",
+        "detail": "OOS avg R at $0.80 a trade: -0.257"
+      },
+      {
+        "name": "dies with the entry one bar later",
+        "level": "minor",
+        "detail": "OOS avg R: -0.186 (235 trades)"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 12: -0.355"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2020, 2023, 2024"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": false,
+        "detail": "-0.222R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": false,
+        "detail": "PF 0.75"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": false,
+        "detail": "p = 0.8691"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "7 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": false,
+        "detail": "89.7%"
+      }
+    ],
+    "years": {
+      "2019": 0.8,
+      "2020": -17.2,
+      "2021": 12.9,
+      "2022": 8.2,
+      "2023": -14.2,
+      "2024": -32.5,
+      "2025": 2.2
+    },
+    "sides": {
+      "long": {
+        "n": 340,
+        "perDay": 0.2,
+        "winPct": 31.2,
+        "avgWin": 1.969,
+        "avgLoss": -1.047,
+        "payoff": 1.881,
+        "exp": -0.107,
+        "pf": 0.85,
+        "totalR": -36.3,
+        "maxDd": 52.7,
+        "streak": 12,
+        "t": -1.29,
+        "exp50": -0.144,
+        "total50": -48.9
+      },
+      "short": {
+        "n": 179,
+        "perDay": 0.11,
+        "winPct": 36.9,
+        "avgWin": 1.747,
+        "avgLoss": -1.03,
+        "payoff": 1.697,
+        "exp": -0.006,
+        "pf": 0.99,
+        "totalR": -1.1,
+        "maxDd": 19.9,
+        "streak": 7,
+        "t": -0.05,
+        "exp50": -0.046,
+        "total50": -8.2
+      }
+    },
+    "autopsy": "KILL: out of sample it lost (-0.186R a trade). Why: a realistic spread eats the whole edge (OOS -0.222R); random trades at the same hours do about as well (p = 0.8691); most of the in-sample edge did not carry into 2023–2025 (IS 0.022R, OOS -0.186R); the chosen settings sit on a peak: their neighbours lose (a neighbour of the chosen parameters loses in-sample); only one direction makes money (long 340 trades -0.107R avg, short 179 trades -0.006R avg); doubling the costs makes it lose (OOS avg R at $0.80 a trade: -0.257); fifteen minutes of delay at the entry kill it (OOS avg R: -0.186 (235 trades)); without its few best winners it loses (OOS avg R without the best 12: -0.355); it lost money in more than one year (losing years (IS + OOS): 2020, 2023, 2024); it misses \"OOS PF >= 1.2\" (PF 0.75); it misses \"Monte Carlo P(loss after 100 trades) < 25%\" (89.7%). What would have to be true: the average trade would have to make more than the extra cost; the real trades would have to beat 95% of random ones; the out-of-sample average would have to hold at least half the in-sample one; nearby settings would have to make money too; longs and shorts would both have to pay; the edge per trade would have to be wider than the costs twice over; the edge would have to survive a slightly late fill; the typical trade would have to be profitable, not just the outliers; no more than one year in 2019 → mid-2025 could be a loser; it would have to meet \"OOS PF >= 1.2\"; it would have to meet \"Monte Carlo P(loss after 100 trades) < 25%\"."
+  }
+}

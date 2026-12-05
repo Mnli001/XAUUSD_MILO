@@ -68,8 +68,8 @@ export async function run(job: Job, now: Date): Promise<void> {
     // sign-in and other attempt counters whose window ended a day ago
     try { await pruneRateLimits(now); } catch (e) { console.error("[scheduler] rate limit prune failed", e); }
     try { const n = await sweepPayments(now); if (n) console.log(`[scheduler] ${n} late payment(s) activated`); } catch (e) { console.error("[scheduler] payment sweep failed", e); }
-    // an experimental method whose live record has gone bad is stopped, its members moved back to the core
-    try { const n = await reviewMethods(now); if (n) console.log(`[scheduler] ${n} experimental method(s) retired`); } catch (e) { console.error("[scheduler] method review failed", e); }
+    // paper methods: a bad live record stops one (the reserve takes its place), a proven one is promoted
+    try { const n = await reviewMethods(now); if (n) console.log(`[scheduler] ${n} paper method(s) promoted or stopped`); } catch (e) { console.error("[scheduler] method review failed", e); }
   }
   if (job === "hourly") {
     // release figures from FRED once they are out, and gold's move after each release

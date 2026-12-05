@@ -32,7 +32,8 @@ export const users = pgTable("users", {
   quietFrom: integer("quiet_from"), // quiet hours, in the user's time zone: Telegram arrives silently and no push, from this hour…
   quietTo: integer("quiet_to"), // …to this one (may wrap past midnight); both null: off
   briefOff: boolean("brief_off").notNull().default(false), // no 08:00 morning brief on Telegram (/brief off); on by default
-  methods: text("methods").array().notNull().default(sql`'{core}'`), // the trading methods whose signals and robot orders this member gets (lib/methods): "core" and/or "exp-…"
+  methods: text("methods").array().notNull().default(sql`'{core}'`), // the methods this member's robot trades (lib/methods): "core" and/or 🧪 ids; their signals always come
+  paperMuted: boolean("paper_muted").notNull().default(false), // 🧪 paper signals not wanted (lib/methods wantsNotice); the core and promoted ones still come
   locale: text("locale").notNull().default("mn"),
   theme: text("theme").notNull().default("dark"),
   timeZone: text("time_zone").notNull().default("Asia/Ulaanbaatar"),

@@ -945,63 +945,13 @@
   "file": "src/app/(app)/settings/page.tsx"
  },
  {
-  "h": "0837a3d6",
-  "en": "Setup",
+  "h": "9bb72cae",
+  "en": "Signals",
   "file": "src/app/(app)/setup/page.tsx"
  },
  {
-  "h": "698f7893",
-  "en": "Last 12 months",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "47ab1f9a",
-  "en": "{0} → today",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "fb57aa71",
-  "en": "All stored data",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "107de162",
-  "en": "Asian and New York opening-range breakouts · 3 rules",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "b30f98d6",
-  "en": "Last candle",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "68cc88b7",
-  "en": "loading",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "dced8a09",
-  "en": "behind",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "dde20ebe",
-  "en": "Next key release",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "b26ce4ca",
-  "en": "Choose a setup",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "095ffc4a",
-  "en": "Best average result per trade over the last 12 months: {0} (+{1}R)",
-  "file": "src/app/(app)/setup/page.tsx"
- },
- {
-  "h": "6fcbb36e",
-  "en": "The historical record comes from replaying the rule over the stored candles ({0}): a $0.30 spread, and a stop inside a candle counted before the target. R is the unit of risk (the distance to the stop). It does not guarantee future results and is not financial advice.",
+  "h": "5db9e588",
+  "en": "The robot trades ✅ Proven signals automatically. 🧪 Paper signals are a paper test still building a live record: the robot trades them only if you turn them on, at ×0.5 size.",
   "file": "src/app/(app)/setup/page.tsx"
  },
  {
@@ -1010,13 +960,33 @@
   "file": "src/app/(app)/strategies/page.tsx"
  },
  {
-  "h": "6353f5f9",
-  "en": "The core method gives about {0} signals a day. Turn on 🧪 experimental methods for more (about {1} a day with all on, in the backtest). Experimental signals trade at ×{2} your usual size and their edge is weaker than the core's. Your choice applies to Telegram, the site's alerts and the robot's orders.",
+  "h": "0c924a12",
+  "en": "✅ The proven (core) method gives about {0} signals a day and the robot trades it by default. 🧪 Paper methods' signals reach everyone, marked as a paper test (about {1} a weekday all together, never more than {2} a day to one member). The robot trades a paper method only if you turn it on below, at ×{3} your usual size.",
   "file": "src/app/(app)/strategies/page.tsx"
  },
  {
-  "h": "f82f1020",
-  "en": "Order: methods with 10+ live trades by live total R, the rest by backtest average R. An experimental method stops on its own at a profit factor under 0.9 over 20+ trades, or below −8R in all, and its members go back to the core. Only robot v3.80 or newer takes experimental orders. Statistics, not financial advice.",
+  "h": "73d1b8d0",
+  "en": "🧪 Paper signals are muted for you (the ones you turned on for your robot still come).",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
+  "h": "e198b5ac",
+  "en": "🧪 Paper signals reach you on Telegram, your phone and the site.",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
+  "h": "73b48a5a",
+  "en": "Turn paper signals on",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
+  "h": "7bd9235b",
+  "en": "Mute paper signals",
+  "file": "src/app/(app)/strategies/page.tsx"
+ },
+ {
+  "h": "ab65e2bc",
+  "en": "Order: methods with 10+ live trades by live total R, the rest by backtest average R. A paper method is promoted to ✅ Proven live on its own at {0}+ live trades with PF {1}+ and an average above +{2}R. It stops at a PF under {3} over {4}+ trades, below {5}R in all, or at a drawdown past its Monte Carlo 95th percentile, and the next method in reserve takes its place. Only robot v3.80 or newer takes paper orders. Statistics, not financial advice.",
   "file": "src/app/(app)/strategies/page.tsx"
  },
  {
@@ -2503,11 +2473,6 @@
   "h": "14ea8898",
   "en": "There is no page at this address, or it is not yours to see. Check the link and try again.",
   "file": "src/app/not-found.tsx"
- },
- {
-  "h": "9bb72cae",
-  "en": "Signals",
-  "file": "src/components/AppNav.tsx"
  },
  {
   "h": "089e4d73",
@@ -4535,13 +4500,13 @@
   "file": "src/components/LotCalculator.tsx"
  },
  {
-  "h": "60e47df0",
-  "en": "On",
+  "h": "81e66498",
+  "en": "Robot: on",
   "file": "src/components/MethodCards.tsx"
  },
  {
-  "h": "0dc6b4aa",
-  "en": "Off",
+  "h": "4b9d2892",
+  "en": "Robot: off",
   "file": "src/components/MethodCards.tsx"
  },
  {
@@ -5400,6 +5365,11 @@
   "file": "src/components/PushCard.tsx"
  },
  {
+  "h": "0dc6b4aa",
+  "en": "Off",
+  "file": "src/components/PushCard.tsx"
+ },
+ {
   "h": "d64a3a30",
   "en": "Setup signals, heads-ups before key releases, price alerts and the weekly report arrive on this device, no Telegram needed. Turn it on for each phone or computer.",
   "file": "src/components/PushCard.tsx"
@@ -6035,171 +6005,6 @@
   "file": "src/components/SettingsForms.tsx"
  },
  {
-  "h": "620538d9",
-  "en": "No candle data",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "71dfc54d",
-  "en": "{0} setup: entry {1}, stop {2}, target {3}",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "29d3d028",
-  "en": "Last {0} candles, close {1}",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "31f39d2e",
-  "en": "Expected: up",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "addc3c17",
-  "en": "Expected: down",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "c555b49d",
-  "en": "hours ahead",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "a311e772",
-  "en": "Range",
-  "file": "src/components/SetupChart.tsx"
- },
- {
-  "h": "a7b2cec3",
-  "en": "Finished",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "ba4a3711",
-  "en": "Now · waiting",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "749ca0b9",
-  "en": "Now · trade on",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "102c7f3a",
-  "en": "Now · done",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "7b36288e",
-  "en": "Now · no trade today",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "5167ebfa",
-  "en": "Now · market closed",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "1b468bc7",
-  "en": "Waiting for",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "a1d17e31",
-  "en": "12 months",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "e75b310a",
-  "en": "Levels",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "5e0e7d76",
-  "en": "Conditions · {0}/{1} met",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "9c2ac510",
-  "en": " (met)",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "ea1e182b",
-  "en": " (not met)",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "2be8f32f",
-  "en": "won",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "1e66046b",
-  "en": "avg",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "5487bbb7",
-  "en": "Not enough data (fewer than 30 trades)",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "ba45c98b",
-  "en": "{0}% closed in profit",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "3d95c3e3",
-  "en": "Read the full rule",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "57468949",
-  "en": "Best average result per trade over the last 12 months (+{0}R)",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "dbf47d8e",
-  "en": "MT5 robot: it trades this and the other two setups by exactly these rules (one per session, up to three at once).",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "5af15524",
-  "en": "Whether an entry is on now, its side, entry, stop and target show with a plan.",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "3de02e5b",
-  "en": "Live signal results",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "0c0a5234",
-  "en": "Full history",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "9877aeb1",
-  "en": "Live signals and how they ended come with a plan.",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "7bd17201",
-  "en": "No signals yet. Each one appears here with how it ended.",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "ad066d9d",
-  "en": "Total",
-  "file": "src/components/SetupParts.tsx"
- },
- {
-  "h": "e7004209",
-  "en": "On time",
-  "file": "src/components/SetupParts.tsx"
- },
- {
   "h": "259f451d",
   "en": "Target hit",
   "file": "src/components/SignalExample.tsx"
@@ -6250,6 +6055,11 @@
   "file": "src/components/SignalHistory.tsx"
  },
  {
+  "h": "e7004209",
+  "en": "On time",
+  "file": "src/components/SignalHistory.tsx"
+ },
+ {
   "h": "6a745b3e",
   "en": "Total result",
   "file": "src/components/SignalHistory.tsx"
@@ -6293,6 +6103,176 @@
   "h": "7c5a8cf3",
   "en": "Rule",
   "file": "src/components/SignalHistory.tsx"
+ },
+ {
+  "h": "799b7478",
+  "en": "✅ Proven",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "ab76b42f",
+  "en": "🧪 Paper",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "c9450e48",
+  "en": "Waiting",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "c56e0440",
+  "en": "Watching",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "bd6d3399",
+  "en": "Signal fired",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "32d7a557",
+  "en": "Skipped",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "a6fa576f",
+  "en": "No method under this filter.",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "4c9f4a66",
+  "en": "not sent to you",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "e78a210a",
+  "en": "🤖 Robot entered",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "e83eab23",
+  "en": "🤖 Robot about to enter",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "4293cb33",
+  "en": "🤖 Robot did not enter",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "3b092042",
+  "en": "🤖 Robot does not trade it",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "af0a7ba6",
+  "en": "at the live price",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "9092eefc",
+  "en": "${0} to stop",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "35dcd65d",
+  "en": "${0} to target",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "a5d5b4cd",
+  "en": "Size ×{0}",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "c88d0f49",
+  "en": "Entry window over: don't chase",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "5f69003f",
+  "en": "Enter until {0}",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "aa27b758",
+  "en": "No signal closed in the last 7 days.",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "a08226d8",
+  "en": "Each method's live record",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "98a2c750",
+  "en": "Method",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "6e8262f9",
+  "en": "Win",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "ad066d9d",
+  "en": "Total",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "73fb0ba1",
+  "en": "Last 20",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "bbf441c4",
+  "en": "R of the last {0} trades",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "f3b8dab3",
+  "en": "Signal type",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "ff382e09",
+  "en": "{0} signals so far · ~{1} expected (at most {2} a day)",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "5087cce8",
+  "en": "Market closed: the next signals come on a weekday",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "6cf877a6",
+  "en": "Active signals",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "11bf0bb4",
+  "en": "Active signals' levels are for members with a plan.",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "39e3f02f",
+  "en": "No active signal right now. New ones come to Telegram and your phone.",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "0c0a5234",
+  "en": "Full history",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "eaeb18dc",
+  "en": "Closed signals' results show live to members with a plan.",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
+  "h": "d2135f76",
+  "en": "🤖: a method your robot trades. R is the unit of risk (the distance to the stop). Statistics, not financial advice.",
+  "file": "src/components/SignalsBoard.tsx"
  },
  {
   "h": "55727a24",
@@ -6557,6 +6537,11 @@
  {
   "h": "25dace92",
   "en": "Score −100…+100: trend (EMA20/50/200), momentum (RSI, MACD), structure (highs/lows). Weights: daily 35%, 4h 30%, 1h 20%, 15m 15%. Inside ±20 neither side leads.",
+  "file": "src/components/TodayCards.tsx"
+ },
+ {
+  "h": "dde20ebe",
+  "en": "Next key release",
   "file": "src/components/TodayCards.tsx"
  },
  {
@@ -8275,6 +8260,11 @@
   "file": "src/lib/analysis/reasoning.ts"
  },
  {
+  "h": "e75b310a",
+  "en": "Levels",
+  "file": "src/lib/analysis/reasoning.ts"
+ },
+ {
   "h": "74730781",
   "en": "EMA 20 / 50 / 200 stack",
   "file": "src/lib/analysis/reasoning.ts"
@@ -9460,18 +9450,38 @@
   "file": "src/lib/methods.ts"
  },
  {
-  "h": "8cadb5fc",
-  "en": " Live record: {0} trades, {1}{2}R in all.",
+  "h": "7555a2e3",
+  "en": "Live record: no closed trade yet",
   "file": "src/lib/methods.ts"
  },
  {
-  "h": "b4186227",
-  "en": "This experimental method has been stopped.{0} Your signals and robot orders are back on the core method. You can change your methods on the /strategies page.",
+  "h": "669dc522",
+  "en": "Live record: {0} trades, {1}",
   "file": "src/lib/methods.ts"
  },
  {
-  "h": "bfe449ef",
-  "en": "✅ Core",
+  "h": "8e02db34",
+  "en": " Your robot's orders are back on the core method.",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "aa104f5b",
+  "en": " 🧪 {0} takes its place on paper.",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "e2cb6a33",
+  "en": "This paper method has been stopped; its signals stop too.{0}{1}{2} You can change your methods on the /strategies page.",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "85ba285a",
+  "en": "This method has proven itself live.{0} To have your robot trade it, turn it on on the /strategies page (size ×{1}).",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "93a557aa",
+  "en": "✅ Proven live",
   "file": "src/lib/methods.ts"
  },
  {
@@ -9480,8 +9490,13 @@
   "file": "src/lib/methods.ts"
  },
  {
-  "h": "d85d74b6",
-  "en": "🧪 Experimental · size ×{0}",
+  "h": "f192c64d",
+  "en": "⏳ In reserve",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "6fe15d6d",
+  "en": "size ×{0}",
   "file": "src/lib/methods.ts"
  },
  {
@@ -9505,8 +9520,33 @@
   "file": "src/lib/methods.ts"
  },
  {
-  "h": "0d65135e",
-  "en": "{0} members",
+  "h": "86334d78",
+  "en": "{0} members' robots",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "90ebbe9f",
+  "en": "daily + 4h trend up",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "8137223a",
+  "en": "daily + 4h trend down",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "2b0f6c99",
+  "en": "Broke the Asian range {0}, {1}",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "6d720ab8",
+  "en": "Broke the New York opening range {0}, {1}",
+  "file": "src/lib/methods.ts"
+ },
+ {
+  "h": "e110dc73",
+  "en": "Broke the New York second-hour range {0}, {1}",
   "file": "src/lib/methods.ts"
  },
  {
@@ -9820,6 +9860,16 @@
   "file": "src/lib/setup/expRules.ts"
  },
  {
+  "h": "07158fcc",
+  "en": "Broke the New York opening range up, 4h trend up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "ccb5690e",
+  "en": "Broke the New York opening range down, 4h trend down",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
   "h": "e7cfaf8b",
   "en": "SMC order block (4-hour trend, 3R)",
   "file": "src/lib/setup/expRules.ts"
@@ -9830,6 +9880,16 @@
   "file": "src/lib/setup/expRules.ts"
  },
  {
+  "h": "130218f7",
+  "en": "Swept a low, broke structure up and closed up out of the order block, 4h trend up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "44d43762",
+  "en": "Swept a high, broke structure down and closed down out of the order block, 4h trend down",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
   "h": "d07175b6",
   "en": "RSI 40/60 pullback in trend",
   "file": "src/lib/setup/expRules.ts"
@@ -9837,6 +9897,231 @@
  {
   "h": "4b4da5e6",
   "en": "In a strong 4-hour trend, buy when the 15-minute RSI dips below 40 and climbs back over it (sell below 60 in a downtrend). Stop 0.2 of the daily ATR, target 2R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "791fc6b4",
+  "en": "Strong 4h uptrend, RSI dipped under 40 and came back",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "aa71d568",
+  "en": "Strong 4h downtrend, RSI rose over 60 and came back",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "ce7dfbf5",
+  "en": "Late trend drift",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "e60e7c7a",
+  "en": "On a strong trend day (daily 65+, 4-hour agreeing), a {0}–{1} ({2}) close near the day's high (low) is the entry with the trend. Stop 0.25 of the daily ATR, target 1R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "4c875e59",
+  "en": "Strong up day, price closed near the day's high",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "f8d2e60a",
+  "en": "Strong down day, price closed near the day's low",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "1ce6004e",
+  "en": "Monday gap fill",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "38a555d7",
+  "en": "When Monday's {0} ({1}) candle closes at least 0.1 daily ATR from Friday's close, trade back toward it. Target Friday's close, stop one gap beyond.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "6ab598cd",
+  "en": "Monday gap down: expecting a return to Friday's close",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "2dafa9ec",
+  "en": "Monday gap up: expecting a return to Friday's close",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "b369c305",
+  "en": "Shanghai open breakout",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "00abf53c",
+  "en": "The first 15-minute close outside the {0}–{1} ({2}) range between {3} and {4}, with the daily and 4-hour trends. Stop at the far side of the range, target 3R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "b96a80f0",
+  "en": "Broke the Shanghai opening range up, daily + 4h trend up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "bb7a70de",
+  "en": "Broke the Shanghai opening range down, daily + 4h trend down",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "fe4ac5ff",
+  "en": "Yesterday's high/low breakout",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "fab05418",
+  "en": "The first 15-minute close above yesterday's high (below its low) between {0} and {1} ({2}) in the 4-hour trend's direction. Stop 0.35 of the daily ATR, target 3R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "9e9ee6e8",
+  "en": "Broke yesterday's high, 4h trend up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "05d2e61b",
+  "en": "Broke yesterday's low, 4h trend down",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "006d6a8e",
+  "en": "Last week's high/low sweep",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "3c711c7a",
+  "en": "Between {0} and {1} ({2}), a candle that runs past last week's high (low) and closes back inside is faded. Stop beyond today's extreme, target 2R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "f30850e9",
+  "en": "Ran under last week's low and closed back inside (false break)",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "47fa3383",
+  "en": "Ran over last week's high and closed back inside (false break)",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "0ff7688c",
+  "en": "New York spike fade",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "914938bb",
+  "en": "When price has moved at least 0.3 daily ATR from {0} to {1} ({2}), fade it at the {3} close. Stop beyond that move's extreme, target 2R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "92a9309e",
+  "en": "Fell too fast since the New York open: fading it",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "f6689c10",
+  "en": "Rose too fast since the New York open: fading it",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "0b986490",
+  "en": "Inside day breakout",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "1eb0ecde",
+  "en": "After an inside day, the first close beyond yesterday's high (low) between {0} and {1} ({2}) with the daily trend. Stop at yesterday's middle, target 2R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "766b59da",
+  "en": "Broke the inside day's high, daily trend up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "29b55e0f",
+  "en": "Broke the inside day's low, daily trend down",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "34d43e72",
+  "en": "London false break of the Asian range",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "ac74f20b",
+  "en": "On a weak daily trend, when London pokes out of the Asian range and closes back inside between {0} and {1} ({2}), fade it. Stop beyond the poke, target 2R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "87e9cb5f",
+  "en": "London broke under the Asian range and came back (false break), daily trend weak",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "57abdf13",
+  "en": "London broke over the Asian range and came back (false break), daily trend weak",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "b7eb0a6f",
+  "en": "NR7 breakout",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "799b9f9c",
+  "en": "After the narrowest day of the last seven (NR7), the first close beyond yesterday's high (low) between {0} and {1} ({2}). Stop at yesterday's middle, target 3R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "1909da89",
+  "en": "Broke the NR7 day's high (the narrowest of seven)",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "4c5b4e37",
+  "en": "Broke the NR7 day's low (the narrowest of seven)",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "91e2a285",
+  "en": "London–New York overlap EMA pullback",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "6d5763e4",
+  "en": "In a strong daily trend (65+) with the 4-hour agreeing, a 15-minute candle that touches the 20 EMA and closes back with the trend between {0} and {1} ({2}). Stop beyond the last 3 candles, target 1.5R.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "deee10fc",
+  "en": "Strong uptrend: pulled back to the 20 EMA and closed up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "45a4677c",
+  "en": "Strong downtrend: pulled back to the 20 EMA and closed down",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "a80467da",
+  "en": "London open breakout",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "6727419f",
+  "en": "Broke the London opening range up, daily + 4h trend up",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "31b5bd25",
+  "en": "Broke the London opening range down, daily + 4h trend down",
   "file": "src/lib/setup/expRules.ts"
  },
  {
@@ -9865,6 +10150,11 @@
   "file": "src/lib/setup/expRules.ts"
  },
  {
+  "h": "f63dfd8f",
+  "en": "Not this method's day",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
   "h": "5db78fd0",
   "en": "Entry condition met",
   "file": "src/lib/setup/expRules.ts"
@@ -9887,6 +10177,16 @@
  {
   "h": "308e0e1d",
   "en": "The next signal comes tomorrow.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "7f014a4a",
+  "en": "Skipped for a release",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "01e32857",
+  "en": "The signal came within 30 minutes before or 60 after an important release, so it was not taken.",
   "file": "src/lib/setup/expRules.ts"
  },
  {
@@ -10210,6 +10510,21 @@
   "file": "src/lib/signals.ts"
  },
  {
+  "h": "c35f0d57",
+  "en": "✅ Proven method · the robot trades it",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "65325701",
+  "en": "✅ Proven live · the robot trades it only if you turned it on in /strategies, at ×{0}",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "98fc0b4c",
+  "en": "🧪 Paper · a paper test · the robot does not trade it by default",
+  "file": "src/lib/signals.ts"
+ },
+ {
   "h": "7c5f3f63",
   "en": "🟢 <b>BUY</b>",
   "file": "src/lib/signals.ts"
@@ -10220,8 +10535,23 @@
   "file": "src/lib/signals.ts"
  },
  {
-  "h": "3d980538",
-  "en": "🧪 Experimental method: {0} · size ×{1}",
+  "h": "d570c34e",
+  "en": " · size ×{0}",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "4a93a34b",
+  "en": " · strong trend: ×{0}",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "a0acebe8",
+  "en": " · weak trend: ×{0}",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "19d157f5",
+  "en": "🤖 You turned this method on for your robot: it trades it at ×{0}",
   "file": "src/lib/signals.ts"
  },
  {
@@ -10230,8 +10560,8 @@
   "file": "src/lib/signals.ts"
  },
  {
-  "h": "1e3d88e2",
-  "en": "Entry limit: skip it if price is {0} <b>{1}</b> ({2}R){3}",
+  "h": "1242bf4e",
+  "en": "Lot: <b>{0}</b> · risk {1} ({2}%) of your {3} account{4}",
   "file": "src/lib/signals.ts"
  },
  {
@@ -10240,23 +10570,13 @@
   "file": "src/lib/signals.ts"
  },
  {
-  "h": "0576f274",
-  "en": "Strong trend: size this trade {0}× your usual (the robot does it)",
+  "h": "e11971e8",
+  "en": "⏳ Valid until {0} ({1}). After that, or once price is {2} <b>{3}</b>, do not chase it ({4}R).",
   "file": "src/lib/signals.ts"
  },
  {
-  "h": "c5b7cdc9",
-  "en": "Weak trend: size this trade {0}× your usual (the robot does it)",
-  "file": "src/lib/signals.ts"
- },
- {
-  "h": "c6c5e79b",
-  "en": "Historical record: not enough data ({0} trades)",
-  "file": "src/lib/signals.ts"
- },
- {
-  "h": "92330cce",
-  "en": "Historical record: {0} trades, {1}% profitable, average {2}",
+  "h": "556fd5f0",
+  "en": "⏳ Once price is {0} <b>{1}</b>, do not chase it ({2}R).",
   "file": "src/lib/signals.ts"
  },
  {
@@ -10265,13 +10585,28 @@
   "file": "src/lib/signals.ts"
  },
  {
-  "h": "f0510963",
-  "en": "🕒 {0} ({1}) candle, {2} minutes ago. Check the price on MT5 before entering.",
+  "h": "79871d0a",
+  "en": "🕒 {0} ({1}) candle, {2} minutes ago. Check the price on MT5.",
   "file": "src/lib/signals.ts"
  },
  {
-  "h": "f9b191b0",
-  "en": "Entry around {0} · Stop {1} · Target {2}",
+  "h": "10390a93",
+  "en": "Backtest: not enough data ({0} trades)",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "5e169866",
+  "en": "Backtest: {0} trades, {1}% profitable, average {2}",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "c66ffb96",
+  "en": " · paper test",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "718380a1",
+  "en": "Entry around {0} · Stop {1} · Target {2}{3}",
   "file": "src/lib/signals.ts"
  },
  {
@@ -10317,6 +10652,11 @@
  {
   "h": "fc4434b7",
   "en": "Expected: {0}",
+  "file": "src/lib/signals.ts"
+ },
+ {
+  "h": "c555b49d",
+  "en": "hours ahead",
   "file": "src/lib/signals.ts"
  },
  {
@@ -10555,8 +10895,8 @@
   "file": "src/lib/telegramCommands.ts"
  },
  {
-  "h": "c56e0440",
-  "en": "Watching",
+  "h": "a7b2cec3",
+  "en": "Finished",
   "file": "src/lib/telegramCommands.ts"
  },
  {

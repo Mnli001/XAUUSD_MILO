@@ -6,8 +6,8 @@ import { useT } from "./PrefsProvider";
 
 
 /**
- * One card per method with an on/off switch. A change saves at once; the last method on cannot be switched off,
- * and a stopped (retired) one cannot be switched on.
+ * One card per method with the robot's on/off switch. A change saves at once; the last method on cannot be switched
+ * off, and a stopped or reserve one cannot be switched on.
  */
 export function MethodCards({ cards, on }: { cards: MethodCard[]; on: string[] }) {
   const t = useT();
@@ -38,7 +38,7 @@ export function MethodCards({ cards, on }: { cards: MethodCard[]; on: string[] }
                 <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm text-zinc-200">
                   <input type="checkbox" name="method" value={c.id} checked={checked} disabled={pending || last || (c.retired && !checked)}
                     onChange={(e) => flip(c.id, e.target.checked)} className="h-5 w-5 accent-amber-500" aria-describedby={last ? `last-${c.id}` : undefined} />
-                  {checked ? t("Асаалттай", "On") : t("Унтраалттай", "Off")}
+                  {checked ? t("Робот: асаалттай", "Robot: on") : t("Робот: унтраалттай", "Robot: off")}
                 </label>
               </div>
               <p className="text-sm text-zinc-300">{c.entry}</p>

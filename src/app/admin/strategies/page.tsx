@@ -32,8 +32,8 @@ export default async function AdminStrategiesPage() {
               {m.status !== "core" && (
                 <form action={setMethodStatusAction}>
                   <input type="hidden" name="id" value={m.id} />
-                  <input type="hidden" name="status" value={m.status === "retired" ? "active" : "retired"} />
-                  <button className="btn">{m.status === "retired" ? t("Сэргээх", "Restore") : t("Зогсоох", "Stop")}</button>
+                  <input type="hidden" name="status" value={c.retired ? "active" : "retired"} />
+                  <button className="btn">{c.retired ? t("Сэргээх", "Restore") : t("Зогсоох", "Stop")}</button>
                 </form>
               )}
             </div>

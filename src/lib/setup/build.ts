@@ -44,6 +44,7 @@ export type SetupsView = {
 };
 
 const CHART_BARS = 128; // 32 hours of 15-minute candles
+export const EXP_BARS = 1200; // about 13 trading days of 15-minute candles
 const YEAR = 365 * 864e5;
 const RECORDS_TTL_MS = 6 * 36e5;
 /** Live trend history: the replay reads 3000 daily and 10000 4-hour bars; EMA200 needs about five times its length to settle. */
@@ -165,13 +166,15 @@ export function describe(rule: SessionRule, v: Viewer = MN_VIEWER): { name: stri
 /** What a reading needs that does not depend on the viewer or the clock: the stored candles, trend scores, releases, records. */
 type SetupInputs = {
   rec: Records; bars: Candle[]; scores: AsianScores; news: Date[];
+  /** The 🧪 methods read further back: last week's range and the last seven days need about two weeks of bars. */
+  expBars: Candle[]; expScores: AsianScores;
   candles: Candle[]; lastCandleAt: Date | null; trend: { daily: number | null; h4: number | null };
 };
 
 async function loadInputs(now: Date): Promise<SetupInputs> {
   const [rec, m15, h4, d1, events] = await Promise.all([
     getRecords(now),
-    loadCandles(SYMBOL, "15min", 700),
+    loadCandles(SYMBOL, "15min", EXP_BARS + 60),
     // Enough history for the trend scores' EMA200 to settle as it does in the replay (which reads every stored bar).
     loadCandles(SYMBOL, "4h", LIVE_H4_BARS),
     loadCandles(SYMBOL, "1day", LIVE_D1_BARS),
@@ -185,6 +188,8 @@ async function loadInputs(now: Date): Promise<SetupInputs> {
     rec, news,
     scores: { daily: ctx.daily.slice(-200), h4: ctx.h4.slice(-200), atrD: ctx.atrD.slice(-200) },
     bars: closed.slice(-200),
+    expScores: { daily: ctx.daily.slice(-EXP_BARS), h4: ctx.h4.slice(-EXP_BARS), atrD: ctx.atrD.slice(-EXP_BARS) },
+    expBars: closed.slice(-EXP_BARS),
     candles: m15.slice(-CHART_BARS),
     lastCandleAt: m15.at(-1)?.time ?? null,
     trend: { daily: ctx.daily.at(-1) ?? null, h4: ctx.h4.at(-1) ?? null },
@@ -206,7 +211,7 @@ function present(inp: SetupInputs, now: Date, v: Viewer): SetupsView {
     lastCandleAt: inp.lastCandleAt,
     historyFrom: rec.historyFrom,
     trend: inp.trend,
-    exp: EXP_RULES.map((rule, i) => ({ ...expSetup(rule, bars, scores, news, now, v), id: rule.id, name: rule.name(v), rule: rule.entry(v), history: rec.exp[i].all, recent: rec.exp[i].recent })),
+    exp: EXP_RULES.map((rule, i) => ({ ...expSetup(rule, inp.expBars, inp.expScores, news, now, v), id: rule.id, name: rule.name(v), rule: rule.entry(v), history: rec.exp[i].all, recent: rec.exp[i].recent })),
   };
 }
 

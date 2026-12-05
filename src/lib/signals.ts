@@ -4,13 +4,14 @@ import { db, schema } from "./db";
 import { hasAccess } from "./access";
 import { ENTRY_FRESH_MS, getSetupsCached, type AnySetup, type Setup, type SetupsView } from "./setup/build";
 import { EXP_SIZE, isExpId } from "./setup/expRules";
-import { retiredMethods, wantsMethod } from "./methods";
+import { asSent, methodLiveStats, methodOf, methodStatuses, offOf, reasonOf, recordLine, underCap, wantsMethod, wantsNotice, type LiveStats, type MethodStatus } from "./methods";
+import { lotSize, type LotResult } from "./lot";
 import { deliver, deliverPhoto, esc, setupLink, siteUrl, telegramConfigured, telegramTiming } from "./telegram";
 import { finalCandles, loadCandles, SYMBOL } from "./ingest/prices";
 import { signalOutcome, type Outcome } from "./signalOutcome";
 import { emitRenewalReminders } from "./renewal";
 import { tradeChartPng } from "./tradeChart";
-import type { Signal } from "./db/schema";
+import type { Signal, User } from "./db/schema";
 import type { Candle } from "./analysis/indicators";
 import { wantsSignal } from "./account";
 import { prefsOf } from "./prefsDb";
@@ -37,66 +38,113 @@ const SEND_GAP_MS = 40; // about 25 messages a second, under Telegram's 30 a sec
 export const NEWS_LEAD_MS = 30 * 6e4; // the heads-up goes out up to 30 minutes before a HIGH-impact release
 export const LOT_OZ = 1; // 0.01 lot of XAUUSD is 1 oz, so $1 of price is $1 of profit or loss
 
-/** A setup's name as members see it: an experimental method's carries 🧪. */
-const labelOf = (s: { id?: string; name: string }) => (s.id && isExpId(s.id) ? `🧪 ${s.name}` : s.name);
+/** A setup's name as members see it: a paper method's carries 🧪, a promoted one ✅. */
+const labelOf = (s: { id?: string; name: string }, status?: MethodStatus) => (s.id && isExpId(s.id) ? `${status === "promoted" ? "✅" : "🧪"} ${s.name}` : s.name);
 
 const notAdvice = (t: T) => `<i>${esc(t("Статистик, санхүүгийн зөвлөгөө биш.", "Statistics, not financial advice."))}</i>`;
 
+/** XAUUSD pips as most brokers count them ($0.10); the site itself speaks in dollars. */
+const pips = (d: number) => Math.round(d * 10);
+const money = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+
+/** What one member's message adds: the method's status and live record, their lot, whether their robot takes it. */
+export type SignalExtras = { status?: MethodStatus; record?: LiveStats | null; sizing?: Sizing | null; robot?: boolean };
+
+/** The tier line: what kind of signal it is and what the robot does with it. */
+export function tierLine(id: string, status: MethodStatus | undefined, v: Viewer = MN_VIEWER): string {
+  const { t } = v;
+  if (!isExpId(id)) return t("✅ Баталгаатай арга · робот автоматаар орно", "✅ Proven method · the robot trades it");
+  if (status === "promoted") return t(`✅ Баталгаажсан (бодит үр дүнгээр) · робот зөвхөн /strategies-д асаасан бол ×${EXP_SIZE}-аар орно`, `✅ Proven live · the robot trades it only if you turned it on in /strategies, at ×${EXP_SIZE}`);
+  return t("🧪 Туршилтын · цаасан туршилт · робот автоматаар орохгүй", "🧪 Paper · a paper test · the robot does not trade it by default");
+}
+
 /**
- * The Telegram message (HTML parse mode) for a setup that has just become active. `candleAt` is when
- * the bar that triggered it closed; `base` is the site's address for the Setup link.
+ * The Telegram message (HTML parse mode) for a setup that has just become active: side and method, the tier, why, the
+ * three prices with their distance and R:R, the member's lot when their robot's balance and risk are known, until when
+ * it is worth taking, and the method's live record. `candleAt` is when the bar that triggered it closed; `base` is the
+ * site's address for the Signals link.
  */
-export function signalText(s: AnySetup, candleAt: Date | null, now: Date, v: Viewer = MN_VIEWER, base: string | null = siteUrl()): string {
+export function signalText(s: AnySetup, candleAt: Date | null, now: Date, v: Viewer = MN_VIEWER, base: string | null = siteUrl(), x: SignalExtras = {}): string {
   const { t } = v;
   const entry = s.entry!, stop = s.stop!, target = s.target!;
-  const risk = Math.abs(entry - stop) * LOT_OZ;
-  const reward = Math.abs(target - entry) * LOT_OZ;
-  const rr = risk > 0 ? reward / risk : null;
+  const dStop = Math.abs(entry - stop), dTarget = Math.abs(target - entry);
+  const rr = dStop > 0 ? dTarget / dStop : null;
   const h = s.history;
   const lag = candleAt ? Math.max(0, Math.round((now.getTime() - candleAt.getTime()) / 6e4)) : null;
   const buy = s.side === "BUY";
-  const limit = entry + (buy ? 1 : -1) * ORDER_SLIP_R * Math.abs(entry - stop);
+  const limit = entry + (buy ? 1 : -1) * ORDER_SLIP_R * dStop;
   const validTo = candleAt ? new Date(candleAt.getTime() + ENTRY_FRESH_MS) : null;
   const side = buy ? t("🟢 <b>BUY · АВАХ</b>", "🟢 <b>BUY</b>") : t("🔴 <b>SELL · ЗАРАХ</b>", "🔴 <b>SELL</b>");
   const avg = h.avgR === null ? "" : `${h.avgR > 0 ? "+" : ""}${h.avgR.toFixed(2)}R`;
+  const size = s.size ?? 1;
+  const sizeNote = size === 1 ? "" : isExpId(s.id) ? t(` · хэмжээ ×${size}`, ` · size ×${size}`) : size > 1 ? t(` · тренд хүчтэй: ×${size}`, ` · strong trend: ×${size}`) : t(` · тренд сул: ×${size}`, ` · weak trend: ×${size}`);
+  const lot = x.sizing ? lotFor(x.sizing, dStop, dTarget, size) : null;
+  const reason = reasonOf(s.id, s.side ?? "", v);
   const link = setupLink(t, base);
   return [
-    `${side} XAUUSD`,
-    `<b>${esc(labelOf(s))}</b>`,
-    ...(isExpId(s.id) ? [t(`🧪 Туршилтын арга: ${esc(s.name)} · хэмжээ ×${EXP_SIZE}`, `🧪 Experimental method: ${esc(s.name)} · size ×${EXP_SIZE}`)] : []),
+    `${side} XAUUSD · <b>${esc(labelOf(s, x.status))}</b>`,
+    esc(tierLine(s.id, x.status, v)),
+    ...(isExpId(s.id) && x.robot ? [esc(t(`🤖 Та энэ аргыг роботдоо асаасан: робот ×${EXP_SIZE} хэмжээгээр орно`, `🤖 You turned this method on for your robot: it trades it at ×${EXP_SIZE}`))] : []),
+    ...(reason ? [`💡 ${esc(reason)}`] : []),
     "",
     t(`Орох: <b>${px(entry)}</b> орчим`, `Entry: around <b>${px(entry)}</b>`),
-    `Stop: <b>${px(stop)}</b>`,
-    `Target: <b>${px(target)}</b>`,
+    `Stop: <b>${px(stop)}</b> (${usd(dStop)} · ${pips(dStop)} pip)`,
+    `Target: <b>${px(target)}</b> (${usd(dTarget)} · ${pips(dTarget)} pip)${rr === null ? "" : ` · R:R 1:${rr.toFixed(1)}`}`,
+    lot
+      ? t(`Lot: <b>${lot.lots.toFixed(2)}</b> · таны ${money(x.sizing!.balance)} дансанд эрсдэл ${usd(lot.risk)} (${lot.riskPct}%)${sizeNote}`, `Lot: <b>${lot.lots.toFixed(2)}</b> · risk ${usd(lot.risk)} (${lot.riskPct}%) of your ${money(x.sizing!.balance)} account${sizeNote}`)
+      : t(`0.01 lot: эрсдэл ${usd(dStop * LOT_OZ)}, ашиг ${usd(dTarget * LOT_OZ)}${sizeNote}`, `0.01 lot: risk ${usd(dStop * LOT_OZ)}, reward ${usd(dTarget * LOT_OZ)}${sizeNote}`),
     // The robot's own entry limits (TakeOrder): the same for a manual trader, so a late reader knows when to skip it.
-    t(`Орох хязгаар: үнэ <b>${px(limit)}</b>-аас ${buy ? "дээш" : "доош"} гарсан бол орохгүй (${ORDER_SLIP_R}R)${validTo ? ` · ${v.time(validTo)} (${esc(v.zone)}) хүртэл хүчинтэй` : ""}`, `Entry limit: skip it if price is ${buy ? "above" : "below"} <b>${px(limit)}</b> (${ORDER_SLIP_R}R)${validTo ? ` · valid until ${v.time(validTo)} (${esc(v.zone)})` : ""}`),
-    t(`0.01 lot: эрсдэл ${usd(risk)}, ашиг ${usd(reward)}${rr === null ? "" : ` · R:R 1 : ${rr.toFixed(1)}`}`, `0.01 lot: risk ${usd(risk)}, reward ${usd(reward)}${rr === null ? "" : ` · R:R 1 : ${rr.toFixed(1)}`}`),
-    ...(!isExpId(s.id) && s.size && s.size !== 1 ? [s.size > 1
-      ? t(`Тренд хүчтэй: lot-оо ердийнхөөс ${s.size}× болгоно (робот өөрөө тооцно)`, `Strong trend: size this trade ${s.size}× your usual (the robot does it)`)
-      : t(`Тренд сул: lot-оо ердийнхөөс ${s.size}× болгоно (робот өөрөө тооцно)`, `Weak trend: size this trade ${s.size}× your usual (the robot does it)`)] : []),
-    "",
-    ...s.checks.filter((c) => c.ok).map((c) => `✓ ${esc(c.label)}`),
-    "",
-    h.winPct === null
-      ? t(`Түүхэн үр дүн: дата хангалтгүй (${h.n} арилжаа)`, `Historical record: not enough data (${h.n} trades)`)
-      : t(`Түүхэн үр дүн: ${h.n} арилжаа, ${h.winPct}% ашигтай, дундаж ${avg}`, `Historical record: ${h.n} trades, ${h.winPct}% profitable, average ${avg}`),
+    validTo
+      ? t(`⏳ ${v.time(validTo)} (${esc(v.zone)}) хүртэл хүчинтэй. Дараа нь, эсвэл үнэ <b>${px(limit)}</b>-аас ${buy ? "дээш" : "доош"} гарсан бол хөөж орохгүй (${ORDER_SLIP_R}R).`, `⏳ Valid until ${v.time(validTo)} (${esc(v.zone)}). After that, or once price is ${buy ? "above" : "below"} <b>${px(limit)}</b>, do not chase it (${ORDER_SLIP_R}R).`)
+      : t(`⏳ Үнэ <b>${px(limit)}</b>-аас ${buy ? "дээш" : "доош"} гарсан бол хөөж орохгүй (${ORDER_SLIP_R}R).`, `⏳ Once price is ${buy ? "above" : "below"} <b>${px(limit)}</b>, do not chase it (${ORDER_SLIP_R}R).`),
     candleAt === null || lag === null
       ? t("Орохын өмнө MT5 дээрх одоогийн үнээ шалгаарай.", "Check the current price on MT5 before entering.")
-      : t(`🕒 ${v.time(candleAt)} (${esc(v.zone)}) лаа, ${lag} минутын өмнө. Орохын өмнө MT5 дээрх үнээ шалгаарай.`, `🕒 ${v.time(candleAt)} (${esc(v.zone)}) candle, ${lag} minutes ago. Check the price on MT5 before entering.`),
+      : t(`🕒 ${v.time(candleAt)} (${esc(v.zone)}) лаа, ${lag} минутын өмнө. MT5 дээрх үнээ шалгаарай.`, `🕒 ${v.time(candleAt)} (${esc(v.zone)}) candle, ${lag} minutes ago. Check the price on MT5.`),
+    "",
+    ...(x.record ? [`📊 ${esc(recordLine(x.record, v))}`] : []),
+    h.winPct === null
+      ? t(`Backtest: дата хангалтгүй (${h.n} арилжаа)`, `Backtest: not enough data (${h.n} trades)`)
+      : t(`Backtest: ${h.n} арилжаа, ${h.winPct}% ашигтай, дундаж ${avg}`, `Backtest: ${h.n} trades, ${h.winPct}% profitable, average ${avg}`),
     ...(link ? [link] : []),
     notAdvice(t),
   ].filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== "")).join("\n");
+}
+
+/** A member's saved sizing, from their robot: the account balance it last reported and its risk setting. */
+export type Sizing = { balance: number; mode: "PCT" | "USD" | "LOTS"; value: number; lots: number };
+/** The lot for this signal under the member's sizing, times the signal's size factor (lib/lot). Null when it cannot be told. */
+export function lotFor(z: Sizing, stop: number, target: number, size = 1): LotResult | null {
+  if (z.mode === "LOTS") {
+    const lots = Math.max(0.01, Math.floor(z.lots * size * 100 + 1e-9) / 100), risk = Math.round(lots * 100 * stop * 100) / 100;
+    return { lots, risk, riskPct: Math.round((risk / z.balance) * 10000) / 100, reward: Math.round(lots * 100 * target * 100) / 100, belowMin: false };
+  }
+  const pct = z.mode === "PCT" ? z.value : (z.value / z.balance) * 100;
+  return lotSize({ balance: z.balance, riskPct: pct * size, stop, target });
+}
+
+/** Each member's sizing from their robot (the first account that reported a balance). */
+export async function sizings(): Promise<Map<string, Sizing & { running: boolean }>> {
+  const out = new Map<string, Sizing & { running: boolean }>();
+  for (const r of await db.select().from(schema.botLive)) {
+    const balance = (r.status as { account?: { balance?: number } } | null)?.account?.balance;
+    const c = r.config as { gate?: { riskMode?: string; riskValue?: number }; rule?: { lots?: number } };
+    if (out.has(r.userId) || !(typeof balance === "number" && balance > 0)) continue;
+    const mode = c.gate?.riskMode === "PCT" || c.gate?.riskMode === "USD" ? c.gate.riskMode : "LOTS";
+    out.set(r.userId, { balance, mode, value: c.gate?.riskValue ?? 0, lots: c.rule?.lots ?? 0.01, running: r.state === "RUNNING" });
+  }
+  return out;
 }
 
 type Send = (chatId: string, text: string) => Promise<boolean>;
 type Push = (userId: string, msg: PushMessage) => Promise<number>;
 
 /** The short notification for a new signal: the side and setup, then the three prices. */
-export function signalPush(s: Pick<Setup, "side" | "name" | "entry" | "stop" | "target"> & { id?: string }, v: Viewer = MN_VIEWER): PushMessage {
+export function signalPush(s: Pick<Setup, "side" | "name" | "entry" | "stop" | "target"> & { id?: string }, v: Viewer = MN_VIEWER, status?: MethodStatus): PushMessage {
   const { t } = v;
+  const paper = s.id && isExpId(s.id) && status !== "promoted" ? t(" · цаасан туршилт", " · paper test") : "";
   return {
-    title: `${s.side === "BUY" ? "🟢 BUY" : "🔴 SELL"} XAUUSD · ${labelOf(s)}`,
-    body: t(`Орох ${px(s.entry!)} орчим · Stop ${px(s.stop!)} · Target ${px(s.target!)}`, `Entry around ${px(s.entry!)} · Stop ${px(s.stop!)} · Target ${px(s.target!)}`),
+    title: `${s.side === "BUY" ? "🟢 BUY" : "🔴 SELL"} XAUUSD · ${labelOf(s, status)}`,
+    body: t(`Орох ${px(s.entry!)} орчим · Stop ${px(s.stop!)} · Target ${px(s.target!)}${paper}`, `Entry around ${px(s.entry!)} · Stop ${px(s.stop!)} · Target ${px(s.target!)}${paper}`),
     url: "/setup",
     tag: "signal",
   };
@@ -107,6 +155,14 @@ const pushUsers = async () => {
   const ids = await pushUserIds();
   if (!ids.size) return [];
   return (await db.select().from(schema.users).orderBy(asc(schema.users.createdAt))).filter((u) => ids.has(u.id));
+};
+
+/** The signals that went out the same UTC day as `at` (any time), but `exceptId`: what the daily cap counts. */
+const sameDaySignals = (at: Date, exceptId?: string) => {
+  const from = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+  return db.select({ id: schema.signals.id, setupId: schema.signals.setupId, createdAt: schema.signals.createdAt }).from(schema.signals)
+    .where(and(gte(schema.signals.sentTo, 0), gte(schema.signals.createdAt, from), lt(schema.signals.createdAt, new Date(from.getTime() + 864e5))))
+    .then((rows) => rows.filter((r) => r.id !== exceptId));
 };
 
 /** Linked users, oldest account first, so a shared chat is always answered for the same account. */
@@ -131,9 +187,11 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
   };
   let created = 0;
   const today = now.toISOString().slice(0, 10);
-  const retired = await retiredMethods();
-  // The core rules, then the experimental methods still on; each member gets only the methods they chose.
-  const all: AnySetup[] = [...view.setups, ...(view.exp ?? []).filter((x) => !retired.has(x.id))];
+  const st = await methodStatuses();
+  const off = offOf(st);
+  // The core rules, then the paper methods that are sending; each member gets what wantsNotice allows, under the daily cap.
+  const all: AnySetup[] = [...view.setups, ...(view.exp ?? []).filter((x) => !off.has(x.id))];
+  let records: Promise<Record<string, LiveStats> | null> | null = null, sizes: Promise<Map<string, Sizing>> | null = null;
   const mine = (r: SetupsView, id: string) => [...r.setups, ...(r.exp ?? [])].find((x) => x.id === id && x.status === "ACTIVE");
   for (const s of all) {
     if (!s.side || s.entry === null || s.stop === null || s.target === null) continue;
@@ -146,7 +204,8 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
     // each core rule: once per UTC day; an experimental method can signal again after its trade closed, so per bar
     const key = isExpId(s.id) ? `${s.id}:${bar.toISOString().slice(0, 16)}` : `${s.id}:${bar.toISOString().slice(0, 10)}`;
     const late = !live || now.getTime() - at.getTime() > STALE_MS;
-    const [row] = await db.insert(schema.signals).values({ key, setupId: s.id, name: labelOf(s), side: s.side, entry: s.entry, stop: s.stop, target: s.target, createdAt: late ? at : now, sentTo: late ? NOT_SENT : 0 }).onConflictDoNothing({ target: schema.signals.key }).returning({ id: schema.signals.id });
+    const createdAt = late ? at : now;
+    const [row] = await db.insert(schema.signals).values({ key, setupId: s.id, name: labelOf(s, st[methodOf(s.id)!]), side: s.side, entry: s.entry, stop: s.stop, target: s.target, createdAt, sentTo: late ? NOT_SENT : 0 }).onConflictDoNothing({ target: schema.signals.key }).returning({ id: schema.signals.id });
     if (!row) continue;
     created++;
     if (late) {
@@ -162,16 +221,22 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
       return pictures.get(key)!;
     };
     let sentTo = 0, failed = 0;
+    const m = methodOf(s.id)!, status = st[m];
+    const earlier = await sameDaySignals(createdAt, row.id);
+    const gets = (u: User) => hasAccess(u, now) && wantsSignal(u, s.id) && wantsNotice(u, s.id, st) && underCap(u, { setupId: s.id, createdAt }, earlier, st);
+    records ??= methodLiveStats(now).catch((e) => { console.warn(`[signals] live record unavailable: ${e instanceof Error ? e.message : e}`); return null; });
+    sizes ??= sizings().catch(() => new Map());
+    const [rec, sz] = await Promise.all([records, sizes]);
     for (const u of await linkedUsers()) {
       const chat = u.telegramChatId!;
-      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.id) || !wantsMethod(u, s.id, retired)) continue;
+      if (chats.has(chat) || !gets(u)) continue;
       chats.add(chat);
       const v = viewer(prefsOf(u));
       const theirs = mine(await reading(v), s.id) ?? s;
       try {
         // With no test sender: the picture first (the setup and the expected move), then the full message.
-        if (!opts.send) await deliverPhoto(chat, await picture(theirs, v), signalCaption(theirs, v)).catch(() => false);
-        if (await send(chat, signalText(theirs, at, now, v))) sentTo++;
+        if (!opts.send) await deliverPhoto(chat, await picture(theirs, v), signalCaption(theirs, v, status)).catch(() => false);
+        if (await send(chat, signalText(theirs, at, now, v, siteUrl(), { status, record: rec?.[m] ?? null, sizing: sz.get(u.id) ?? null, robot: wantsMethod(u, s.id, off) }))) sentTo++;
       } catch (e) {
         failed++;
         console.warn(`[signals] could not send to one chat: ${e instanceof Error ? e.message : e}`);
@@ -179,10 +244,10 @@ export async function emitSignals(now: Date, opts: { view?: SetupsView; viewFor?
       await telegramTiming.sleep(SEND_GAP_MS);
     }
     for (const u of await pushUsers()) {
-      if (!hasAccess(u, now) || !wantsSignal(u, s.id) || !wantsMethod(u, s.id, retired)) continue;
+      if (!gets(u)) continue;
       const v = viewer(prefsOf(u));
       const theirs = mine(await reading(v), s.id) ?? s;
-      try { if ((await push(u.id, signalPush(theirs, v))) > 0) sentTo++; } catch (e) { console.warn(`[signals] push failed: ${e instanceof Error ? e.message : e}`); }
+      try { if ((await push(u.id, signalPush(theirs, v, status))) > 0) sentTo++; } catch (e) { console.warn(`[signals] push failed: ${e instanceof Error ? e.message : e}`); }
     }
     if (failed > 0 && sentTo === 0) {
       await db.delete(schema.signals).where(eq(schema.signals.id, row.id));
@@ -255,7 +320,7 @@ export async function emitNewsAlerts(now: Date, opts: { send?: Send; push?: Push
 const RESULT_LOOKBACK_MS = 3 * 864e5; // results are announced for signals up to three days old
 
 /** The result message: what happened, in R and in dollars on 0.01 lot, with a link to the signal history. */
-export function resultText(s: Pick<Signal, "side" | "name" | "entry" | "stop" | "target">, o: Outcome, v: Viewer = MN_VIEWER, base: string | null = siteUrl()): string {
+export function resultText(s: Pick<Signal, "side" | "name" | "entry" | "stop" | "target">, o: Outcome, v: Viewer = MN_VIEWER, base: string | null = siteUrl(), record: LiveStats | null = null): string {
   const { t } = v;
   const r = o.r ?? 0;
   const money = r * Math.abs(s.entry - s.stop) * LOT_OZ;
@@ -268,6 +333,7 @@ export function resultText(s: Pick<Signal, "side" | "name" | "entry" | "stop" | 
     "",
     t(`Үр дүн: <b>${r > 0 ? "+" : ""}${r.toFixed(2)}R</b> (0.01 lot: ${money >= 0 ? "+" : "−"}${usd(Math.abs(money))})`, `Result: <b>${r > 0 ? "+" : ""}${r.toFixed(2)}R</b> (0.01 lot: ${money >= 0 ? "+" : "−"}${usd(Math.abs(money))})`),
     t(`Орсон ${px(s.entry)}${exit !== null ? ` → гарсан ${px(exit)}` : ""}${o.at ? ` · ${v.time(o.at)} (${esc(v.zone)})` : ""}`, `Entry ${px(s.entry)}${exit !== null ? ` → exit ${px(exit)}` : ""}${o.at ? ` · ${v.time(o.at)} (${esc(v.zone)})` : ""}`),
+    ...(record ? [`📊 ${esc(recordLine(record, v))}`] : []),
     ...(link ? ["", link] : []),
   ].join("\n");
 }
@@ -285,7 +351,9 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
   let done = 0;
   // Judged on final bars only: the one still forming may yet touch the other side (see finalCandles).
   const closed = finalCandles(bars, "15min", now);
-  const retired = await retiredMethods();
+  // A method stopped since still owes its results to the people who got its signals.
+  const st = asSent(await methodStatuses());
+  let records: Promise<Record<string, LiveStats> | null> | null = null;
   for (const s of pending) {
     const o = signalOutcome(s, closed, now);
     if (o.kind === "OPEN") continue;
@@ -312,12 +380,15 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
     };
     const chats = new Set<string>();
     let sentTo = 0, failed = 0;
+    const earlier = await sameDaySignals(s.createdAt, s.id);
+    records ??= methodLiveStats(now).catch(() => null);
+    const m = methodOf(s.setupId), rec = m ? (await records)?.[m] ?? null : null;
     for (const u of await linkedUsers()) {
       const chat = u.telegramChatId!;
-      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.setupId) || !wantsMethod(u, s.setupId, retired)) continue;
+      if (chats.has(chat) || !hasAccess(u, now) || !wantsSignal(u, s.setupId) || !wantsNotice(u, s.setupId, st) || !underCap(u, s, earlier, st)) continue;
       chats.add(chat);
       const v = viewer(prefsOf(u));
-      try { if (await send(chat, await picture(v), resultText(s, o, v))) sentTo++; } catch (e) { failed++; console.warn(`[results] could not send to one chat: ${e instanceof Error ? e.message : e}`); }
+      try { if (await send(chat, await picture(v), resultText(s, o, v, siteUrl(), rec))) sentTo++; } catch (e) { failed++; console.warn(`[results] could not send to one chat: ${e instanceof Error ? e.message : e}`); }
       await telegramTiming.sleep(SEND_GAP_MS);
     }
     if (failed > 0 && sentTo === 0) { await db.update(schema.signals).set({ resultSentAt: null }).where(eq(schema.signals.id, s.id)); continue; }
@@ -327,9 +398,9 @@ export async function emitResults(now: Date, opts: { send?: (chat: string, png: 
 }
 
 /** The short line under a signal's picture; the full message follows it. */
-export function signalCaption(s: Pick<Setup, "side" | "name"> & { id?: string }, v: Viewer = MN_VIEWER): string {
+export function signalCaption(s: Pick<Setup, "side" | "name"> & { id?: string }, v: Viewer = MN_VIEWER, status?: MethodStatus): string {
   const { t } = v;
-  return `${s.side === "BUY" ? "🟢" : "🔴"} <b>${s.side} XAUUSD</b> · ${esc(labelOf(s))} · ${esc(t("шинэ дохио", "new signal"))}`;
+  return `${s.side === "BUY" ? "🟢" : "🔴"} <b>${s.side} XAUUSD</b> · ${esc(labelOf(s, status))} · ${esc(t("шинэ дохио", "new signal"))}`;
 }
 
 /** A new signal drawn: recent candles, entry, stop and target zones, and an arrow to the target across the hours ahead. */

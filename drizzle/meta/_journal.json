@@ -288,6 +288,13 @@
       "when": 1796231837174,
       "tag": "0040_methods",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796457549547,
+      "tag": "0041_paper_signals",
+      "breakpoints": true
     }
   ]
 }

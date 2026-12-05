@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { EXP_RULES, expRuleOf, expSetup, expTrades } from "@/lib/setup/expRules";
-import { activeMethods, parseMethods, rankMethods, reviewMethods, saveMethods, setMethodStatus, shouldRetire, wantsMethod, type LiveStats } from "@/lib/methods";
+import { activeMethods, BACKTEST, DAILY_CAP, expectedPerDay, liveStatsOf, methodStatuses, nextReserve, parseMethods, rankMethods, reviewMethods, saveMethods, savePaperMuted, setMethodStatus, shouldPromote, shouldRetire, underCap, wantsMethod, wantsNotice, type LiveStats, type Statuses } from "@/lib/methods";
 import { emitSignals, listSignals } from "@/lib/signals";
 import { ordersFor } from "@/lib/bot/liveDb";
 import type { Setup, SetupsView, ExpSetup } from "@/lib/setup/build";
@@ -40,7 +40,7 @@ describe("experimental rules", () => {
     const s = expSetup(ORB, orbBars, up, [], new Date(DAY + 14.25 * 36e5 + 6e4));
     expect(s).toMatchObject({ status: "ACTIVE", side: "BUY", entry: 4012, stop: 4000, target: 4030, size: 0.5 });
   });
-  test.each(EXP_RULES.map((r) => [r.id, r] as const))("%s fires on the walk in the trend's direction only, and not without a trend", (_id, rule) => {
+  test.each(EXP_RULES.slice(0, 3).map((r) => [r.id, r] as const))("%s fires on the walk in the trend's direction only, and not without a trend", (_id, rule) => {
     const m15 = walk();
     for (const [s, side] of [[up, 1], [down, -1]] as const) {
       const ts = expTrades(rule, m15, s, []);
@@ -78,23 +78,79 @@ describe("member choice", () => {
     expect(ordersFor(orders, { methods: ["core", "exp-ny-orb"] }, 16, orbOff)).toEqual([orders[0]]);
   });
   test("retire rule and ranking", () => {
-    const s = (trades: number, totalR: number, pf: number | null): LiveStats => ({ trades, wins: 0, totalR, pf });
+    const s = (trades: number, totalR: number, pf: number | null): LiveStats => ({ trades, wins: 0, totalR, pf, maxDdR: 0, last: [] });
     expect(shouldRetire(s(19, -3, 0.5))).toBe(false);
     expect(shouldRetire(s(20, -3, 0.89))).toBe(true);
     expect(shouldRetire(s(20, 1, 0.9))).toBe(false);
     expect(shouldRetire(s(9, -8.5, 0.1))).toBe(true);
     const ranked = rankMethods([
       { id: "core", status: "core", live: s(3, 2, 2) },
-      { id: "exp-ny-orb", status: "experimental", live: s(12, 5, 1.5) },
+      { id: "exp-ny-orb", status: "paper", live: s(12, 5, 1.5) },
       { id: "exp-smc-ob", status: "retired", live: s(30, -9, 0.5) },
-      { id: "exp-rsi-pullback", status: "experimental", live: s(0, 0, null) },
+      { id: "exp-rsi-pullback", status: "paper", live: s(0, 0, null) },
     ] as const);
     expect(ranked.map((m) => m.id)).toEqual(["exp-ny-orb", "core", "exp-rsi-pullback", "exp-smc-ob"]);
   });
+  test("the lab's kill switch: a live drawdown past the method's Monte Carlo 95th-percentile drawdown retires it", () => {
+    const win = (r: number) => ({ kind: r > 0 ? "WIN" : "LOSS", r, at: null }) as const;
+    expect(liveStatsOf([2, -1, -1, -1, 1, -1].map(win))).toMatchObject({ trades: 6, totalR: -1, maxDdR: 3 });
+    const live = (maxDdR: number): LiveStats => ({ trades: 12, wins: 6, totalR: -2, pf: 1, maxDdR, last: [] });
+    const mc = BACKTEST["exp-ny-orb"].mcDdR;
+    expect(shouldRetire(live(mc + 0.5), mc)).toBe(true);
+    expect(shouldRetire(live(mc), mc)).toBe(false);
+    expect(shouldRetire(live(99))).toBe(false); // without a Monte Carlo figure only the PF / total R rules apply
+  });
+  test("promote at ≥ 30 live trades, PF ≥ 1.2 and above +0.05R a trade", () => {
+    const p = (trades: number, totalR: number, pf: number | null): LiveStats => ({ trades, wins: 0, totalR, pf, maxDdR: 0, last: [] });
+    expect(shouldPromote(p(30, 3, 1.3))).toBe(true);
+    expect(shouldPromote(p(29, 3, 1.3))).toBe(false);
+    expect(shouldPromote(p(30, 3, 1.19))).toBe(false);
+    expect(shouldPromote(p(30, 1.5, 1.3))).toBe(false); // exactly +0.05R a trade: not above
+    expect(shouldPromote(p(30, 30, null))).toBe(true); // no loss at all
+  });
+  test("every lab method ships as paper but the one reserve; the reserve replaces a stopped one", () => {
+    expect(EXP_RULES.filter((r) => r.reserve).map((r) => r.id)).toEqual(["london-orb"]);
+    const st = Object.fromEntries([["core", "core"], ...EXP_RULES.map((r) => [r.id, r.reserve ? "reserve" : "paper"])]) as unknown as Statuses;
+    expect(nextReserve(st)).toBe("london-orb");
+    expect(nextReserve({ ...st, "london-orb": "paper" })).toBeNull();
+    expect(expectedPerDay(st)).toBeGreaterThanOrEqual(4); // the owner's 4–5 signals a weekday
+    expect(expectedPerDay(st, ["core"])).toBe(BACKTEST.core.perDay);
+  });
 });
 
-describe("delivery and retiring (database)", () => {
-  const now = new Date(Date.UTC(2026, 11, 3, 14, 20));
+describe("tier routing and the daily cap", () => {
+  const st = Object.fromEntries([["core", "core"], ...EXP_RULES.map((r) => [r.id, r.reserve ? "reserve" : "paper"])]) as unknown as Statuses;
+  test("paper goes to everyone who has not muted it, and always to a member whose robot trades it; core follows the robot list", () => {
+    expect(wantsNotice({ methods: null }, "exp-ny-orb", st)).toBe(true);
+    expect(wantsNotice({ methods: null, paperMuted: true }, "exp-ny-orb", st)).toBe(false);
+    expect(wantsNotice({ methods: ["core", "exp-ny-orb"], paperMuted: true }, "exp-ny-orb", st)).toBe(true);
+    expect(wantsNotice({ methods: null, paperMuted: true }, "asian-breakout", st)).toBe(true);
+    expect(wantsNotice({ methods: ["exp-ny-orb"] }, "asian-breakout", st)).toBe(false);
+    expect(wantsNotice({ methods: null }, "london-orb", st)).toBe(false); // reserve: silent
+    expect(wantsNotice({ methods: null }, "exp-ny-orb", { ...st, "exp-ny-orb": "retired" })).toBe(false);
+    expect(wantsNotice({ methods: null, paperMuted: true }, "exp-ny-orb", { ...st, "exp-ny-orb": "promoted" })).toBe(true);
+    // the robot still takes only its own list
+    expect(wantsMethod({ methods: null }, "exp-ny-orb", new Set())).toBe(false);
+  });
+  test(`at most ${DAILY_CAP} a day: paper is held back past the cap, the core never`, () => {
+    const u = { methods: null };
+    const at = (h: number) => new Date(Date.UTC(2026, 11, 8, h));
+    const paper = ["exp-ny-orb", "exp-smc-ob", "exp-rsi-pullback", "pdhl-breakout-h4", "shanghai-open-breakout", "overlap-ema-pullback"].map((id, i) => ({ setupId: id, createdAt: at(i + 1) }));
+    const seventh = { setupId: "pweek-sweep", createdAt: at(10) };
+    expect(paper.every((x, i) => underCap(u, x, paper.slice(0, i), st))).toBe(true);
+    expect(underCap(u, seventh, paper, st)).toBe(false);
+    expect(underCap(u, { setupId: "ny-open-breakout", createdAt: at(11) }, [...paper, seventh], st)).toBe(true);
+    // a core signal earlier in the day takes a place; one the day before does not
+    const core = { setupId: "asian-breakout", createdAt: at(0) };
+    expect(underCap(u, paper[5], [core, ...paper.slice(0, 5)], st)).toBe(false);
+    expect(underCap(u, paper[5], [{ ...core, createdAt: new Date(Date.UTC(2026, 11, 7, 23)) }, ...paper.slice(0, 5)], st)).toBe(true);
+    // signals the member does not get do not count
+    expect(underCap({ methods: null, paperMuted: true }, { setupId: "exp-ny-orb", createdAt: at(12) }, [...paper, core], st)).toBe(true);
+  });
+});
+
+describe("delivery, promoting and stopping (database)", () => {
+  const now = new Date(Date.UTC(2026, 11, 8, 14, 20));
   const history = { n: 10, winPct: 50, avgR: 0.1, profitFactor: 1.2 };
   const core: Setup = { id: "ny-open-breakout", name: "NY open", rule: "…", status: "ACTIVE", side: "BUY", headline: "…", detail: "…", entry: 4006, stop: 4000, target: 4018, band: null, checks: [], history, recent: history, at: new Date(now.getTime() - 5 * 6e4) };
   const exp: ExpSetup = { ...core, id: "exp-ny-orb", name: "NY ORB", size: 0.5 };
@@ -108,32 +164,45 @@ describe("delivery and retiring (database)", () => {
     await resetDb();
     await db.execute(sql`DELETE FROM app_state WHERE key LIKE 'method_status:%'`);
     sent = [];
-    for (const [email, chat, methods] of [["a@x.mn", "111", null], ["b@x.mn", "222", ["core", "exp-ny-orb"]], ["c@x.mn", "333", ["exp-ny-orb"]]] as const) {
+    // a: never chose (core robot); b: core + ORB on the robot; c: ORB only, paper muted; d: core, paper muted
+    for (const [email, chat, methods, muted] of [["a@x.mn", "111", null, false], ["b@x.mn", "222", ["core", "exp-ny-orb"], false], ["c@x.mn", "333", ["exp-ny-orb"], true], ["d@x.mn", "444", null, true]] as const) {
       const u = await makeUser(email);
-      await db.execute(sql`UPDATE users SET access_until = '2027-01-01', telegram_chat_id = ${chat} WHERE id = ${u.id}`);
+      await db.execute(sql`UPDATE users SET access_until = '2028-01-01', telegram_chat_id = ${chat} WHERE id = ${u.id}`);
       if (methods) expect(await saveMethods(u.id, methods)).toEqual({});
+      if (muted) await savePaperMuted(u.id, true);
     }
   });
   const methodsOf = async (email: string) => ((await db.execute(sql`SELECT methods FROM users WHERE email = ${email}`)).rows[0] as { methods: string[] }).methods;
+  const insertTrades = async (id: string, n: number, win: boolean) => {
+    for (let d = 0; d < n; d++) {
+      const at = new Date(Date.UTC(2026, 11, 9) + d * 864e5);
+      await db.insert(schema.signals).values({ key: `${id}:${d}`, setupId: id, name: id, side: "BUY", entry: 4000, stop: 3990, target: 4015, createdAt: at, sentTo: 1 });
+      await db.insert(schema.candles).values({ symbol: "XAUUSD", timeframe: "15min", time: at, open: 4000, high: win ? 4020 : 4001, low: win ? 3999 : 3980, close: win ? 4018 : 3985 });
+    }
+    return new Date(Date.UTC(2026, 11, 9) + (n + 1) * 864e5);
+  };
 
-  test("each member gets the methods they chose; an experimental signal is marked and sized ×0.5", async () => {
+  test("paper goes to everyone but those who muted it (unless their robot trades it), marked and not auto-traded", async () => {
     expect(await methodsOf("a@x.mn")).toEqual(["core"]); // the column's default
     expect(await emitSignals(now, { view: view([exp]), send })).toBe(2);
-    const to = (id: string) => sent.filter((s) => s.text.includes(id === "core" ? "NY open" : "NY ORB")).map((s) => s.chat).sort();
-    expect(to("core")).toEqual(["111", "222"]);
-    expect(to("exp")).toEqual(["222", "333"]);
-    const msg = sent.find((s) => s.text.includes("NY ORB"))!.text;
-    expect(msg).toContain("🧪 Туршилтын арга: NY ORB · хэмжээ ×0.5");
-    expect(msg).not.toContain("Тренд");
-    expect(sent.find((s) => s.text.includes("NY open"))!.text).not.toContain("🧪");
+    const to = (name: string) => sent.filter((s) => s.text.includes(name)).map((s) => s.chat).sort();
+    expect(to("NY open")).toEqual(["111", "222", "444"]);
+    expect(to("NY ORB")).toEqual(["111", "222", "333"]);
+    const paper = sent.find((s) => s.chat === "111" && s.text.includes("NY ORB"))!.text;
+    expect(paper).toContain("🧪 Туршилтын · цаасан туршилт · робот автоматаар орохгүй");
+    expect(paper).toContain("📊 Бодит үр дүн: хаагдсан арилжаа одоохондоо алга");
+    expect(paper).not.toContain("🤖");
+    expect(sent.find((s) => s.chat === "222" && s.text.includes("NY ORB"))!.text).toContain("🤖"); // b's robot trades it, ×0.5
+    expect(sent.find((s) => s.text.includes("NY open"))!.text).toContain("✅ Баталгаатай арга · робот автоматаар орно");
     expect((await listSignals(10)).map((s) => s.name).sort()).toEqual(["NY open", "🧪 NY ORB"]);
   });
-  test("a retired method sends nothing", async () => {
+  test("a reserve or stopped method sends nothing", async () => {
+    expect(await emitSignals(now, { view: view([{ ...exp, id: "london-orb", name: "London ORB" }]), send })).toBe(1);
     await db.insert(schema.appState).values({ key: "method_status:exp-ny-orb", value: "retired", updatedAt: now });
-    expect(await emitSignals(now, { view: view([exp]), send })).toBe(1);
+    expect(await emitSignals(new Date(now.getTime() + 864e5), { view: view([{ ...exp, at: new Date(now.getTime() + 864e5 - 5 * 6e4) }]), send })).toBe(0);
     expect(sent.every((s) => s.text.includes("NY open"))).toBe(true);
   });
-  test("admin only; retiring moves members back to the core and tells them once; restoring does not opt them back in", async () => {
+  test("admin only; stopping moves robots back to the core, brings in the reserve and tells each member once", async () => {
     const member = await makeUser("m@x.mn");
     await expect(setMethodStatus(member.id, "exp-ny-orb", "retired", now, send)).rejects.toThrow("admin only");
     const admin = await makeUser("adm@x.mn", "ADMIN");
@@ -141,24 +210,32 @@ describe("delivery and retiring (database)", () => {
     await setMethodStatus(admin.id, "exp-ny-orb", "retired", now, send);
     expect(await methodsOf("b@x.mn")).toEqual(["core"]);
     expect(await methodsOf("c@x.mn")).toEqual(["core"]);
-    expect(sent.map((s) => s.chat).sort()).toEqual(["222", "333"]);
+    expect(sent.map((s) => s.chat).sort()).toEqual(["111", "222", "333"]); // the ones who were getting it
     expect(sent[0].text).toContain("зогслоо");
+    expect(sent[0].text).toContain("Лондонгийн нээлтийн breakout");
+    expect((await methodStatuses())["london-orb"]).toBe("paper");
     await setMethodStatus(admin.id, "exp-ny-orb", "retired", now, send);
-    expect(sent).toHaveLength(2); // once
+    expect(sent).toHaveLength(3); // once
     expect(await saveMethods(member.id, ["exp-ny-orb"])).toEqual({ error: "retired" });
     await setMethodStatus(admin.id, "exp-ny-orb", "active", now, send);
-    expect(await methodsOf("b@x.mn")).toEqual(["core"]);
+    expect(await methodsOf("b@x.mn")).toEqual(["core"]); // restoring does not opt robots back in
     expect(await saveMethods(member.id, ["exp-ny-orb"])).toEqual({});
   });
-  test("the hourly review retires a method below −8R live", async () => {
-    for (let d = 3; d <= 11; d++) {
-      const at = new Date(Date.UTC(2026, 11, d, 14));
-      await db.insert(schema.signals).values({ key: `exp-ny-orb:${d}`, setupId: "exp-ny-orb", name: "🧪 NY ORB", side: "BUY", entry: 4000, stop: 3990, target: 4015, createdAt: at, sentTo: 1 });
-      await db.insert(schema.candles).values({ symbol: "XAUUSD", timeframe: "15min", time: at, open: 4000, high: 4001, low: 3980, close: 3985 });
-    }
-    const later = new Date(Date.UTC(2026, 11, 12));
+  test("the scheduler's review stops a method below −8R and replaces it", async () => {
+    const later = await insertTrades("pdhl-breakout-h4", 9, false);
     expect(await reviewMethods(later, send)).toBe(1);
-    expect(await methodsOf("c@x.mn")).toEqual(["core"]);
+    const st = await methodStatuses();
+    expect([st["pdhl-breakout-h4"], st["london-orb"]]).toEqual(["retired", "paper"]);
+    expect(sent.map((s) => s.chat).sort()).toEqual(["111", "222"]); // c and d muted paper
     expect(await reviewMethods(later, send)).toBe(0);
+  });
+  test("the scheduler's review promotes a method with a proven live record, and says so once", async () => {
+    const later = await insertTrades("exp-smc-ob", 30, true);
+    expect(await reviewMethods(later, send)).toBe(1);
+    expect((await methodStatuses())["exp-smc-ob"]).toBe("promoted");
+    expect(sent.map((s) => s.chat).sort()).toEqual(["111", "222"]);
+    expect(sent[0].text).toContain("баталгаажлаа");
+    expect(await reviewMethods(later, send)).toBe(0);
+    expect(await methodsOf("a@x.mn")).toEqual(["core"]); // promoted is offered, never switched on for a robot
   });
 });

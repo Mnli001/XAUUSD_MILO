@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "paper_muted" boolean DEFAULT false NOT NULL;
