@@ -17,8 +17,8 @@ const board: Board = {
   active: [{ id: "s1", setupId: "pdhl-breakout-h4", name: "🧪 Өчигдрийн оргил/ёроолын breakout", tier: "paper", side: "BUY", entry: 4006, stop: 4000, target: 4018, rr: 2, size: 0.5, at, validTo: new Date(Date.now() + 10 * 6e4).toISOString(), robot: "off" }],
   closed: [{ id: "s0", name: "NY open", tier: "proven", side: "SELL", entry: 4020, kind: "WIN", r: 2, at }],
   methods: [
-    { id: "core", name: "Үндсэн 3 setup", tier: "proven", status: "core", badge: "✅ Баталгаатай", trades: 10, winPct: 50, totalR: 3.2, pf: 1.6, last: [1, -1, 2], robot: true },
-    { id: "pdhl-breakout-h4", name: "Өчигдрийн оргил/ёроолын breakout", tier: "paper", status: "paper", badge: "🧪 Туршилтын", trades: 0, winPct: null, totalR: 0, pf: null, last: [], robot: false },
+    { id: "core", name: "Үндсэн 3 setup", tier: "proven", status: "core", badge: "✅ Баталгаатай", trades: 10, winPct: 50, totalR: 3.2, pf: 1.6, last: [1, -1, 2], robot: true, bt: { avgR: 0.226, pf: 1.57, perDay: 0.2 } },
+    { id: "pdhl-breakout-h4", name: "Өчигдрийн оргил/ёроолын breakout", tier: "paper", status: "paper", badge: "🧪 Туршилтын", trades: 0, winPct: null, totalR: 0, pf: null, last: [], robot: false, bt: { avgR: 0.049, pf: 1.11, perDay: 0.55 } },
   ],
   paperMuted: false,
 };

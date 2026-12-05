@@ -7,7 +7,7 @@ import { SESSION_RULES, hourUtc } from "./setup/sessionRules";
 import { EXP_SIZE, expRuleOf } from "./setup/expRules";
 import { finalCandles, loadCandles, SYMBOL } from "./ingest/prices";
 import { signalOutcome, type Outcome } from "./signalOutcome";
-import { asSent, DAILY_CAP, expectedPerDay, methodOf, methodRows, methodText, statusBadge, tierOf, underCap, wantsMethod, wantsNotice, offOf, type MethodId, type MethodStatus, type Statuses, type Tier } from "./methods";
+import { asSent, BACKTEST, DAILY_CAP, expectedPerDay, methodOf, methodRows, methodText, statusBadge, tierOf, underCap, wantsMethod, wantsNotice, offOf, type MethodId, type MethodStatus, type Statuses, type Tier } from "./methods";
 import { marketClosed } from "./setup/setups";
 import type { Viewer } from "./viewer";
 
@@ -30,6 +30,7 @@ export type ClosedRow = { id: string; name: string; tier: Tier; side: "BUY" | "S
 export type MethodLine = {
   id: string; name: string; tier: Tier; status: MethodStatus; badge: string; trades: number; winPct: number | null; totalR: number; pf: number | null;
   last: number[]; robot: boolean;
+  bt: { avgR: number; pf: number; perDay: number }; // backtest, 2023 → (the half the rules were not tuned on)
 };
 export type Board = {
   today: { count: number; expected: number; cap: number; weekday: boolean };
@@ -105,7 +106,8 @@ export async function signalsBoard(user: User, st: Statuses, now: Date, v: Viewe
   const methods = rowsLive.map((m): MethodLine => ({
     id: m.id, name: methodText(m.id, v).name, tier: tierOf(m.status), status: m.status, badge: statusBadge(m.status, v),
     trades: m.live.trades, winPct: m.live.trades ? Math.round((100 * m.live.wins) / m.live.trades) : null, totalR: m.live.totalR, pf: m.live.pf,
-    last: m.live.last, robot: wantsMethod(user, m.id === "core" ? "asian-breakout" : m.id, off),
+    last: m.live.last, bt: { avgR: BACKTEST[m.id].second.avgR, pf: BACKTEST[m.id].second.pf, perDay: BACKTEST[m.id].perDay },
+    robot: wantsMethod(user, m.id === "core" ? "asian-breakout" : m.id, off),
   }));
 
   const weekday = !marketClosed(now) && now.getUTCDay() >= 1 && now.getUTCDay() <= 5;

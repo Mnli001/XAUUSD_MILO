@@ -6225,6 +6225,11 @@
   "file": "src/components/SignalsBoard.tsx"
  },
  {
+  "h": "3cd1dd9d",
+  "en": "Backtest R/trade",
+  "file": "src/components/SignalsBoard.tsx"
+ },
+ {
   "h": "bbf441c4",
   "en": "R of the last {0} trades",
   "file": "src/components/SignalsBoard.tsx"
@@ -9850,13 +9855,28 @@
   "file": "src/lib/setup/build.ts"
  },
  {
+  "h": "647e1324",
+  "en": "Skipped by the quality filter",
+  "file": "src/lib/setup/build.ts"
+ },
+ {
+  "h": "af66147f",
+  "en": "The quality filter rated this breakout unlikely to win, so it was not taken. Waiting for the next range.",
+  "file": "src/lib/setup/build.ts"
+ },
+ {
+  "h": "3b70632c",
+  "en": "Quality filter",
+  "file": "src/lib/setup/build.ts"
+ },
+ {
   "h": "deeffe43",
   "en": "New York 30-minute opening-range breakout",
   "file": "src/lib/setup/expRules.ts"
  },
  {
-  "h": "68dd3612",
-  "en": "The first 15-minute close outside the {0}–{1} ({2}) range in the 4-hour trend's direction. Stop at the far side of the range, target 1.5R.",
+  "h": "44e6526a",
+  "en": "The first 15-minute close outside the {0}–{1} ({2}) range in the 4-hour trend's direction, if the quality filter rates it likely to win. Stop at the far side of the range, target 1.5R.",
   "file": "src/lib/setup/expRules.ts"
  },
  {
@@ -10177,6 +10197,11 @@
  {
   "h": "308e0e1d",
   "en": "The next signal comes tomorrow.",
+  "file": "src/lib/setup/expRules.ts"
+ },
+ {
+  "h": "82903eb8",
+  "en": "The quality filter rated today's signal unlikely to win, so it was not taken.",
   "file": "src/lib/setup/expRules.ts"
  },
  {

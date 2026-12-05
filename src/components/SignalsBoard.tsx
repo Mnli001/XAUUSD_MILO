@@ -45,7 +45,7 @@ const STATE: Record<TimelineItem["state"], (t: T) => [string, string]> = {
   skipped: (t) => [t("Алгассан", "Skipped"), "bg-zinc-500/10 text-zinc-500"],
 };
 
-export function Timeline({ items, t, locked }: { items: TimelineItem[]; t: T; locked: boolean }) {
+export function Timeline({ items, t, locked, closed = false }: { items: TimelineItem[]; t: T; locked: boolean; closed?: boolean }) {
   if (!items.length) return <Empty text={t("Энэ шүүлтүүрт арга алга.", "No method under this filter.")} />;
   return (
     <ol className="glass-inset divide-y divide-[var(--hairline)]">
@@ -59,13 +59,14 @@ export function Timeline({ items, t, locked }: { items: TimelineItem[]; t: T; lo
                 <span className="text-sm font-medium text-zinc-100">{it.name}</span>
                 <TierBadge tier={it.tier} t={t} />
               </span>
-              <span className="block text-xs text-zinc-500">{it.note}{!it.mine && ` · ${t("танд ирэхгүй", "not sent to you")}`}</span>
+              {/* closed market: every row would say "market closed · skipped", so show the plain schedule */}
+              {!closed && <span className="block text-xs text-zinc-500">{it.note}{!it.mine && ` · ${t("танд ирэхгүй", "not sent to you")}`}</span>}
             </span>
-            <span className="flex shrink-0 items-center gap-1.5">
+            {!closed && <span className="flex shrink-0 items-center gap-1.5">
               {!locked && it.side && <SidePill side={it.side} />}
               {!locked && it.r !== null && <span className={`text-sm font-semibold tabular-nums ${tone(it.r)}`}>{signedR(it.r)}</span>}
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${cls}`}>{word}</span>
-            </span>
+            </span>}
           </li>
         );
       })}
@@ -169,11 +170,12 @@ export function RSpark({ rs, label }: { rs: number[]; label: string }) {
 export function MethodTable({ rows, t }: { rows: MethodLine[]; t: T }) {
   return (
     <div className="table-card">
-      <table className="w-full min-w-[640px]">
+      <table className="w-full min-w-[820px]">
         <caption className="sr-only">{t("Арга барил бүрийн бодит үр дүн", "Each method's live record")}</caption>
         <thead>
           <tr>
             <th scope="col" className="th">{t("Арга", "Method")}</th>
+            <th scope="col" className="th text-right">{t("Backtest R/арилжаа", "Backtest R/trade")}</th>
             <th scope="col" className="th text-right">{t("Арилжаа", "Trades")}</th>
             <th scope="col" className="th text-right">{t("Ашигтай", "Win")}</th>
             <th scope="col" className="th text-right">{t("Нийт", "Total")}</th>
@@ -185,10 +187,11 @@ export function MethodTable({ rows, t }: { rows: MethodLine[]; t: T }) {
         <tbody>
           {rows.map((m) => (
             <tr key={m.id} className="border-t" style={{ borderColor: "var(--hairline)" }}>
-              <th scope="row" className="td text-left font-medium text-zinc-100">
+              <th scope="row" className="td min-w-[15rem] text-left font-medium text-zinc-100">
                 {m.name}
                 {m.robot && <span className="ml-1.5 text-xs font-normal text-zinc-500">🤖</span>}
               </th>
+              <td className={`td text-right tabular-nums ${tone(m.bt.avgR)}`}>{signedR(m.bt.avgR, 2)} <span className="text-xs text-zinc-500">PF {m.bt.pf}</span></td>
               <td className="td text-right tabular-nums text-zinc-300">{m.trades}</td>
               <td className="td text-right tabular-nums text-zinc-300">{m.winPct === null ? "—" : `${m.winPct}%`}</td>
               <td className={`td text-right font-semibold tabular-nums ${tone(m.totalR)}`}>{m.trades ? signedR(m.totalR, 1) : "—"}</td>
@@ -232,7 +235,7 @@ export function SignalsBoard({ board, locked }: { board: Board; locked: boolean 
           ? t(`${today.count} дохио ирсэн · ~${today.expected.toFixed(1)} хүлээгдэж буй (өдөрт ${today.cap}-аас ихгүй)`, `${today.count} signals so far · ~${today.expected.toFixed(1)} expected (at most ${today.cap} a day)`)
           : t("Зах хаалттай: дараагийн дохио ажлын өдөр", "Market closed: the next signals come on a weekday")}</p>
       }>
-        <Timeline items={keep(board.timeline)} t={t} locked={locked} />
+        <Timeline items={keep(board.timeline)} t={t} locked={locked} closed={!today.weekday} />
       </Section>
 
       <Section id="sig-active" title={t("Идэвхтэй дохио", "Active signals")}>
