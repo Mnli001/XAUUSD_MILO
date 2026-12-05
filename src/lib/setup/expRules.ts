@@ -310,9 +310,10 @@ const KILL = (id: string) => `lab KILL 2026-12-05, scripts/lab/reports/${id}.md`
 
 export const EXP_RULES: readonly ExpRule[] = [
   {
-    id: "exp-ny-orb", lab: KILL("exp-ny-orb"), oos: { exp: 0.068, perDay: 0.57 }, from: 14, to: 17, exit: "same20", signals: orbSignals,
+    // The lab's exp-ny-orb-pml (WATCH): the same rule with the quality filter (setup/quality.ts), which replaced the unfiltered one (KILL).
+    id: "exp-ny-orb", lab: "lab WATCH 2026-12-05 with the quality filter, scripts/lab/reports/exp-ny-orb-pml.md", oos: { exp: 0.097, perDay: 0.52 }, from: 14, to: 17, exit: "same20", signals: orbSignals,
     name: (v) => v.t("Нью-Йоркийн 30 минутын нээлтийн breakout", "New York 30-minute opening-range breakout"),
-    entry: (v) => v.t(`${at(v, 13.5)}–${at(v, 14)} (${v.zone}) цагийн хүрээнээс 4 цагийн trend-ийн чиглэлд гарсан эхний 15 минутын хаалтаар орно. Stop хүрээний нөгөө талд, target 1.5R.`, `The first 15-minute close outside the ${at(v, 13.5)}–${at(v, 14)} (${v.zone}) range in the 4-hour trend's direction. Stop at the far side of the range, target 1.5R.`),
+    entry: (v) => v.t(`${at(v, 13.5)}–${at(v, 14)} (${v.zone}) цагийн хүрээнээс 4 цагийн trend-ийн чиглэлд гарсан эхний 15 минутын хаалтаар, чанарын шүүлтүүр хожих магадлалтай гэж үнэлбэл орно. Stop хүрээний нөгөө талд, target 1.5R.`, `The first 15-minute close outside the ${at(v, 13.5)}–${at(v, 14)} (${v.zone}) range in the 4-hour trend's direction, if the quality filter rates it likely to win. Stop at the far side of the range, target 1.5R.`),
     why: (v, d) => (d > 0 ? v.t("Нью-Йоркийн нээлтийн хүрээг дээш эвдэв, 4ц trend өсөх", "Broke the New York opening range up, 4h trend up") : v.t("Нью-Йоркийн нээлтийн хүрээг доош эвдэв, 4ц trend буурах", "Broke the New York opening range down, 4h trend down")),
   },
   {
@@ -406,8 +407,10 @@ export type ExpTrade = { i: number; side: 1 | -1; entry: number; stop: number; t
  * least $0.20 and 0.05 daily ATR, one open at a time (a signal on the bar the last trade closed in waits, as in the lab). Each is walked as signalOutcome judges a signal: entry at the
  * signal bar's close, the first bar touching the stop (checked first) or the target decides, else closed at 20:00 UTC
  * at the last bar's close (once a later bar exists or `now` has passed it). `end` is null while it is still open.
+ * `skip`: the signals the quality filter turned down (setup/quality.ts qualitySkips, `${id}@${close ms}`); such a trade is
+ * not returned but still holds the method's one place until it would have closed, as in the lab.
  */
-export function expTrades(rule: ExpRule, m15: Candle[], s: AsianScores, news: Date[], now = Infinity): ExpTrade[] {
+export function expTrades(rule: ExpRule, m15: Candle[], s: AsianScores, news: Date[], now = Infinity, skip?: ReadonlySet<string>): ExpTrade[] {
   const out: ExpTrade[] = [];
   let busy = -Infinity;
   for (const c of rule.signals(m15, s)) {
@@ -430,14 +433,14 @@ export function expTrades(rule: ExpRule, m15: Candle[], s: AsianScores, news: Da
       const close = (last ?? b).close;
       end = { kind: "TIME", r: Math.round(((c.side * (close - entry)) / risk) * 100) / 100, at: new Date((last ?? b).time.getTime() + M15) };
     }
-    out.push({ i: c.i, side: c.side, entry, stop: c.stop, target, rr: c.rr, at: new Date(t), exitAt: new Date(exitAt), end });
     busy = end ? end.at.getTime() : Infinity;
+    if (!skip?.has(`${rule.id}@${t}`)) out.push({ i: c.i, side: c.side, entry, stop: c.stop, target, rr: c.rr, at: new Date(t), exitAt: new Date(exitAt), end });
   }
   return out;
 }
 
 /** The rule read now, like rangeSetup: live (ACTIVE, half size), waiting in its hours (WATCH), before them (FORMING), or off. */
-export function expSetup(rule: ExpRule, m15: Candle[], s: AsianScores, news: Date[], now: Date, v: Viewer = MN_VIEWER): SetupNow {
+export function expSetup(rule: ExpRule, m15: Candle[], s: AsianScores, news: Date[], now: Date, v: Viewer = MN_VIEWER, skip?: ReadonlySet<string>): SetupNow {
   const { t, zone } = v;
   const hours = `${at(v, rule.from)}–${at(v, rule.to)} (${zone})`;
   if (marketClosed(now)) return off(t("Зах хаалттай", "Market closed"), t(`Алтны зах даваа гарагийн өглөө нээгдэнэ. Энэ арга ${hours} цагт дохио өгнө.`, `The gold market reopens after the weekend. This method signals between ${hours}.`));
@@ -449,7 +452,7 @@ export function expSetup(rule: ExpRule, m15: Candle[], s: AsianScores, news: Dat
   const trend = sgn(scoreAt(s.h4, m15.length - 1));
   const trendCheck = { label: t(`4 цагийн trend: ${trend > 0 ? "дээш" : trend < 0 ? "доош" : "тодорхойгүй"}`, `4-hour trend: ${trend > 0 ? "up" : trend < 0 ? "down" : "unclear"}`), ok: trend !== 0 };
   if (rule.days && !rule.days.includes(now.getUTCDay())) return off(t("Өнөөдөр энэ аргын өдөр биш", "Not this method's day"), rule.entry(v), { checks: [trendCheck], window });
-  const last = expTrades(rule, m15, s, news, now.getTime()).filter((x) => dayOf(x.at.getTime()) === today).at(-1);
+  const last = expTrades(rule, m15, s, news, now.getTime(), skip).filter((x) => dayOf(x.at.getTime()) === today).at(-1);
   if (last) {
     const side = last.side > 0 ? "BUY" : "SELL";
     const levels: Partial<SetupNow> = { side: last.side > 0 ? "BUY" : "SELL", entry: last.entry, stop: last.stop, target: last.target, at: last.at, size: EXP_SIZE, band: null, window, checks: [trendCheck, { label: t("Орох нөхцөл биелсэн", "Entry condition met"), ok: true }] };
@@ -463,6 +466,7 @@ export function expSetup(rule: ExpRule, m15: Candle[], s: AsianScores, news: Dat
   }
   // A signal today that a release window held back: said so, rather than "waiting".
   const held = rule.signals(m15, s).some((c) => { const b = m15[c.i], h = hourOf(b), t0 = b.time.getTime() + M15; return dayOf(t0) === today && h >= rule.from && h < rule.to && inNewsWindow(new Date(t0), news, DEFAULT_PARAMS); });
+  if ([...(skip ?? [])].some((x) => x.startsWith(`${rule.id}@`) && dayOf(+x.split("@")[1]) === today)) return off(t("Чанарын шүүлтүүр алгассан", "Skipped by the quality filter"), t("Өнөөдрийн дохиог чанарын шүүлтүүр хожих магадлал багатай гэж үнэлсэн тул авсангүй.", "The quality filter rated today's signal unlikely to win, so it was not taken."), { checks: [trendCheck], window });
   const skipped = t("Мэдээний улмаас алгассан", "Skipped for a release");
   if (held && hour >= rule.to) return off(skipped, t("Дохио чухал мэдээний өмнөх 30, дараах 60 минутад гарсан тул орохгүй.", "The signal came within 30 minutes before or 60 after an important release, so it was not taken."), { checks: [trendCheck], window });
   if (held && hour >= rule.from) return { ...off(skipped, rule.entry(v), { checks: [trendCheck], window }), status: "WATCH" };

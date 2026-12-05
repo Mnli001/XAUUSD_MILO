@@ -1,0 +1,226 @@
+{
+  "id": "exp-rsi-pullback-ml",
+  "hypothesis": "The exp-rsi-pullback trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 431,
+        "exp": 0.0534
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "ab4e9c60d95a1456",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:14:45.574Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 431,
+      "perDay": 0.41,
+      "winPct": 44.3,
+      "avgWin": 1.327,
+      "avgLoss": -0.96,
+      "payoff": 1.382,
+      "exp": 0.053,
+      "pf": 1.1,
+      "totalR": 23,
+      "maxDd": 28,
+      "streak": 7,
+      "t": 0.89,
+      "exp50": 0.012,
+      "total50": 5.1
+    },
+    "oos": {
+      "n": 371,
+      "perDay": 0.57,
+      "winPct": 40.4,
+      "avgWin": 1.281,
+      "avgLoss": -0.967,
+      "payoff": 1.324,
+      "exp": -0.058,
+      "pf": 0.9,
+      "totalR": -21.6,
+      "maxDd": 27.1,
+      "streak": 11,
+      "t": -0.93,
+      "exp50": -0.094,
+      "total50": -34.9
+    },
+    "final": null,
+    "p": 0.4565,
+    "mc": {
+      "runs": 10000,
+      "p5": -46.1,
+      "p50": -14.9,
+      "p95": 17.1,
+      "ddP95": 52.9,
+      "ddP95Shuffled": 49.1,
+      "pLoss100": 0.691,
+      "ruin1": 0.2221,
+      "ruin2": 0.6722
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": false,
+        "detail": "OOS avg R at $0.80 a trade: -0.13"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": false,
+        "detail": "OOS avg R: -0.06 (344 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 19: -0.167"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": false,
+        "detail": "p = 0.4565 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2019, 2020, 2021, 2023, 2024, 2025"
+      },
+      {
+        "name": "long vs short",
+        "pass": false,
+        "detail": "long 503 trades -0.056R avg, short 299 trades 0.099R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.002 → 0.056 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "expectancy <= 0 at $0.50 spread",
+        "level": "criterion",
+        "detail": "OOS -0.094R"
+      },
+      {
+        "name": "p-value > 0.05",
+        "level": "criterion",
+        "detail": "p = 0.4565"
+      },
+      {
+        "name": "OOS expectancy < 50% of in-sample",
+        "level": "minor",
+        "detail": "IS 0.053R, OOS -0.058R"
+      },
+      {
+        "name": "single-year dependence",
+        "level": "minor",
+        "detail": "IS + OOS 1.4R, best year 46.2R"
+      },
+      {
+        "name": "one side carrying everything",
+        "level": "minor",
+        "detail": "long 503 trades -0.056R avg, short 299 trades 0.099R avg"
+      },
+      {
+        "name": "dies at double costs",
+        "level": "minor",
+        "detail": "OOS avg R at $0.80 a trade: -0.13"
+      },
+      {
+        "name": "dies with the entry one bar later",
+        "level": "minor",
+        "detail": "OOS avg R: -0.06 (344 trades)"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 19: -0.167"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2019, 2020, 2021, 2023, 2024, 2025"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": false,
+        "detail": "-0.094R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": false,
+        "detail": "PF 0.9"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": false,
+        "detail": "p = 0.4565"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "7 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": false,
+        "detail": "69.1%"
+      }
+    ],
+    "years": {
+      "2019": -6.1,
+      "2020": -6.6,
+      "2021": -14.9,
+      "2022": 46.2,
+      "2023": -0.5,
+      "2024": -9.5,
+      "2025": -16.8
+    },
+    "sides": {
+      "long": {
+        "n": 503,
+        "perDay": 0.3,
+        "winPct": 40.4,
+        "avgWin": 1.302,
+        "avgLoss": -0.975,
+        "payoff": 1.335,
+        "exp": -0.056,
+        "pf": 0.9,
+        "totalR": -28.3,
+        "maxDd": 32.4,
+        "streak": 11,
+        "t": -1.04,
+        "exp50": -0.094,
+        "total50": -47.5
+      },
+      "short": {
+        "n": 299,
+        "perDay": 0.18,
+        "winPct": 46.2,
+        "avgWin": 1.314,
+        "avgLoss": -0.942,
+        "payoff": 1.395,
+        "exp": 0.099,
+        "pf": 1.2,
+        "totalR": 29.7,
+        "maxDd": 11.9,
+        "streak": 6,
+        "t": 1.39,
+        "exp50": 0.059,
+        "total50": 17.7
+      }
+    },
+    "autopsy": "KILL: out of sample it lost (-0.058R a trade). Why: a realistic spread eats the whole edge (OOS -0.094R); random trades at the same hours do about as well (p = 0.4565); most of the in-sample edge did not carry into 2023–2025 (IS 0.053R, OOS -0.058R); one good year carries the whole record (IS + OOS 1.4R, best year 46.2R); only one direction makes money (long 503 trades -0.056R avg, short 299 trades 0.099R avg); doubling the costs makes it lose (OOS avg R at $0.80 a trade: -0.13); fifteen minutes of delay at the entry kill it (OOS avg R: -0.06 (344 trades)); without its few best winners it loses (OOS avg R without the best 19: -0.167); it lost money in more than one year (losing years (IS + OOS): 2019, 2020, 2021, 2023, 2024, 2025); it misses \"OOS PF >= 1.2\" (PF 0.9); it misses \"Monte Carlo P(loss after 100 trades) < 25%\" (69.1%). What would have to be true: the average trade would have to make more than the extra cost; the real trades would have to beat 95% of random ones; the out-of-sample average would have to hold at least half the in-sample one; the other years together would have to be positive; longs and shorts would both have to pay; the edge per trade would have to be wider than the costs twice over; the edge would have to survive a slightly late fill; the typical trade would have to be profitable, not just the outliers; no more than one year in 2019 → mid-2025 could be a loser; it would have to meet \"OOS PF >= 1.2\"; it would have to meet \"Monte Carlo P(loss after 100 trades) < 25%\"."
+  }
+}

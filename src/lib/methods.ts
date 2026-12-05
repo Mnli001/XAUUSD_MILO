@@ -14,8 +14,8 @@ import { prefsOf } from "./prefsDb";
 import { MN_VIEWER, viewer, type Viewer } from "./viewer";
 
 /**
- * Trading methods. "core" is the three session breakouts (setup/sessionRules): ✅ proven (the lab's only edge), the
- * robot trades it by default. Every other method (setup/expRules) is 🧪 paper: its signals go to every member with a
+ * Trading methods. "core" is the three session breakouts (setup/sessionRules) with the quality filter (setup/quality.ts,
+ * the lab's core-sessions-pml: PASS, final hold-out positive): ✅ proven, the robot trades it by default. Every other method (setup/expRules) is 🧪 paper: its signals go to every member with a
  * signals plan (unless they mute paper, users.paper_muted) clearly marked as a paper test, and the robot trades it only
  * for a member who turned it on (users.methods, default {core}) at EXP_SIZE. The record corrects itself (reviewMethods,
  * hourly): a paper method whose live record is good enough is promoted (✅ proven, offered for the robot), one whose
@@ -31,10 +31,10 @@ export const tierOf = (s: MethodStatus): Tier => (s === "core" || s === "promote
 export type Statuses = Readonly<Record<MethodId, MethodStatus>>;
 const isOff = (s: MethodStatus | undefined) => s === "retired" || s === "reserve";
 
-/** The record since each method went live: the session rules from 2026-11-27, the experimental ones from launch. */
+/** The record since each method went live as it trades now: the core and the New York ORB from their quality filter (2026-12-07), the other experimental ones from launch. */
 export const METHOD_SINCE: Record<MethodId, Date> = {
-  core: new Date("2026-11-27T00:00:00Z"),
-  "exp-ny-orb": new Date("2026-12-03T00:00:00Z"),
+  core: new Date("2026-12-07T00:00:00Z"),
+  "exp-ny-orb": new Date("2026-12-07T00:00:00Z"),
   "exp-smc-ob": new Date("2026-12-03T00:00:00Z"),
   "exp-rsi-pullback": new Date("2026-12-03T00:00:00Z"),
   ...(Object.fromEntries(EXP_IDS.slice(3).map((id) => [id, new Date("2026-12-05T00:00:00Z")])) as Record<Exclude<ExpId, "exp-ny-orb" | "exp-smc-ob" | "exp-rsi-pullback">, Date>),
@@ -44,12 +44,14 @@ export const METHOD_SINCE: Record<MethodId, Date> = {
  * Broker 2019-01 → 2026-11, spread $0.30, halves split at 2023-01-01 (scripts/exp-methods-check.ts, run 2026-12-03).
  * mcDdR: the 95th-percentile max drawdown (R) of 10,000 Monte Carlo runs of 250 trades resampled from the method's
  * 2023-01 → 2025-06 trades (scripts/lab/reports/<id>.json, run 2026-12-05): a live drawdown past it retires the method.
+ * The core and the New York ORB are with the quality filter (core-sessions-pml, exp-ny-orb-pml); their first half
+ * (2019–2022) is the filter's training data, so only the second half is out of sample for them.
  */
 export type Backtest = { n: number; perDay: number; winPct: number; pf: number; avgR: number; maxDdR: number; first: { avgR: number; pf: number }; second: { avgR: number; pf: number }; mcDdR: number };
 export const BACKTEST: Record<MethodId, Backtest> = {
-  core: { n: 541, perDay: 0.26, winPct: 49.7, pf: 1.43, avgR: 0.18, maxDdR: 14.2, first: { avgR: 0.168, pf: 1.4 }, second: { avgR: 0.188, pf: 1.46 }, mcDdR: 17.9 },
+  core: { n: 403, perDay: 0.2, winPct: 52.4, pf: 1.62, avgR: 0.234, maxDdR: 13.2, first: { avgR: 0.246, pf: 1.69 }, second: { avgR: 0.226, pf: 1.57 }, mcDdR: 15.9 },
   // scripts/exp-methods-check.ts and scripts/lab/ledger.json (DD95), run 2026-12-05 with the lab's one-trade-at-a-time rule
-  "exp-ny-orb": { n: 1005, perDay: 0.49, winPct: 51, pf: 1.16, avgR: 0.053, maxDdR: 28.1, first: { avgR: 0.015, pf: 1.04 }, second: { avgR: 0.079, pf: 1.23 }, mcDdR: 19 },
+  "exp-ny-orb": { n: 804, perDay: 0.39, winPct: 53, pf: 1.24, avgR: 0.076, maxDdR: 18.8, first: { avgR: 0.038, pf: 1.12 }, second: { avgR: 0.107, pf: 1.34 }, mcDdR: 15.9 },
   "exp-smc-ob": { n: 371, perDay: 0.18, winPct: 41.8, pf: 1.12, avgR: 0.056, maxDdR: 18.8, first: { avgR: -0.017, pf: 0.97 }, second: { avgR: 0.127, pf: 1.29 }, mcDdR: 23.2 },
   "exp-rsi-pullback": { n: 1456, perDay: 0.71, winPct: 41.8, pf: 1.02, avgR: 0.012, maxDdR: 36.5, first: { avgR: 0.008, pf: 1.01 }, second: { avgR: 0.015, pf: 1.03 }, mcDdR: 46.1 },
   "late-trend-drift": { n: 131, perDay: 0.06, winPct: 51.1, pf: 1.16, avgR: 0.041, maxDdR: 7.2, first: { avgR: -0.046, pf: 0.83 }, second: { avgR: 0.097, pf: 1.39 }, mcDdR: 10.7 },

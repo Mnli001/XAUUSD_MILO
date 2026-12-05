@@ -1,0 +1,208 @@
+{
+  "id": "shanghai-open-breakout-pml",
+  "hypothesis": "The shanghai-open-breakout trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 0,
+        "exp": 0
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "7451ae3ec0cff4bb",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:15:03.316Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 0,
+      "perDay": 0,
+      "winPct": 0,
+      "avgWin": 0,
+      "avgLoss": 0,
+      "payoff": null,
+      "exp": 0,
+      "pf": null,
+      "totalR": 0,
+      "maxDd": 0,
+      "streak": 0,
+      "t": 0,
+      "exp50": 0,
+      "total50": 0
+    },
+    "oos": {
+      "n": 0,
+      "perDay": 0,
+      "winPct": 0,
+      "avgWin": 0,
+      "avgLoss": 0,
+      "payoff": null,
+      "exp": 0,
+      "pf": null,
+      "totalR": 0,
+      "maxDd": 0,
+      "streak": 0,
+      "t": 0,
+      "exp50": 0,
+      "total50": 0
+    },
+    "final": null,
+    "p": 1,
+    "mc": {
+      "runs": 10000,
+      "p5": 0,
+      "p50": 0,
+      "p95": 0,
+      "ddP95": 0,
+      "ddP95Shuffled": 0,
+      "pLoss100": 1,
+      "ruin1": 1,
+      "ruin2": 1
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": false,
+        "detail": "OOS avg R at $0.80 a trade: 0"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": false,
+        "detail": "OOS avg R: 0 (0 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 0: 0"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": false,
+        "detail": "p = 1 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": true,
+        "detail": "losing years (IS + OOS): none"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 0 trades 0R avg, short 0 trades 0R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0 → -0.454 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "fewer than 150 trades",
+        "level": "fatal",
+        "detail": "0 trades in IS + OOS"
+      },
+      {
+        "name": "expectancy <= 0 at $0.50 spread",
+        "level": "criterion",
+        "detail": "OOS 0R"
+      },
+      {
+        "name": "p-value > 0.05",
+        "level": "criterion",
+        "detail": "p = 1"
+      },
+      {
+        "name": "OOS expectancy < 50% of in-sample",
+        "level": "minor",
+        "detail": "IS 0R, OOS 0R"
+      },
+      {
+        "name": "dies at double costs",
+        "level": "minor",
+        "detail": "OOS avg R at $0.80 a trade: 0"
+      },
+      {
+        "name": "dies with the entry one bar later",
+        "level": "minor",
+        "detail": "OOS avg R: 0 (0 trades)"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 0: 0"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": false,
+        "detail": "0R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": false,
+        "detail": "PF null"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": false,
+        "detail": "p = 1"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "4 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": false,
+        "detail": "100%"
+      }
+    ],
+    "years": {},
+    "sides": {
+      "long": {
+        "n": 0,
+        "perDay": 0,
+        "winPct": 0,
+        "avgWin": 0,
+        "avgLoss": 0,
+        "payoff": null,
+        "exp": 0,
+        "pf": null,
+        "totalR": 0,
+        "maxDd": 0,
+        "streak": 0,
+        "t": 0,
+        "exp50": 0,
+        "total50": 0
+      },
+      "short": {
+        "n": 0,
+        "perDay": 0,
+        "winPct": 0,
+        "avgWin": 0,
+        "avgLoss": 0,
+        "payoff": null,
+        "exp": 0,
+        "pf": null,
+        "totalR": 0,
+        "maxDd": 0,
+        "streak": 0,
+        "t": 0,
+        "exp50": 0,
+        "total50": 0
+      }
+    },
+    "autopsy": "KILL: out of sample it lost (0R a trade). Why: there are too few trades to tell an edge from luck (0 trades in IS + OOS); a realistic spread eats the whole edge (OOS 0R); random trades at the same hours do about as well (p = 1); most of the in-sample edge did not carry into 2023–2025 (IS 0R, OOS 0R); doubling the costs makes it lose (OOS avg R at $0.80 a trade: 0); fifteen minutes of delay at the entry kill it (OOS avg R: 0 (0 trades)); without its few best winners it loses (OOS avg R without the best 0: 0); it misses \"OOS PF >= 1.2\" (PF null); it misses \"Monte Carlo P(loss after 100 trades) < 25%\" (100%). What would have to be true: the setup would have to fire at least 150 times in 2019 → mid-2025; the average trade would have to make more than the extra cost; the real trades would have to beat 95% of random ones; the out-of-sample average would have to hold at least half the in-sample one; the edge per trade would have to be wider than the costs twice over; the edge would have to survive a slightly late fill; the typical trade would have to be profitable, not just the outliers; it would have to meet \"OOS PF >= 1.2\"; it would have to meet \"Monte Carlo P(loss after 100 trades) < 25%\"."
+  }
+}

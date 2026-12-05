@@ -1,0 +1,200 @@
+{
+  "id": "core-sessions-ml",
+  "hypothesis": "The core-sessions trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 119,
+        "exp": 0.3957
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "eceb2526d7528663",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:14:42.700Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "PASS",
+    "is": {
+      "n": 119,
+      "perDay": 0.11,
+      "winPct": 59.7,
+      "avgWin": 1.243,
+      "avgLoss": -0.858,
+      "payoff": 1.449,
+      "exp": 0.396,
+      "pf": 2.14,
+      "totalR": 47.1,
+      "maxDd": 5.7,
+      "streak": 5,
+      "t": 3.49,
+      "exp50": 0.367,
+      "total50": 43.6
+    },
+    "oos": {
+      "n": 105,
+      "perDay": 0.16,
+      "winPct": 56.2,
+      "avgWin": 1.231,
+      "avgLoss": -0.851,
+      "payoff": 1.447,
+      "exp": 0.319,
+      "pf": 1.86,
+      "totalR": 33.5,
+      "maxDd": 7.7,
+      "streak": 6,
+      "t": 2.64,
+      "exp50": 0.294,
+      "total50": 30.9
+    },
+    "final": {
+      "n": 10,
+      "perDay": 0.03,
+      "winPct": 70,
+      "avgWin": 1.222,
+      "avgLoss": -0.806,
+      "payoff": 1.516,
+      "exp": 0.614,
+      "pf": 3.54,
+      "totalR": 6.1,
+      "maxDd": 1.4,
+      "streak": 2,
+      "t": 1.81,
+      "exp50": 0.599,
+      "total50": 6
+    },
+    "p": 0.002,
+    "mc": {
+      "runs": 10000,
+      "p5": 48,
+      "p50": 80.2,
+      "p95": 112.7,
+      "ddP95": 12.6,
+      "ddP95Shuffled": 9.4,
+      "pLoss100": 0.005,
+      "ruin1": 0,
+      "ruin2": 0.0001
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.269"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.157 (205 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": true,
+        "detail": "OOS avg R without the best 6: 0.183"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": true,
+        "detail": "p = 0.002 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": true,
+        "detail": "losing years (IS + OOS): 2019"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 156 trades 0.376R avg, short 68 trades 0.323R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.36 → 0.205 with the inputs one more bar old"
+      }
+    ],
+    "flags": [],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.294R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.86"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": true,
+        "detail": "p = 0.002"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": true,
+        "detail": "0 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "0.5%"
+      },
+      {
+        "name": "final hold-out positive",
+        "pass": true,
+        "detail": "10 trades, 0.614R avg"
+      }
+    ],
+    "years": {
+      "2019": -0.4,
+      "2020": 10.7,
+      "2021": 15.7,
+      "2022": 20,
+      "2023": 9.8,
+      "2024": 17,
+      "2025": 6.5
+    },
+    "sides": {
+      "long": {
+        "n": 156,
+        "perDay": 0.09,
+        "winPct": 59,
+        "avgWin": 1.258,
+        "avgLoss": -0.892,
+        "payoff": 1.41,
+        "exp": 0.376,
+        "pf": 2.03,
+        "totalR": 58.6,
+        "maxDd": 8.9,
+        "streak": 8,
+        "t": 3.76,
+        "exp50": 0.35,
+        "total50": 54.6
+      },
+      "short": {
+        "n": 68,
+        "perDay": 0.04,
+        "winPct": 55.9,
+        "avgWin": 1.19,
+        "avgLoss": -0.775,
+        "payoff": 1.535,
+        "exp": 0.323,
+        "pf": 1.94,
+        "totalR": 22,
+        "maxDd": 4.6,
+        "streak": 3,
+        "t": 2.2,
+        "exp50": 0.294,
+        "total50": 20
+      }
+    },
+    "autopsy": ""
+  }
+}

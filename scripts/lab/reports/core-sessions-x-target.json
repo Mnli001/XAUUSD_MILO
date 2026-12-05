@@ -1,0 +1,222 @@
+{
+  "id": "core-sessions-x-target",
+  "hypothesis": "The core-sessions trades, managed by setting the target to `rr` R, earn more per trade than with the method's own exit.",
+  "grid": {
+    "rr": [
+      2,
+      3,
+      4
+    ]
+  },
+  "selection": {
+    "best": {
+      "rr": 2
+    },
+    "rows": [
+      {
+        "params": {
+          "rr": 2
+        },
+        "n": 216,
+        "exp": 0.1393
+      },
+      {
+        "params": {
+          "rr": 3
+        },
+        "n": 216,
+        "exp": 0.1353
+      },
+      {
+        "params": {
+          "rr": 4
+        },
+        "n": 216,
+        "exp": 0.1332
+      }
+    ],
+    "neighbours": [
+      {
+        "params": {
+          "rr": 3
+        },
+        "exp": 0.1353
+      }
+    ],
+    "fragile": false
+  },
+  "defHash": "6de3fb7310df8466",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:19:31.942Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "WATCH",
+    "is": {
+      "n": 216,
+      "perDay": 0.21,
+      "winPct": 48.1,
+      "avgWin": 1.181,
+      "avgLoss": -0.828,
+      "payoff": 1.426,
+      "exp": 0.139,
+      "pf": 1.32,
+      "totalR": 30.1,
+      "maxDd": 8.8,
+      "streak": 7,
+      "t": 1.78,
+      "exp50": 0.115,
+      "total50": 24.7
+    },
+    "oos": {
+      "n": 205,
+      "perDay": 0.31,
+      "winPct": 52.2,
+      "avgWin": 1.097,
+      "avgLoss": -0.837,
+      "payoff": 1.311,
+      "exp": 0.173,
+      "pf": 1.43,
+      "totalR": 35.4,
+      "maxDd": 13.2,
+      "streak": 6,
+      "t": 2.16,
+      "exp50": 0.152,
+      "total50": 31.1
+    },
+    "final": null,
+    "p": 0.001,
+    "mc": {
+      "runs": 10000,
+      "p5": 14.1,
+      "p50": 42.8,
+      "p95": 72.6,
+      "ddP95": 17.4,
+      "ddP95Shuffled": 14.3,
+      "pLoss100": 0.062,
+      "ruin1": 0,
+      "ruin2": 0.0069
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.131"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.157 (205 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": true,
+        "detail": "OOS avg R without the best 11: 0.071"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": true,
+        "detail": "p = 0.001 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2019, 2023"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 290 trades 0.196R avg, short 131 trades 0.066R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.155 → 0.126 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "profit from fewer than 10% of trades",
+        "level": "minor",
+        "detail": "the best 8.8% of OOS trades hold all the net profit"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2019, 2023"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.152R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.43"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": true,
+        "detail": "p = 0.001"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "2 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "6.2%"
+      }
+    ],
+    "years": {
+      "2019": -2.4,
+      "2020": 5.2,
+      "2021": 7.8,
+      "2022": 19.5,
+      "2023": -5,
+      "2024": 15.2,
+      "2025": 26.3
+    },
+    "sides": {
+      "long": {
+        "n": 290,
+        "perDay": 0.17,
+        "winPct": 52.4,
+        "avgWin": 1.145,
+        "avgLoss": -0.85,
+        "payoff": 1.348,
+        "exp": 0.196,
+        "pf": 1.48,
+        "totalR": 56.8,
+        "maxDd": 11.6,
+        "streak": 6,
+        "t": 2.88,
+        "exp50": 0.174,
+        "total50": 50.4
+      },
+      "short": {
+        "n": 131,
+        "perDay": 0.08,
+        "winPct": 45,
+        "avgWin": 1.123,
+        "avgLoss": -0.8,
+        "payoff": 1.404,
+        "exp": 0.066,
+        "pf": 1.15,
+        "totalR": 8.7,
+        "maxDd": 8.6,
+        "streak": 6,
+        "t": 0.68,
+        "exp50": 0.041,
+        "total50": 5.4
+      }
+    },
+    "autopsy": "WATCH: positive out of sample (0.173R a trade) but short of the pass bar, so it may only run as a 🧪 paper/forward method. Why: the net profit rests on a handful of trades (the best 8.8% of OOS trades hold all the net profit); it lost money in more than one year (losing years (IS + OOS): 2019, 2023). What would have to be true: the profit would have to be spread over more of the trades; no more than one year in 2019 → mid-2025 could be a loser."
+  }
+}

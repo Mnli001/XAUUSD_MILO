@@ -1,0 +1,211 @@
+{
+  "id": "monday-gap-fill-pml",
+  "hypothesis": "The monday-gap-fill trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 37,
+        "exp": -0.1401
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "26beb2af1609b6cc",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:15:02.711Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 37,
+      "perDay": 0.04,
+      "winPct": 48.6,
+      "avgWin": 0.813,
+      "avgLoss": -1.043,
+      "payoff": 0.779,
+      "exp": -0.14,
+      "pf": 0.74,
+      "totalR": -5.2,
+      "maxDd": 6.3,
+      "streak": 4,
+      "t": -0.88,
+      "exp50": -0.174,
+      "total50": -6.4
+    },
+    "oos": {
+      "n": 45,
+      "perDay": 0.07,
+      "winPct": 62.2,
+      "avgWin": 0.924,
+      "avgLoss": -1.071,
+      "payoff": 0.862,
+      "exp": 0.17,
+      "pf": 1.42,
+      "totalR": 7.6,
+      "maxDd": 3.3,
+      "streak": 3,
+      "t": 1.16,
+      "exp50": 0.137,
+      "total50": 6.2
+    },
+    "final": null,
+    "p": 0.0539,
+    "mc": {
+      "runs": 10000,
+      "p5": 17.4,
+      "p50": 42.2,
+      "p95": 68.1,
+      "ddP95": 15,
+      "ddP95Shuffled": 7.2,
+      "pLoss100": 0.042,
+      "ruin1": 0,
+      "ruin2": 0.0016
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.103"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.229 (43 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": true,
+        "detail": "OOS avg R without the best 3: 0.112"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": false,
+        "detail": "p = 0.0539 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2019, 2020, 2022"
+      },
+      {
+        "name": "long vs short",
+        "pass": false,
+        "detail": "long 46 trades -0.014R avg, short 36 trades 0.086R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.03 → -0.062 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "fewer than 150 trades",
+        "level": "fatal",
+        "detail": "82 trades in IS + OOS"
+      },
+      {
+        "name": "p-value > 0.05",
+        "level": "criterion",
+        "detail": "p = 0.0539"
+      },
+      {
+        "name": "OOS expectancy < 50% of in-sample",
+        "level": "minor",
+        "detail": "IS -0.14R, OOS 0.17R"
+      },
+      {
+        "name": "single-year dependence",
+        "level": "minor",
+        "detail": "IS + OOS 2.5R, best year 5.4R"
+      },
+      {
+        "name": "one side carrying everything",
+        "level": "minor",
+        "detail": "long 46 trades -0.014R avg, short 36 trades 0.086R avg"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2019, 2020, 2022"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.137R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.42"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": false,
+        "detail": "p = 0.0539"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "4 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "4.2%"
+      }
+    ],
+    "years": {
+      "2019": -3.1,
+      "2020": -0.9,
+      "2021": 1.5,
+      "2022": -2.5,
+      "2023": 1.9,
+      "2024": 0.5,
+      "2025": 5.4
+    },
+    "sides": {
+      "long": {
+        "n": 46,
+        "perDay": 0.03,
+        "winPct": 54.3,
+        "avgWin": 0.885,
+        "avgLoss": -1.083,
+        "payoff": 0.817,
+        "exp": -0.014,
+        "pf": 0.97,
+        "totalR": -0.6,
+        "maxDd": 7.5,
+        "streak": 5,
+        "t": -0.09,
+        "exp50": -0.051,
+        "total50": -2.4
+      },
+      "short": {
+        "n": 36,
+        "perDay": 0.02,
+        "winPct": 58.3,
+        "avgWin": 0.875,
+        "avgLoss": -1.019,
+        "payoff": 0.859,
+        "exp": 0.086,
+        "pf": 1.2,
+        "totalR": 3.1,
+        "maxDd": 5.9,
+        "streak": 4,
+        "t": 0.53,
+        "exp50": 0.057,
+        "total50": 2.1
+      }
+    },
+    "autopsy": "KILL: out of sample it made 0.17R a trade, not enough to trust. Why: there are too few trades to tell an edge from luck (82 trades in IS + OOS); random trades at the same hours do about as well (p = 0.0539); most of the in-sample edge did not carry into 2023–2025 (IS -0.14R, OOS 0.17R); one good year carries the whole record (IS + OOS 2.5R, best year 5.4R); only one direction makes money (long 46 trades -0.014R avg, short 36 trades 0.086R avg); it lost money in more than one year (losing years (IS + OOS): 2019, 2020, 2022). What would have to be true: the setup would have to fire at least 150 times in 2019 → mid-2025; the real trades would have to beat 95% of random ones; the out-of-sample average would have to hold at least half the in-sample one; the other years together would have to be positive; longs and shorts would both have to pay; no more than one year in 2019 → mid-2025 could be a loser."
+  }
+}

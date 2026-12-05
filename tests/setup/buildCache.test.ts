@@ -4,19 +4,20 @@ import { resetDb } from "../helpers/db";
 
 // Count the heavy loads: getSetupsCached reads the 15-minute candles once per computation.
 const prices = vi.hoisted(() => ({ loads: [] as string[], fail: false }));
-// (the replayed records read candles too, but only once per six hours: a reading is the EXP_BARS + 60 15-minute load)
+// (the replayed records read candles too, but only once per six hours: a reading is the QUALITY_BARS 15-minute load)
 vi.mock("@/lib/ingest/prices", async (orig) => {
   const real = await orig<typeof import("@/lib/ingest/prices")>();
   return { ...real, loadCandles: (...a: Parameters<typeof real.loadCandles>) => { prices.loads.push(`${a[1]}:${a[2]}`); if (prices.fail) { prices.fail = false; return Promise.reject(new Error("db down")); } return real.loadCandles(...a); } };
 });
 
-import { clearSetupCache, EXP_BARS, getAsianOrders, getSetups, getSetupsCached } from "@/lib/setup/build";
+import { clearSetupCache, getAsianOrders, getSetups, getSetupsCached } from "@/lib/setup/build";
+import { QUALITY_BARS } from "@/lib/setup/quality";
 import { upsertCandles, SYMBOL } from "@/lib/ingest/prices";
 import { viewer } from "@/lib/viewer";
 
 const TTL = 60_000;
 const now = new Date(Date.UTC(2026, 10, 24, 9, 1)); // a Tuesday, a minute after a 15-minute bar closed
-const computations = () => prices.loads.filter((x) => x === `15min:${EXP_BARS + 60}`).length;
+const computations = () => prices.loads.filter((x) => x === `15min:${QUALITY_BARS}`).length;
 
 function series(stepMin: number, n: number, end: number): Candle[] {
   let p = 3000;

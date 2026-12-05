@@ -1,0 +1,211 @@
+{
+  "id": "london-orb-pml",
+  "hypothesis": "The london-orb trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 30,
+        "exp": 0.4153
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "17ee4819ed2b9750",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:15:02.056Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 30,
+      "perDay": 0.03,
+      "winPct": 56.7,
+      "avgWin": 1.485,
+      "avgLoss": -0.983,
+      "payoff": 1.51,
+      "exp": 0.415,
+      "pf": 1.97,
+      "totalR": 12.5,
+      "maxDd": 2.2,
+      "streak": 2,
+      "t": 1.57,
+      "exp50": 0.386,
+      "total50": 11.6
+    },
+    "oos": {
+      "n": 47,
+      "perDay": 0.07,
+      "winPct": 40.4,
+      "avgWin": 1.7,
+      "avgLoss": -1.019,
+      "payoff": 1.668,
+      "exp": 0.08,
+      "pf": 1.13,
+      "totalR": 3.8,
+      "maxDd": 6.9,
+      "streak": 6,
+      "t": 0.36,
+      "exp50": 0.054,
+      "total50": 2.6
+    },
+    "final": null,
+    "p": 0.2458,
+    "mc": {
+      "runs": 10000,
+      "p5": -18.5,
+      "p50": 20.1,
+      "p95": 59.5,
+      "ddP95": 37.2,
+      "ddP95Shuffled": 13.6,
+      "pLoss100": 0.308,
+      "ruin1": 0.0289,
+      "ruin2": 0.2466
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.029"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.041 (34 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 3: -0.117"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": false,
+        "detail": "p = 0.2458 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": true,
+        "detail": "losing years (IS + OOS): 2024"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 50 trades 0.249R avg, short 27 trades 0.14R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": false,
+        "detail": "IS + OOS avg R 0.211 → -0.008 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "fewer than 150 trades",
+        "level": "fatal",
+        "detail": "77 trades in IS + OOS"
+      },
+      {
+        "name": "look-ahead suspicion",
+        "level": "fatal",
+        "detail": "IS + OOS avg R 0.211 → -0.008 with the inputs one more bar old"
+      },
+      {
+        "name": "p-value > 0.05",
+        "level": "criterion",
+        "detail": "p = 0.2458"
+      },
+      {
+        "name": "OOS expectancy < 50% of in-sample",
+        "level": "minor",
+        "detail": "IS 0.415R, OOS 0.08R"
+      },
+      {
+        "name": "profit from fewer than 10% of trades",
+        "level": "minor",
+        "detail": "the best 4.3% of OOS trades hold all the net profit"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 3: -0.117"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.054R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": false,
+        "detail": "PF 1.13"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": false,
+        "detail": "p = 0.2458"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "3 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": false,
+        "detail": "30.8%"
+      }
+    ],
+    "years": {
+      "2019": 1.1,
+      "2020": 4.1,
+      "2021": 0.9,
+      "2022": 6.3,
+      "2023": 0.2,
+      "2024": -0.4,
+      "2025": 4.1
+    },
+    "sides": {
+      "long": {
+        "n": 50,
+        "perDay": 0.03,
+        "winPct": 46,
+        "avgWin": 1.739,
+        "avgLoss": -1.021,
+        "payoff": 1.703,
+        "exp": 0.249,
+        "pf": 1.45,
+        "totalR": 12.4,
+        "maxDd": 5.5,
+        "streak": 6,
+        "t": 1.12,
+        "exp50": 0.222,
+        "total50": 11.1
+      },
+      "short": {
+        "n": 27,
+        "perDay": 0.02,
+        "winPct": 48.1,
+        "avgWin": 1.349,
+        "avgLoss": -0.982,
+        "payoff": 1.373,
+        "exp": 0.14,
+        "pf": 1.27,
+        "totalR": 3.8,
+        "maxDd": 3,
+        "streak": 2,
+        "t": 0.52,
+        "exp50": 0.113,
+        "total50": 3.1
+      }
+    },
+    "autopsy": "KILL: out of sample it made 0.08R a trade, not enough to trust. Why: there are too few trades to tell an edge from luck (77 trades in IS + OOS); its results collapse when the higher-timeframe inputs are one bar older, a sign it reads the future (IS + OOS avg R 0.211 → -0.008 with the inputs one more bar old); random trades at the same hours do about as well (p = 0.2458); most of the in-sample edge did not carry into 2023–2025 (IS 0.415R, OOS 0.08R); the net profit rests on a handful of trades (the best 4.3% of OOS trades hold all the net profit); without its few best winners it loses (OOS avg R without the best 3: -0.117); it misses \"OOS PF >= 1.2\" (PF 1.13); it misses \"Monte Carlo P(loss after 100 trades) < 25%\" (30.8%). What would have to be true: the setup would have to fire at least 150 times in 2019 → mid-2025; the edge would have to survive one more bar of delay on the trend inputs; the real trades would have to beat 95% of random ones; the out-of-sample average would have to hold at least half the in-sample one; the profit would have to be spread over more of the trades; the typical trade would have to be profitable, not just the outliers; it would have to meet \"OOS PF >= 1.2\"; it would have to meet \"Monte Carlo P(loss after 100 trades) < 25%\"."
+  }
+}

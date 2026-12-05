@@ -1,8 +1,32 @@
 # Backtest equity curves (live system)
 
 Data for the site's equity-curve view: `src/data/backtest-curves.json`, written by
-`npx tsx --env-file=.env scripts/export-equity-curves.ts` (generated 2026-11-27). The script reads the stored
+`npx tsx --env-file=.env scripts/export-equity-curves.ts` (generated 2026-12-05). The script reads the stored
 HIGH-impact releases from the database (`economic_events`), so it needs `.env`.
+
+## Update 2026-12-05: the quality filter
+
+The core now skips breakouts that the quality filter (`src/lib/setup/quality.ts`, lab hypothesis `core-sessions-pml`)
+turns down. The JSON was regenerated with it. **The filter was trained on 2019–2022, so those years are in-sample twice
+over: rules and filter.** The sections below this one are the 2026-11-27 run, before the filter. Their method still
+applies, but their figures do not.
+
+Trades in R (net of swap): 396 trades, 53.54% win rate, +0.248 R on average, profit factor 1.70.
+By year: 2019 +0.00 R (4 trades) · 2020 +12.86 · 2021 +6.34 · 2022 +16.41 · **2023 +4.50** · 2024 +20.36 · 2025 +27.57 ·
+2026 (to Nov) +10.04. 2019–22 gives +35.61 R and 2023 onward +62.48 R. 59% of all R comes from 2024–2026.
+
+| Base risk | Final | Return | CAGR | Max DD (closed) | Min-lot skips |
+|---|---|---|---|---|---|
+| 0.5% | $1,867 | +24.5% | 3.24% | 2.42% | 228 |
+| 1% | $2,768 | +84.5% | 9.34% | 4.79% | 33 |
+| 1.5% | $4,244 | +182.9% | 16.37% | 8.90% | 7 |
+| 2% | $7,500 | +400.0% | 26.44% | 12.09% | 2 |
+| 3% | $19,420 | +1194.7% | 45.24% | 18.74% | 0 |
+
+At a $0.50 spread: 396 trades, +0.231 R on average, 91.34 R in total, 2023 +3.45 R.
+
+Drift warning: the filter keeps about 86% of core signals in 2023–25, but only about a quarter in 2026. ATR and
+spread-to-stop have moved outside the 2019–22 training range. Expect far fewer core signals live than this curve shows.
 
 An outside review found that the earlier model did not match how the live robot trades. This version models the robot's
 order handling as closely as the data allows, and lists below what it still leaves out. The earlier model is rerun next
@@ -106,6 +130,8 @@ New by year: 2019 −1.00 R (5 trades) · 2020 +5.04 · 2021 +10.51 · 2022 +19.
 | 3% | $16,832 | +1022.1% | 42.25% | 23.88% | 1 |
 
 ## Caveats (read before quoting any figure)
+
+(The 2023 and share-of-R figures in this section are from the pre-filter run; see the update at the top.)
 
 This is a **backtest**, not live results.
 

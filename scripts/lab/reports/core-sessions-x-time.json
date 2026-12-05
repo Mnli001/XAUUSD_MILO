@@ -1,0 +1,237 @@
+{
+  "id": "core-sessions-x-time",
+  "hypothesis": "The core-sessions trades, managed by closing every trade after `hours` hours, earn more per trade than with the method's own exit.",
+  "grid": {
+    "hours": [
+      2,
+      4,
+      8
+    ]
+  },
+  "selection": {
+    "best": {
+      "hours": 8
+    },
+    "rows": [
+      {
+        "params": {
+          "hours": 2
+        },
+        "n": 216,
+        "exp": 0.0058
+      },
+      {
+        "params": {
+          "hours": 4
+        },
+        "n": 216,
+        "exp": 0.0314
+      },
+      {
+        "params": {
+          "hours": 8
+        },
+        "n": 216,
+        "exp": 0.1193
+      }
+    ],
+    "neighbours": [
+      {
+        "params": {
+          "hours": 4
+        },
+        "exp": 0.0314
+      }
+    ],
+    "fragile": false
+  },
+  "defHash": "e4f60ba49702b346",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:19:29.593Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "PASS",
+    "is": {
+      "n": 216,
+      "perDay": 0.21,
+      "winPct": 47.2,
+      "avgWin": 1.136,
+      "avgLoss": -0.791,
+      "payoff": 1.437,
+      "exp": 0.119,
+      "pf": 1.29,
+      "totalR": 25.8,
+      "maxDd": 11.3,
+      "streak": 7,
+      "t": 1.51,
+      "exp50": 0.095,
+      "total50": 20.4
+    },
+    "oos": {
+      "n": 205,
+      "perDay": 0.31,
+      "winPct": 53.2,
+      "avgWin": 1.016,
+      "avgLoss": -0.81,
+      "payoff": 1.254,
+      "exp": 0.161,
+      "pf": 1.42,
+      "totalR": 32.9,
+      "maxDd": 10.6,
+      "streak": 6,
+      "t": 2.05,
+      "exp50": 0.14,
+      "total50": 28.7
+    },
+    "final": {
+      "n": 120,
+      "perDay": 0.33,
+      "winPct": 54.2,
+      "avgWin": 1.035,
+      "avgLoss": -0.765,
+      "payoff": 1.354,
+      "exp": 0.21,
+      "pf": 1.6,
+      "totalR": 25.2,
+      "maxDd": 9.6,
+      "streak": 6,
+      "t": 2.11,
+      "exp50": 0.202,
+      "total50": 24.3
+    },
+    "p": 0.001,
+    "mc": {
+      "runs": 10000,
+      "p5": 11.3,
+      "p50": 40.1,
+      "p95": 68.9,
+      "ddP95": 17.4,
+      "ddP95Shuffled": 14.3,
+      "pLoss100": 0.076,
+      "ruin1": 0,
+      "ruin2": 0.007
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.119"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.169 (205 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": true,
+        "detail": "OOS avg R without the best 11: 0.026"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": true,
+        "detail": "p = 0.001 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": true,
+        "detail": "losing years (IS + OOS): 2019"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 290 trades 0.152R avg, short 131 trades 0.112R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.139 → 0.105 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "profit from fewer than 10% of trades",
+        "level": "minor",
+        "detail": "the best 6.8% of OOS trades hold all the net profit"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.14R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.42"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": true,
+        "detail": "p = 0.001"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": true,
+        "detail": "1 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "7.6%"
+      },
+      {
+        "name": "final hold-out positive",
+        "pass": true,
+        "detail": "120 trades, 0.21R avg"
+      }
+    ],
+    "years": {
+      "2019": -1.4,
+      "2020": 3,
+      "2021": 10.9,
+      "2022": 13.3,
+      "2023": 0.3,
+      "2024": 16.7,
+      "2025": 16.6
+    },
+    "sides": {
+      "long": {
+        "n": 290,
+        "perDay": 0.17,
+        "winPct": 51.7,
+        "avgWin": 1.05,
+        "avgLoss": -0.811,
+        "payoff": 1.295,
+        "exp": 0.152,
+        "pf": 1.39,
+        "totalR": 44,
+        "maxDd": 11.2,
+        "streak": 6,
+        "t": 2.29,
+        "exp50": 0.13,
+        "total50": 37.7
+      },
+      "short": {
+        "n": 131,
+        "perDay": 0.08,
+        "winPct": 46.6,
+        "avgWin": 1.132,
+        "avgLoss": -0.776,
+        "payoff": 1.458,
+        "exp": 0.112,
+        "pf": 1.27,
+        "totalR": 14.7,
+        "maxDd": 8.5,
+        "streak": 6,
+        "t": 1.09,
+        "exp50": 0.088,
+        "total50": 11.5
+      }
+    },
+    "autopsy": ""
+  }
+}

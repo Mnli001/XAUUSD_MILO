@@ -1250,5 +1250,3410 @@
       "more than one losing year"
     ],
     "at": "2026-12-05T07:24:38.948Z"
+  },
+  {
+    "id": "core-sessions-ml",
+    "hypothesis": "The core-sessions trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "eceb2526d7528663",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 119,
+        "perDay": 0.11,
+        "winPct": 59.7,
+        "avgWin": 1.243,
+        "avgLoss": -0.858,
+        "payoff": 1.449,
+        "exp": 0.396,
+        "pf": 2.14,
+        "totalR": 47.1,
+        "maxDd": 5.7,
+        "streak": 5,
+        "t": 3.49,
+        "exp50": 0.367,
+        "total50": 43.6
+      },
+      "oos": {
+        "n": 105,
+        "perDay": 0.16,
+        "winPct": 56.2,
+        "avgWin": 1.231,
+        "avgLoss": -0.851,
+        "payoff": 1.447,
+        "exp": 0.319,
+        "pf": 1.86,
+        "totalR": 33.5,
+        "maxDd": 7.7,
+        "streak": 6,
+        "t": 2.64,
+        "exp50": 0.294,
+        "total50": 30.9
+      },
+      "final": {
+        "n": 10,
+        "perDay": 0.03,
+        "winPct": 70,
+        "avgWin": 1.222,
+        "avgLoss": -0.806,
+        "payoff": 1.516,
+        "exp": 0.614,
+        "pf": 3.54,
+        "totalR": 6.1,
+        "maxDd": 1.4,
+        "streak": 2,
+        "t": 1.81,
+        "exp50": 0.599,
+        "total50": 6
+      },
+      "p": 0.002,
+      "mc": {
+        "runs": 10000,
+        "p5": 48,
+        "p50": 80.2,
+        "p95": 112.7,
+        "ddP95": 12.6,
+        "ddP95Shuffled": 9.4,
+        "pLoss100": 0.005,
+        "ruin1": 0,
+        "ruin2": 0.0001
+      }
+    },
+    "flags": [],
+    "at": "2026-12-05T09:14:42.700Z"
+  },
+  {
+    "id": "exp-ny-orb-ml",
+    "hypothesis": "The exp-ny-orb trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "c4e8ae94e8f57b7d",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 223,
+        "perDay": 0.21,
+        "winPct": 56.1,
+        "avgWin": 0.726,
+        "avgLoss": -0.691,
+        "payoff": 1.051,
+        "exp": 0.103,
+        "pf": 1.34,
+        "totalR": 23.1,
+        "maxDd": 8.8,
+        "streak": 5,
+        "t": 1.81,
+        "exp50": 0.077,
+        "total50": 17.2
+      },
+      "oos": {
+        "n": 258,
+        "perDay": 0.4,
+        "winPct": 55,
+        "avgWin": 0.76,
+        "avgLoss": -0.717,
+        "payoff": 1.06,
+        "exp": 0.096,
+        "pf": 1.3,
+        "totalR": 24.8,
+        "maxDd": 7.4,
+        "streak": 6,
+        "t": 1.76,
+        "exp50": 0.072,
+        "total50": 18.7
+      },
+      "final": null,
+      "p": 0.009,
+      "mc": {
+        "runs": 10000,
+        "p5": 1.5,
+        "p50": 24.1,
+        "p95": 46.5,
+        "ddP95": 16.6,
+        "ddP95Shuffled": 14.1,
+        "pLoss100": 0.134,
+        "ruin1": 0,
+        "ruin2": 0.0112
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:43.876Z"
+  },
+  {
+    "id": "exp-smc-ob-ml",
+    "hypothesis": "The exp-smc-ob trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "f80aa840cf8762b3",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 110,
+        "perDay": 0.11,
+        "winPct": 50,
+        "avgWin": 1.101,
+        "avgLoss": -0.728,
+        "payoff": 1.512,
+        "exp": 0.186,
+        "pf": 1.51,
+        "totalR": 20.5,
+        "maxDd": 8.1,
+        "streak": 4,
+        "t": 1.62,
+        "exp50": 0.16,
+        "total50": 17.6
+      },
+      "oos": {
+        "n": 87,
+        "perDay": 0.13,
+        "winPct": 49.4,
+        "avgWin": 1.045,
+        "avgLoss": -0.699,
+        "payoff": 1.495,
+        "exp": 0.163,
+        "pf": 1.46,
+        "totalR": 14.2,
+        "maxDd": 4.8,
+        "streak": 4,
+        "t": 1.34,
+        "exp50": 0.141,
+        "total50": 12.3
+      },
+      "final": null,
+      "p": 0.036,
+      "mc": {
+        "runs": 10000,
+        "p5": 11.7,
+        "p50": 40.5,
+        "p95": 69.8,
+        "ddP95": 17,
+        "ddP95Shuffled": 10.2,
+        "pLoss100": 0.072,
+        "ruin1": 0,
+        "ruin2": 0.0073
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:44.601Z"
+  },
+  {
+    "id": "exp-rsi-pullback-ml",
+    "hypothesis": "The exp-rsi-pullback trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "ab4e9c60d95a1456",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 431,
+        "perDay": 0.41,
+        "winPct": 44.3,
+        "avgWin": 1.327,
+        "avgLoss": -0.96,
+        "payoff": 1.382,
+        "exp": 0.053,
+        "pf": 1.1,
+        "totalR": 23,
+        "maxDd": 28,
+        "streak": 7,
+        "t": 0.89,
+        "exp50": 0.012,
+        "total50": 5.1
+      },
+      "oos": {
+        "n": 371,
+        "perDay": 0.57,
+        "winPct": 40.4,
+        "avgWin": 1.281,
+        "avgLoss": -0.967,
+        "payoff": 1.324,
+        "exp": -0.058,
+        "pf": 0.9,
+        "totalR": -21.6,
+        "maxDd": 27.1,
+        "streak": 11,
+        "t": -0.93,
+        "exp50": -0.094,
+        "total50": -34.9
+      },
+      "final": null,
+      "p": 0.4565,
+      "mc": {
+        "runs": 10000,
+        "p5": -46.1,
+        "p50": -14.9,
+        "p95": 17.1,
+        "ddP95": 52.9,
+        "ddP95Shuffled": 49.1,
+        "pLoss100": 0.691,
+        "ruin1": 0.2221,
+        "ruin2": 0.6722
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:45.574Z"
+  },
+  {
+    "id": "london-orb-ml",
+    "hypothesis": "The london-orb trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "50815df49071de75",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 114,
+        "perDay": 0.11,
+        "winPct": 48.2,
+        "avgWin": 1.479,
+        "avgLoss": -0.971,
+        "payoff": 1.523,
+        "exp": 0.211,
+        "pf": 1.42,
+        "totalR": 24,
+        "maxDd": 7.2,
+        "streak": 5,
+        "t": 1.6,
+        "exp50": 0.182,
+        "total50": 20.8
+      },
+      "oos": {
+        "n": 105,
+        "perDay": 0.16,
+        "winPct": 32.4,
+        "avgWin": 1.908,
+        "avgLoss": -1.019,
+        "payoff": 1.872,
+        "exp": -0.071,
+        "pf": 0.9,
+        "totalR": -7.5,
+        "maxDd": 23.8,
+        "streak": 9,
+        "t": -0.48,
+        "exp50": -0.099,
+        "total50": -10.4
+      },
+      "final": null,
+      "p": 0.5145,
+      "mc": {
+        "runs": 10000,
+        "p5": -56.5,
+        "p50": -18.4,
+        "p95": 21.3,
+        "ddP95": 65,
+        "ddP95Shuffled": 27.9,
+        "pLoss100": 0.687,
+        "ruin1": 0.3766,
+        "ruin2": 0.7672
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:46.486Z"
+  },
+  {
+    "id": "asian-fade-london-ml",
+    "hypothesis": "The asian-fade-london trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "8672e8c8c15dd532",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 34,
+        "perDay": 0.03,
+        "winPct": 47.1,
+        "avgWin": 1.592,
+        "avgLoss": -1.006,
+        "payoff": 1.583,
+        "exp": 0.217,
+        "pf": 1.41,
+        "totalR": 7.4,
+        "maxDd": 5.1,
+        "streak": 4,
+        "t": 0.91,
+        "exp50": 0.17,
+        "total50": 5.8
+      },
+      "oos": {
+        "n": 22,
+        "perDay": 0.03,
+        "winPct": 45.5,
+        "avgWin": 1.826,
+        "avgLoss": -1.008,
+        "payoff": 1.811,
+        "exp": 0.28,
+        "pf": 1.51,
+        "totalR": 6.2,
+        "maxDd": 6.7,
+        "streak": 6,
+        "t": 0.9,
+        "exp50": 0.235,
+        "total50": 5.2
+      },
+      "final": null,
+      "p": 0.0959,
+      "mc": {
+        "runs": 10000,
+        "p5": 33.1,
+        "p50": 70,
+        "p95": 106.6,
+        "ddP95": 18.9,
+        "ddP95Shuffled": 6.9,
+        "pLoss100": 0.026,
+        "ruin1": 0.0001,
+        "ruin2": 0.0076
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:47.144Z"
+  },
+  {
+    "id": "ny-1500-fade-ml",
+    "hypothesis": "The ny-1500-fade trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "6ce03a1dd926e13f",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 109,
+        "perDay": 0.1,
+        "winPct": 56,
+        "avgWin": 1.111,
+        "avgLoss": -0.908,
+        "payoff": 1.224,
+        "exp": 0.222,
+        "pf": 1.56,
+        "totalR": 24.2,
+        "maxDd": 8.6,
+        "streak": 7,
+        "t": 2.01,
+        "exp50": 0.18,
+        "total50": 19.6
+      },
+      "oos": {
+        "n": 77,
+        "perDay": 0.12,
+        "winPct": 40.3,
+        "avgWin": 1.181,
+        "avgLoss": -1.033,
+        "payoff": 1.144,
+        "exp": -0.141,
+        "pf": 0.77,
+        "totalR": -10.9,
+        "maxDd": 16.1,
+        "streak": 11,
+        "t": -1.03,
+        "exp50": -0.183,
+        "total50": -14.1
+      },
+      "final": null,
+      "p": 0.7233,
+      "mc": {
+        "runs": 10000,
+        "p5": -65.8,
+        "p50": -35.5,
+        "p95": -3.9,
+        "ddP95": 70.3,
+        "ddP95Shuffled": 22.3,
+        "pLoss100": 0.883,
+        "ruin1": 0.6261,
+        "ruin2": 0.9297
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:47.851Z"
+  },
+  {
+    "id": "pdhl-breakout-h4-ml",
+    "hypothesis": "The pdhl-breakout-h4 trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "4ebe21089272a7fb",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 355,
+        "perDay": 0.34,
+        "winPct": 43.9,
+        "avgWin": 1.332,
+        "avgLoss": -0.817,
+        "payoff": 1.632,
+        "exp": 0.128,
+        "pf": 1.28,
+        "totalR": 45.4,
+        "maxDd": 14.9,
+        "streak": 14,
+        "t": 1.88,
+        "exp50": 0.102,
+        "total50": 36.4
+      },
+      "oos": {
+        "n": 286,
+        "perDay": 0.44,
+        "winPct": 38.1,
+        "avgWin": 1.199,
+        "avgLoss": -0.855,
+        "payoff": 1.403,
+        "exp": -0.072,
+        "pf": 0.86,
+        "totalR": -20.6,
+        "maxDd": 40.3,
+        "streak": 9,
+        "t": -1.03,
+        "exp50": -0.094,
+        "total50": -26.9
+      },
+      "final": null,
+      "p": 0.7313,
+      "mc": {
+        "runs": 10000,
+        "p5": -48.7,
+        "p50": -18.3,
+        "p95": 13.2,
+        "ddP95": 55,
+        "ddP95Shuffled": 43.5,
+        "pLoss100": 0.735,
+        "ruin1": 0.2754,
+        "ruin2": 0.7317
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:49.074Z"
+  },
+  {
+    "id": "inside-day-breakout-ml",
+    "hypothesis": "The inside-day-breakout trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "65f7cad89cdeaf0f",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 28,
+        "perDay": 0.03,
+        "winPct": 75,
+        "avgWin": 1.128,
+        "avgLoss": -0.831,
+        "payoff": 1.358,
+        "exp": 0.638,
+        "pf": 4.07,
+        "totalR": 17.9,
+        "maxDd": 1,
+        "streak": 1,
+        "t": 3.25,
+        "exp50": 0.62,
+        "total50": 17.4
+      },
+      "oos": {
+        "n": 39,
+        "perDay": 0.06,
+        "winPct": 41,
+        "avgWin": 0.709,
+        "avgLoss": -0.825,
+        "payoff": 0.859,
+        "exp": -0.196,
+        "pf": 0.6,
+        "totalR": -7.6,
+        "maxDd": 12.9,
+        "streak": 5,
+        "t": -1.39,
+        "exp50": -0.214,
+        "total50": -8.3
+      },
+      "final": null,
+      "p": 0.8482,
+      "mc": {
+        "runs": 10000,
+        "p5": -71.8,
+        "p50": -49.1,
+        "p95": -26.2,
+        "ddP95": 73.8,
+        "ddP95Shuffled": 12.5,
+        "pLoss100": 0.988,
+        "ruin1": 0.8792,
+        "ruin2": 0.9958
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:49.755Z"
+  },
+  {
+    "id": "monday-gap-fill-ml",
+    "hypothesis": "The monday-gap-fill trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "88f1c3ffeaffa2ed",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 71,
+        "perDay": 0.07,
+        "winPct": 45.1,
+        "avgWin": 0.846,
+        "avgLoss": -1.087,
+        "payoff": 0.778,
+        "exp": -0.216,
+        "pf": 0.64,
+        "totalR": -15.3,
+        "maxDd": 15.3,
+        "streak": 7,
+        "t": -1.85,
+        "exp50": -0.262,
+        "total50": -18.6
+      },
+      "oos": {
+        "n": 60,
+        "perDay": 0.09,
+        "winPct": 58.3,
+        "avgWin": 0.872,
+        "avgLoss": -1.078,
+        "payoff": 0.809,
+        "exp": 0.06,
+        "pf": 1.13,
+        "totalR": 3.6,
+        "maxDd": 3.5,
+        "streak": 3,
+        "t": 0.47,
+        "exp50": 0.021,
+        "total50": 1.3
+      },
+      "final": null,
+      "p": 0.1419,
+      "mc": {
+        "runs": 10000,
+        "p5": -10.4,
+        "p50": 15.1,
+        "p95": 40.1,
+        "ddP95": 24.2,
+        "ddP95Shuffled": 10.1,
+        "pLoss100": 0.273,
+        "ruin1": 0.0019,
+        "ruin2": 0.075
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "one side carrying everything",
+      "dies at double costs",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:49.930Z"
+  },
+  {
+    "id": "nr7-breakout-ml",
+    "hypothesis": "The nr7-breakout trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "09a1d316eafc8a96",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 64,
+        "perDay": 0.06,
+        "winPct": 54.7,
+        "avgWin": 1.029,
+        "avgLoss": -0.883,
+        "payoff": 1.166,
+        "exp": 0.163,
+        "pf": 1.41,
+        "totalR": 10.4,
+        "maxDd": 6,
+        "streak": 4,
+        "t": 1.11,
+        "exp50": 0.143,
+        "total50": 9.2
+      },
+      "oos": {
+        "n": 44,
+        "perDay": 0.07,
+        "winPct": 38.6,
+        "avgWin": 0.902,
+        "avgLoss": -0.932,
+        "payoff": 0.968,
+        "exp": -0.223,
+        "pf": 0.61,
+        "totalR": -9.8,
+        "maxDd": 12.7,
+        "streak": 6,
+        "t": -1.44,
+        "exp50": -0.241,
+        "total50": -10.6
+      },
+      "final": null,
+      "p": 0.8981,
+      "mc": {
+        "runs": 10000,
+        "p5": -82,
+        "p50": -56.2,
+        "p95": -29.6,
+        "ddP95": 84.7,
+        "ddP95Shuffled": 16,
+        "pLoss100": 0.983,
+        "ruin1": 0.9362,
+        "ruin2": 0.9971
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:50.698Z"
+  },
+  {
+    "id": "pweek-sweep-ml",
+    "hypothesis": "The pweek-sweep trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "35cd5af99695aa26",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 94,
+        "perDay": 0.09,
+        "winPct": 50,
+        "avgWin": 0.833,
+        "avgLoss": -0.613,
+        "payoff": 1.359,
+        "exp": 0.11,
+        "pf": 1.36,
+        "totalR": 10.3,
+        "maxDd": 4,
+        "streak": 4,
+        "t": 1.16,
+        "exp50": 0.09,
+        "total50": 8.4
+      },
+      "oos": {
+        "n": 72,
+        "perDay": 0.11,
+        "winPct": 43.1,
+        "avgWin": 0.785,
+        "avgLoss": -0.605,
+        "payoff": 1.297,
+        "exp": -0.007,
+        "pf": 0.98,
+        "totalR": -0.5,
+        "maxDd": 5.9,
+        "streak": 5,
+        "t": -0.06,
+        "exp50": -0.023,
+        "total50": -1.6
+      },
+      "final": null,
+      "p": 0.3736,
+      "mc": {
+        "runs": 10000,
+        "p5": -24.8,
+        "p50": -1.8,
+        "p95": 21.9,
+        "ddP95": 32,
+        "ddP95Shuffled": 11.6,
+        "pLoss100": 0.536,
+        "ruin1": 0.0158,
+        "ruin2": 0.2698
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:51.434Z"
+  },
+  {
+    "id": "overlap-ema-pullback-ml",
+    "hypothesis": "The overlap-ema-pullback trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "86052b97330ef52f",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 209,
+        "perDay": 0.2,
+        "winPct": 53.1,
+        "avgWin": 1.021,
+        "avgLoss": -0.909,
+        "payoff": 1.123,
+        "exp": 0.116,
+        "pf": 1.27,
+        "totalR": 24.2,
+        "maxDd": 13.3,
+        "streak": 6,
+        "t": 1.58,
+        "exp50": 0.068,
+        "total50": 14.1
+      },
+      "oos": {
+        "n": 136,
+        "perDay": 0.21,
+        "winPct": 40.4,
+        "avgWin": 1.051,
+        "avgLoss": -0.918,
+        "payoff": 1.145,
+        "exp": -0.122,
+        "pf": 0.78,
+        "totalR": -16.5,
+        "maxDd": 19.2,
+        "streak": 8,
+        "t": -1.35,
+        "exp50": -0.163,
+        "total50": -22.2
+      },
+      "final": null,
+      "p": 0.7283,
+      "mc": {
+        "runs": 10000,
+        "p5": -57.7,
+        "p50": -30.4,
+        "p95": -2.4,
+        "ddP95": 61.8,
+        "ddP95Shuffled": 28.6,
+        "pLoss100": 0.875,
+        "ruin1": 0.4835,
+        "ruin2": 0.8908
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:51.903Z"
+  },
+  {
+    "id": "late-trend-drift-ml",
+    "hypothesis": "The late-trend-drift trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "6fdb3319a68d12b2",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 21,
+        "perDay": 0.02,
+        "winPct": 61.9,
+        "avgWin": 0.596,
+        "avgLoss": -0.564,
+        "payoff": 1.057,
+        "exp": 0.154,
+        "pf": 1.72,
+        "totalR": 3.2,
+        "maxDd": 2,
+        "streak": 2,
+        "t": 1.02,
+        "exp50": 0.118,
+        "total50": 2.5
+      },
+      "oos": {
+        "n": 18,
+        "perDay": 0.03,
+        "winPct": 61.1,
+        "avgWin": 0.579,
+        "avgLoss": -0.502,
+        "payoff": 1.155,
+        "exp": 0.159,
+        "pf": 1.81,
+        "totalR": 2.9,
+        "maxDd": 2.4,
+        "streak": 2,
+        "t": 1.01,
+        "exp50": 0.133,
+        "total50": 2.4
+      },
+      "final": null,
+      "p": 0.0669,
+      "mc": {
+        "runs": 10000,
+        "p5": 22.6,
+        "p50": 39.9,
+        "p95": 56.7,
+        "ddP95": 7.9,
+        "ddP95Shuffled": 2.7,
+        "pLoss100": 0.007,
+        "ruin1": 0,
+        "ruin2": 0
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:52.755Z"
+  },
+  {
+    "id": "shanghai-open-breakout-ml",
+    "hypothesis": "The shanghai-open-breakout trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "b836f80cdb75edaf",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 315,
+        "perDay": 0.3,
+        "winPct": 26.3,
+        "avgWin": 2.549,
+        "avgLoss": -1.094,
+        "payoff": 2.329,
+        "exp": -0.134,
+        "pf": 0.83,
+        "totalR": -42.3,
+        "maxDd": 63.1,
+        "streak": 14,
+        "t": -1.44,
+        "exp50": -0.191,
+        "total50": -60
+      },
+      "oos": {
+        "n": 296,
+        "perDay": 0.45,
+        "winPct": 31.1,
+        "avgWin": 2.444,
+        "avgLoss": -1.095,
+        "payoff": 2.233,
+        "exp": 0.005,
+        "pf": 1.01,
+        "totalR": 1.5,
+        "maxDd": 45.6,
+        "streak": 16,
+        "t": 0.05,
+        "exp50": -0.045,
+        "total50": -13.3
+      },
+      "final": null,
+      "p": 0.3037,
+      "mc": {
+        "runs": 10000,
+        "p5": -41.9,
+        "p50": 1.2,
+        "p95": 46.3,
+        "ddP95": 56.4,
+        "ddP95Shuffled": 45.5,
+        "pLoss100": 0.493,
+        "ruin1": 0.1897,
+        "ruin2": 0.56
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:14:53.852Z"
+  },
+  {
+    "id": "core-sessions-pml",
+    "hypothesis": "The core-sessions trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "c9b8a85e409c9b92",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 167,
+        "perDay": 0.16,
+        "winPct": 52.7,
+        "avgWin": 1.104,
+        "avgLoss": -0.777,
+        "payoff": 1.42,
+        "exp": 0.214,
+        "pf": 1.58,
+        "totalR": 35.7,
+        "maxDd": 7.1,
+        "streak": 5,
+        "t": 2.47,
+        "exp50": 0.189,
+        "total50": 31.6
+      },
+      "oos": {
+        "n": 177,
+        "perDay": 0.27,
+        "winPct": 52.5,
+        "avgWin": 1.138,
+        "avgLoss": -0.812,
+        "payoff": 1.401,
+        "exp": 0.213,
+        "pf": 1.55,
+        "totalR": 37.6,
+        "maxDd": 10.3,
+        "streak": 6,
+        "t": 2.38,
+        "exp50": 0.191,
+        "total50": 33.8
+      },
+      "final": {
+        "n": 59,
+        "perDay": 0.16,
+        "winPct": 54.2,
+        "avgWin": 1.301,
+        "avgLoss": -0.797,
+        "payoff": 1.632,
+        "exp": 0.341,
+        "pf": 1.93,
+        "totalR": 20.1,
+        "maxDd": 7.5,
+        "streak": 5,
+        "t": 2.13,
+        "exp50": 0.33,
+        "total50": 19.5
+      },
+      "p": 0.002,
+      "mc": {
+        "runs": 10000,
+        "p5": 22.8,
+        "p50": 52.9,
+        "p95": 83.9,
+        "ddP95": 15.9,
+        "ddP95Shuffled": 12.9,
+        "pLoss100": 0.034,
+        "ruin1": 0,
+        "ruin2": 0.0028
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:15:01.025Z"
+  },
+  {
+    "id": "exp-ny-orb-pml",
+    "hypothesis": "The exp-ny-orb trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "458aa27b7ecde19b",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 362,
+        "perDay": 0.35,
+        "winPct": 49.7,
+        "avgWin": 0.699,
+        "avgLoss": -0.643,
+        "payoff": 1.088,
+        "exp": 0.025,
+        "pf": 1.08,
+        "totalR": 8.9,
+        "maxDd": 20.9,
+        "streak": 7,
+        "t": 0.57,
+        "exp50": -0.003,
+        "total50": -1.1
+      },
+      "oos": {
+        "n": 337,
+        "perDay": 0.52,
+        "winPct": 54.6,
+        "avgWin": 0.748,
+        "avgLoss": -0.687,
+        "payoff": 1.09,
+        "exp": 0.097,
+        "pf": 1.31,
+        "totalR": 32.6,
+        "maxDd": 9.8,
+        "streak": 6,
+        "t": 2.06,
+        "exp50": 0.073,
+        "total50": 24.6
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 1.8,
+        "p50": 24.2,
+        "p95": 46.5,
+        "ddP95": 15.9,
+        "ddP95Shuffled": 14.8,
+        "pLoss100": 0.134,
+        "ruin1": 0.0001,
+        "ruin2": 0.0081
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:01.429Z"
+  },
+  {
+    "id": "exp-smc-ob-pml",
+    "hypothesis": "The exp-smc-ob trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "d6a30c9494e91f35",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 53,
+        "perDay": 0.05,
+        "winPct": 60.4,
+        "avgWin": 1.163,
+        "avgLoss": -0.562,
+        "payoff": 2.072,
+        "exp": 0.48,
+        "pf": 3.16,
+        "totalR": 25.4,
+        "maxDd": 3.6,
+        "streak": 3,
+        "t": 2.89,
+        "exp50": 0.455,
+        "total50": 24.1
+      },
+      "oos": {
+        "n": 63,
+        "perDay": 0.1,
+        "winPct": 50.8,
+        "avgWin": 0.877,
+        "avgLoss": -0.663,
+        "payoff": 1.323,
+        "exp": 0.119,
+        "pf": 1.37,
+        "totalR": 7.5,
+        "maxDd": 4.9,
+        "streak": 3,
+        "t": 0.93,
+        "exp50": 0.097,
+        "total50": 6.1
+      },
+      "final": null,
+      "p": 0.1089,
+      "mc": {
+        "runs": 10000,
+        "p5": 4.5,
+        "p50": 30,
+        "p95": 56.2,
+        "ddP95": 17.2,
+        "ddP95Shuffled": 8.4,
+        "pLoss100": 0.112,
+        "ruin1": 0,
+        "ruin2": 0.0095
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:01.561Z"
+  },
+  {
+    "id": "exp-rsi-pullback-pml",
+    "hypothesis": "The exp-rsi-pullback trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "cfc2978c3c977f3c",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 246,
+        "perDay": 0.24,
+        "winPct": 48.4,
+        "avgWin": 1.309,
+        "avgLoss": -0.979,
+        "payoff": 1.337,
+        "exp": 0.128,
+        "pf": 1.25,
+        "totalR": 31.4,
+        "maxDd": 12.9,
+        "streak": 11,
+        "t": 1.6,
+        "exp50": 0.085,
+        "total50": 20.8
+      },
+      "oos": {
+        "n": 352,
+        "perDay": 0.54,
+        "winPct": 42.9,
+        "avgWin": 1.31,
+        "avgLoss": -0.967,
+        "payoff": 1.355,
+        "exp": 0.01,
+        "pf": 1.02,
+        "totalR": 3.5,
+        "maxDd": 15.4,
+        "streak": 9,
+        "t": 0.15,
+        "exp50": -0.026,
+        "total50": -9.2
+      },
+      "final": null,
+      "p": 0.1319,
+      "mc": {
+        "runs": 10000,
+        "p5": -29.6,
+        "p50": 2.3,
+        "p95": 34.1,
+        "ddP95": 40.5,
+        "ddP95Shuffled": 35.5,
+        "pLoss100": 0.477,
+        "ruin1": 0.0597,
+        "ruin2": 0.3729
+      }
+    },
+    "flags": [
+      "look-ahead suspicion",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "single-year dependence",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:01.949Z"
+  },
+  {
+    "id": "london-orb-pml",
+    "hypothesis": "The london-orb trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "17ee4819ed2b9750",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 30,
+        "perDay": 0.03,
+        "winPct": 56.7,
+        "avgWin": 1.485,
+        "avgLoss": -0.983,
+        "payoff": 1.51,
+        "exp": 0.415,
+        "pf": 1.97,
+        "totalR": 12.5,
+        "maxDd": 2.2,
+        "streak": 2,
+        "t": 1.57,
+        "exp50": 0.386,
+        "total50": 11.6
+      },
+      "oos": {
+        "n": 47,
+        "perDay": 0.07,
+        "winPct": 40.4,
+        "avgWin": 1.7,
+        "avgLoss": -1.019,
+        "payoff": 1.668,
+        "exp": 0.08,
+        "pf": 1.13,
+        "totalR": 3.8,
+        "maxDd": 6.9,
+        "streak": 6,
+        "t": 0.36,
+        "exp50": 0.054,
+        "total50": 2.6
+      },
+      "final": null,
+      "p": 0.2458,
+      "mc": {
+        "runs": 10000,
+        "p5": -18.5,
+        "p50": 20.1,
+        "p95": 59.5,
+        "ddP95": 37.2,
+        "ddP95Shuffled": 13.6,
+        "pLoss100": 0.308,
+        "ruin1": 0.0289,
+        "ruin2": 0.2466
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "look-ahead suspicion",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "dies without the top 5% winners"
+    ],
+    "at": "2026-12-05T09:15:02.056Z"
+  },
+  {
+    "id": "asian-fade-london-pml",
+    "hypothesis": "The asian-fade-london trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "6ce34358bf37a3d7",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 1,
+        "perDay": 0,
+        "winPct": 100,
+        "avgWin": 1.897,
+        "avgLoss": 0,
+        "payoff": null,
+        "exp": 1.897,
+        "pf": null,
+        "totalR": 1.9,
+        "maxDd": 0,
+        "streak": 0,
+        "t": 0,
+        "exp50": 1.846,
+        "total50": 1.8
+      },
+      "oos": {
+        "n": 4,
+        "perDay": 0.01,
+        "winPct": 25,
+        "avgWin": 1.157,
+        "avgLoss": -1.075,
+        "payoff": 1.076,
+        "exp": -0.517,
+        "pf": 0.36,
+        "totalR": -2.1,
+        "maxDd": 2.1,
+        "streak": 2,
+        "t": -0.93,
+        "exp50": -0.555,
+        "total50": -2.2
+      },
+      "final": null,
+      "p": 0.7662,
+      "mc": {
+        "runs": 10000,
+        "p5": -154.9,
+        "p50": -130.3,
+        "p95": -103.6,
+        "ddP95": 155.1,
+        "ddP95Shuffled": 3.2,
+        "pLoss100": 1,
+        "ruin1": 1,
+        "ruin2": 1
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies without the top 5% winners"
+    ],
+    "at": "2026-12-05T09:15:02.119Z"
+  },
+  {
+    "id": "ny-1500-fade-pml",
+    "hypothesis": "The ny-1500-fade trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "ac4371d0112574c2",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 104,
+        "perDay": 0.1,
+        "winPct": 50,
+        "avgWin": 1.023,
+        "avgLoss": -0.887,
+        "payoff": 1.153,
+        "exp": 0.068,
+        "pf": 1.15,
+        "totalR": 7.1,
+        "maxDd": 8,
+        "streak": 5,
+        "t": 0.63,
+        "exp50": 0.027,
+        "total50": 2.9
+      },
+      "oos": {
+        "n": 107,
+        "perDay": 0.16,
+        "winPct": 43.9,
+        "avgWin": 1.363,
+        "avgLoss": -1.019,
+        "payoff": 1.338,
+        "exp": 0.027,
+        "pf": 1.05,
+        "totalR": 2.9,
+        "maxDd": 9.8,
+        "streak": 7,
+        "t": 0.22,
+        "exp50": -0.015,
+        "total50": -1.7
+      },
+      "final": null,
+      "p": 0.1878,
+      "mc": {
+        "runs": 10000,
+        "p5": -26.4,
+        "p50": 6.7,
+        "p95": 39.9,
+        "ddP95": 39,
+        "ddP95Shuffled": 18.9,
+        "pLoss100": 0.416,
+        "ruin1": 0.0438,
+        "ruin2": 0.3115
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "profit from fewer than 10% of trades",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners"
+    ],
+    "at": "2026-12-05T09:15:02.242Z"
+  },
+  {
+    "id": "pdhl-breakout-h4-pml",
+    "hypothesis": "The pdhl-breakout-h4 trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "ad3f19abe3112eed",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 155,
+        "perDay": 0.15,
+        "winPct": 47.1,
+        "avgWin": 1.135,
+        "avgLoss": -0.761,
+        "payoff": 1.492,
+        "exp": 0.132,
+        "pf": 1.33,
+        "totalR": 20.5,
+        "maxDd": 7.9,
+        "streak": 6,
+        "t": 1.39,
+        "exp50": 0.106,
+        "total50": 16.4
+      },
+      "oos": {
+        "n": 175,
+        "perDay": 0.27,
+        "winPct": 41.7,
+        "avgWin": 1.032,
+        "avgLoss": -0.808,
+        "payoff": 1.277,
+        "exp": -0.041,
+        "pf": 0.91,
+        "totalR": -7.1,
+        "maxDd": 16.2,
+        "streak": 10,
+        "t": -0.49,
+        "exp50": -0.063,
+        "total50": -11
+      },
+      "final": null,
+      "p": 0.5644,
+      "mc": {
+        "runs": 10000,
+        "p5": -38.3,
+        "p50": -10.3,
+        "p95": 19,
+        "ddP95": 45.2,
+        "ddP95Shuffled": 26.4,
+        "pLoss100": 0.65,
+        "ruin1": 0.1197,
+        "ruin2": 0.5532
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners"
+    ],
+    "at": "2026-12-05T09:15:02.489Z"
+  },
+  {
+    "id": "inside-day-breakout-pml",
+    "hypothesis": "The inside-day-breakout trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "2d4e8d710033b18a",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 61,
+        "perDay": 0.06,
+        "winPct": 52.5,
+        "avgWin": 1.052,
+        "avgLoss": -0.844,
+        "payoff": 1.246,
+        "exp": 0.151,
+        "pf": 1.38,
+        "totalR": 9.2,
+        "maxDd": 4,
+        "streak": 4,
+        "t": 1.07,
+        "exp50": 0.128,
+        "total50": 7.8
+      },
+      "oos": {
+        "n": 60,
+        "perDay": 0.09,
+        "winPct": 43.3,
+        "avgWin": 0.838,
+        "avgLoss": -0.865,
+        "payoff": 0.969,
+        "exp": -0.127,
+        "pf": 0.74,
+        "totalR": -7.6,
+        "maxDd": 18.7,
+        "streak": 6,
+        "t": -1,
+        "exp50": -0.146,
+        "total50": -8.8
+      },
+      "final": null,
+      "p": 0.7702,
+      "mc": {
+        "runs": 10000,
+        "p5": -57.2,
+        "p50": -32,
+        "p95": -5.7,
+        "ddP95": 60.5,
+        "ddP95Shuffled": 15.8,
+        "pLoss100": 0.902,
+        "ruin1": 0.5088,
+        "ruin2": 0.9118
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:02.620Z"
+  },
+  {
+    "id": "monday-gap-fill-pml",
+    "hypothesis": "The monday-gap-fill trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "26beb2af1609b6cc",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 37,
+        "perDay": 0.04,
+        "winPct": 48.6,
+        "avgWin": 0.813,
+        "avgLoss": -1.043,
+        "payoff": 0.779,
+        "exp": -0.14,
+        "pf": 0.74,
+        "totalR": -5.2,
+        "maxDd": 6.3,
+        "streak": 4,
+        "t": -0.88,
+        "exp50": -0.174,
+        "total50": -6.4
+      },
+      "oos": {
+        "n": 45,
+        "perDay": 0.07,
+        "winPct": 62.2,
+        "avgWin": 0.924,
+        "avgLoss": -1.071,
+        "payoff": 0.862,
+        "exp": 0.17,
+        "pf": 1.42,
+        "totalR": 7.6,
+        "maxDd": 3.3,
+        "streak": 3,
+        "t": 1.16,
+        "exp50": 0.137,
+        "total50": 6.2
+      },
+      "final": null,
+      "p": 0.0539,
+      "mc": {
+        "runs": 10000,
+        "p5": 17.4,
+        "p50": 42.2,
+        "p95": 68.1,
+        "ddP95": 15,
+        "ddP95Shuffled": 7.2,
+        "pLoss100": 0.042,
+        "ruin1": 0,
+        "ruin2": 0.0016
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:02.711Z"
+  },
+  {
+    "id": "nr7-breakout-pml",
+    "hypothesis": "The nr7-breakout trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "5a1246dcf40a680d",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 63,
+        "perDay": 0.06,
+        "winPct": 49.2,
+        "avgWin": 1.425,
+        "avgLoss": -0.803,
+        "payoff": 1.775,
+        "exp": 0.293,
+        "pf": 1.72,
+        "totalR": 18.5,
+        "maxDd": 5.9,
+        "streak": 4,
+        "t": 1.7,
+        "exp50": 0.269,
+        "total50": 16.9
+      },
+      "oos": {
+        "n": 60,
+        "perDay": 0.09,
+        "winPct": 38.3,
+        "avgWin": 0.897,
+        "avgLoss": -0.905,
+        "payoff": 0.991,
+        "exp": -0.214,
+        "pf": 0.62,
+        "totalR": -12.9,
+        "maxDd": 18.2,
+        "streak": 6,
+        "t": -1.64,
+        "exp50": -0.235,
+        "total50": -14.1
+      },
+      "final": null,
+      "p": 0.8871,
+      "mc": {
+        "runs": 10000,
+        "p5": -79.3,
+        "p50": -53.9,
+        "p95": -27.5,
+        "ddP95": 81.7,
+        "ddP95Shuffled": 19.9,
+        "pLoss100": 0.98,
+        "ruin1": 0.9181,
+        "ruin2": 0.9946
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:02.834Z"
+  },
+  {
+    "id": "pweek-sweep-pml",
+    "hypothesis": "The pweek-sweep trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "712dd5bbdbbdf442",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 77,
+        "perDay": 0.07,
+        "winPct": 41.6,
+        "avgWin": 0.751,
+        "avgLoss": -0.648,
+        "payoff": 1.159,
+        "exp": -0.067,
+        "pf": 0.82,
+        "totalR": -5.1,
+        "maxDd": 9.8,
+        "streak": 5,
+        "t": -0.69,
+        "exp50": -0.084,
+        "total50": -6.5
+      },
+      "oos": {
+        "n": 82,
+        "perDay": 0.13,
+        "winPct": 39,
+        "avgWin": 0.628,
+        "avgLoss": -0.648,
+        "payoff": 0.969,
+        "exp": -0.15,
+        "pf": 0.62,
+        "totalR": -12.3,
+        "maxDd": 15.9,
+        "streak": 9,
+        "t": -1.69,
+        "exp50": -0.167,
+        "total50": -13.7
+      },
+      "final": null,
+      "p": 0.9231,
+      "mc": {
+        "runs": 10000,
+        "p5": -58.1,
+        "p50": -37.8,
+        "p95": -16.7,
+        "ddP95": 60.2,
+        "ddP95Shuffled": 18.6,
+        "pLoss100": 0.968,
+        "ruin1": 0.6464,
+        "ruin2": 0.9726
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:02.976Z"
+  },
+  {
+    "id": "overlap-ema-pullback-pml",
+    "hypothesis": "The overlap-ema-pullback trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "ebdb0d08b67c013d",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 290,
+        "perDay": 0.28,
+        "winPct": 47.6,
+        "avgWin": 1.038,
+        "avgLoss": -0.915,
+        "payoff": 1.135,
+        "exp": 0.015,
+        "pf": 1.03,
+        "totalR": 4.3,
+        "maxDd": 18.8,
+        "streak": 10,
+        "t": 0.23,
+        "exp50": -0.022,
+        "total50": -6.5
+      },
+      "oos": {
+        "n": 252,
+        "perDay": 0.39,
+        "winPct": 40.1,
+        "avgWin": 1.07,
+        "avgLoss": -0.938,
+        "payoff": 1.14,
+        "exp": -0.134,
+        "pf": 0.76,
+        "totalR": -33.6,
+        "maxDd": 33.6,
+        "streak": 8,
+        "t": -2,
+        "exp50": -0.167,
+        "total50": -42.1
+      },
+      "final": null,
+      "p": 0.8761,
+      "mc": {
+        "runs": 10000,
+        "p5": -60.8,
+        "p50": -33.5,
+        "p95": -6,
+        "ddP95": 64.5,
+        "ddP95Shuffled": 47.7,
+        "pLoss100": 0.897,
+        "ruin1": 0.5606,
+        "ruin2": 0.9265
+      }
+    },
+    "flags": [
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "one side carrying everything",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:03.227Z"
+  },
+  {
+    "id": "late-trend-drift-pml",
+    "hypothesis": "The late-trend-drift trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "f663517cb35ebf84",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 34,
+        "perDay": 0.03,
+        "winPct": 47.1,
+        "avgWin": 0.501,
+        "avgLoss": -0.52,
+        "payoff": 0.963,
+        "exp": -0.04,
+        "pf": 0.86,
+        "totalR": -1.4,
+        "maxDd": 4.2,
+        "streak": 3,
+        "t": -0.37,
+        "exp50": -0.077,
+        "total50": -2.6
+      },
+      "oos": {
+        "n": 36,
+        "perDay": 0.06,
+        "winPct": 52.8,
+        "avgWin": 0.64,
+        "avgLoss": -0.485,
+        "payoff": 1.32,
+        "exp": 0.109,
+        "pf": 1.48,
+        "totalR": 3.9,
+        "maxDd": 3.7,
+        "streak": 2,
+        "t": 0.94,
+        "exp50": 0.081,
+        "total50": 2.9
+      },
+      "final": null,
+      "p": 0.036,
+      "mc": {
+        "runs": 10000,
+        "p5": 10.1,
+        "p50": 27.3,
+        "p95": 45.2,
+        "ddP95": 10.8,
+        "ddP95Shuffled": 4.6,
+        "pLoss100": 0.055,
+        "ruin1": 0,
+        "ruin2": 0.0002
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "OOS expectancy < 50% of in-sample",
+      "single-year dependence",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:15:03.302Z"
+  },
+  {
+    "id": "shanghai-open-breakout-pml",
+    "hypothesis": "The shanghai-open-breakout trades that one L2 logistic model of all 15 methods' 2019–2022 trades (the same features plus the method as a one-hot) rates likely to win, kept above its in-sample threshold, earn more per trade than all of them.",
+    "params": {},
+    "grid": {},
+    "defHash": "7451ae3ec0cff4bb",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 0,
+        "perDay": 0,
+        "winPct": 0,
+        "avgWin": 0,
+        "avgLoss": 0,
+        "payoff": null,
+        "exp": 0,
+        "pf": null,
+        "totalR": 0,
+        "maxDd": 0,
+        "streak": 0,
+        "t": 0,
+        "exp50": 0,
+        "total50": 0
+      },
+      "oos": {
+        "n": 0,
+        "perDay": 0,
+        "winPct": 0,
+        "avgWin": 0,
+        "avgLoss": 0,
+        "payoff": null,
+        "exp": 0,
+        "pf": null,
+        "totalR": 0,
+        "maxDd": 0,
+        "streak": 0,
+        "t": 0,
+        "exp50": 0,
+        "total50": 0
+      },
+      "final": null,
+      "p": 1,
+      "mc": {
+        "runs": 10000,
+        "p5": 0,
+        "p50": 0,
+        "p95": 0,
+        "ddP95": 0,
+        "ddP95Shuffled": 0,
+        "pLoss100": 1,
+        "ruin1": 1,
+        "ruin2": 1
+      }
+    },
+    "flags": [
+      "fewer than 150 trades",
+      "expectancy <= 0 at $0.50 spread",
+      "p-value > 0.05",
+      "OOS expectancy < 50% of in-sample",
+      "dies at double costs",
+      "dies with the entry one bar later",
+      "dies without the top 5% winners"
+    ],
+    "at": "2026-12-05T09:15:03.316Z"
+  },
+  {
+    "id": "core-sessions-x-be",
+    "hypothesis": "The core-sessions trades, managed by moving the stop to the entry once a trade has reached +`at` R, earn more per trade than with the method's own exit.",
+    "params": {
+      "at": 1.5
+    },
+    "grid": {
+      "at": [
+        0.75,
+        1,
+        1.5
+      ]
+    },
+    "defHash": "e47040ae696f9bcd",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 216,
+        "perDay": 0.21,
+        "winPct": 46.8,
+        "avgWin": 1.237,
+        "avgLoss": -0.804,
+        "payoff": 1.54,
+        "exp": 0.151,
+        "pf": 1.35,
+        "totalR": 32.5,
+        "maxDd": 8.9,
+        "streak": 7,
+        "t": 1.84,
+        "exp50": 0.126,
+        "total50": 27.2
+      },
+      "oos": {
+        "n": 205,
+        "perDay": 0.31,
+        "winPct": 49.8,
+        "avgWin": 1.145,
+        "avgLoss": -0.77,
+        "payoff": 1.487,
+        "exp": 0.183,
+        "pf": 1.47,
+        "totalR": 37.4,
+        "maxDd": 11.7,
+        "streak": 8,
+        "t": 2.25,
+        "exp50": 0.162,
+        "total50": 33.2
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 16.3,
+        "p50": 45.4,
+        "p95": 75.8,
+        "ddP95": 17,
+        "ddP95Shuffled": 14.1,
+        "pLoss100": 0.053,
+        "ruin1": 0,
+        "ruin2": 0.0058
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:20.144Z"
+  },
+  {
+    "id": "core-sessions-x-partial",
+    "hypothesis": "The core-sessions trades, managed by closing a `size` share at +1R and running the rest to the target, earn more per trade than with the method's own exit.",
+    "params": {
+      "size": 0.33
+    },
+    "grid": {
+      "size": [
+        0.33,
+        0.5,
+        0.67
+      ]
+    },
+    "defHash": "b80a77750a5df815",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 216,
+        "perDay": 0.21,
+        "winPct": 49.1,
+        "avgWin": 1.07,
+        "avgLoss": -0.816,
+        "payoff": 1.311,
+        "exp": 0.11,
+        "pf": 1.26,
+        "totalR": 23.7,
+        "maxDd": 8.7,
+        "streak": 7,
+        "t": 1.49,
+        "exp50": 0.085,
+        "total50": 18.3
+      },
+      "oos": {
+        "n": 205,
+        "perDay": 0.31,
+        "winPct": 53.2,
+        "avgWin": 0.985,
+        "avgLoss": -0.789,
+        "payoff": 1.248,
+        "exp": 0.154,
+        "pf": 1.42,
+        "totalR": 31.6,
+        "maxDd": 11.3,
+        "streak": 6,
+        "t": 2.13,
+        "exp50": 0.133,
+        "total50": 27.3
+      },
+      "final": null,
+      "p": 0.003,
+      "mc": {
+        "runs": 10000,
+        "p5": 12.1,
+        "p50": 38.2,
+        "p95": 65.1,
+        "ddP95": 16.1,
+        "ddP95Shuffled": 13.2,
+        "pLoss100": 0.065,
+        "ruin1": 0,
+        "ruin2": 0.0045
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:22.734Z"
+  },
+  {
+    "id": "core-sessions-x-trail",
+    "hypothesis": "The core-sessions trades, managed by trailing the stop by `k` 15-minute ATRs from +1R (target kept or dropped), earn more per trade than with the method's own exit.",
+    "params": {
+      "k": 3,
+      "target": "keep"
+    },
+    "grid": {
+      "k": [
+        1,
+        2,
+        3
+      ],
+      "target": [
+        "keep",
+        "none"
+      ]
+    },
+    "defHash": "745225d0c16d7ac3",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 216,
+        "perDay": 0.21,
+        "winPct": 48.6,
+        "avgWin": 1.046,
+        "avgLoss": -0.804,
+        "payoff": 1.301,
+        "exp": 0.095,
+        "pf": 1.23,
+        "totalR": 20.6,
+        "maxDd": 12.6,
+        "streak": 9,
+        "t": 1.25,
+        "exp50": 0.071,
+        "total50": 15.3
+      },
+      "oos": {
+        "n": 205,
+        "perDay": 0.31,
+        "winPct": 54.1,
+        "avgWin": 0.985,
+        "avgLoss": -0.781,
+        "payoff": 1.261,
+        "exp": 0.175,
+        "pf": 1.49,
+        "totalR": 35.9,
+        "maxDd": 10.2,
+        "streak": 6,
+        "t": 2.27,
+        "exp50": 0.155,
+        "total50": 31.7
+      },
+      "final": {
+        "n": 120,
+        "perDay": 0.33,
+        "winPct": 54.2,
+        "avgWin": 1.048,
+        "avgLoss": -0.829,
+        "payoff": 1.264,
+        "exp": 0.188,
+        "pf": 1.49,
+        "totalR": 22.5,
+        "maxDd": 7.4,
+        "streak": 6,
+        "t": 1.84,
+        "exp50": 0.18,
+        "total50": 21.6
+      },
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 15.6,
+        "p50": 43.5,
+        "p95": 73,
+        "ddP95": 16.2,
+        "ddP95Shuffled": 13.4,
+        "pLoss100": 0.053,
+        "ruin1": 0,
+        "ruin2": 0.0051
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:19:26.953Z"
+  },
+  {
+    "id": "core-sessions-x-time",
+    "hypothesis": "The core-sessions trades, managed by closing every trade after `hours` hours, earn more per trade than with the method's own exit.",
+    "params": {
+      "hours": 8
+    },
+    "grid": {
+      "hours": [
+        2,
+        4,
+        8
+      ]
+    },
+    "defHash": "e4f60ba49702b346",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 216,
+        "perDay": 0.21,
+        "winPct": 47.2,
+        "avgWin": 1.136,
+        "avgLoss": -0.791,
+        "payoff": 1.437,
+        "exp": 0.119,
+        "pf": 1.29,
+        "totalR": 25.8,
+        "maxDd": 11.3,
+        "streak": 7,
+        "t": 1.51,
+        "exp50": 0.095,
+        "total50": 20.4
+      },
+      "oos": {
+        "n": 205,
+        "perDay": 0.31,
+        "winPct": 53.2,
+        "avgWin": 1.016,
+        "avgLoss": -0.81,
+        "payoff": 1.254,
+        "exp": 0.161,
+        "pf": 1.42,
+        "totalR": 32.9,
+        "maxDd": 10.6,
+        "streak": 6,
+        "t": 2.05,
+        "exp50": 0.14,
+        "total50": 28.7
+      },
+      "final": {
+        "n": 120,
+        "perDay": 0.33,
+        "winPct": 54.2,
+        "avgWin": 1.035,
+        "avgLoss": -0.765,
+        "payoff": 1.354,
+        "exp": 0.21,
+        "pf": 1.6,
+        "totalR": 25.2,
+        "maxDd": 9.6,
+        "streak": 6,
+        "t": 2.11,
+        "exp50": 0.202,
+        "total50": 24.3
+      },
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 11.3,
+        "p50": 40.1,
+        "p95": 68.9,
+        "ddP95": 17.4,
+        "ddP95Shuffled": 14.3,
+        "pLoss100": 0.076,
+        "ruin1": 0,
+        "ruin2": 0.007
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:19:29.593Z"
+  },
+  {
+    "id": "core-sessions-x-target",
+    "hypothesis": "The core-sessions trades, managed by setting the target to `rr` R, earn more per trade than with the method's own exit.",
+    "params": {
+      "rr": 2
+    },
+    "grid": {
+      "rr": [
+        2,
+        3,
+        4
+      ]
+    },
+    "defHash": "6de3fb7310df8466",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 216,
+        "perDay": 0.21,
+        "winPct": 48.1,
+        "avgWin": 1.181,
+        "avgLoss": -0.828,
+        "payoff": 1.426,
+        "exp": 0.139,
+        "pf": 1.32,
+        "totalR": 30.1,
+        "maxDd": 8.8,
+        "streak": 7,
+        "t": 1.78,
+        "exp50": 0.115,
+        "total50": 24.7
+      },
+      "oos": {
+        "n": 205,
+        "perDay": 0.31,
+        "winPct": 52.2,
+        "avgWin": 1.097,
+        "avgLoss": -0.837,
+        "payoff": 1.311,
+        "exp": 0.173,
+        "pf": 1.43,
+        "totalR": 35.4,
+        "maxDd": 13.2,
+        "streak": 6,
+        "t": 2.16,
+        "exp50": 0.152,
+        "total50": 31.1
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 14.1,
+        "p50": 42.8,
+        "p95": 72.6,
+        "ddP95": 17.4,
+        "ddP95Shuffled": 14.3,
+        "pLoss100": 0.062,
+        "ruin1": 0,
+        "ruin2": 0.0069
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:31.942Z"
+  },
+  {
+    "id": "core-sessions-pml-x-be",
+    "hypothesis": "The core-sessions trades kept by the pooled meta-labeling filter (as core-sessions-pml), managed by moving the stop to the entry once a trade has reached +`at` R, earn more per trade than with the method's own exit.",
+    "params": {
+      "at": 1.5
+    },
+    "grid": {
+      "at": [
+        0.75,
+        1,
+        1.5
+      ]
+    },
+    "defHash": "a46c2f2976bfb247",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 167,
+        "perDay": 0.16,
+        "winPct": 52.1,
+        "avgWin": 1.114,
+        "avgLoss": -0.761,
+        "payoff": 1.464,
+        "exp": 0.216,
+        "pf": 1.59,
+        "totalR": 36.1,
+        "maxDd": 7.1,
+        "streak": 5,
+        "t": 2.49,
+        "exp50": 0.191,
+        "total50": 31.9
+      },
+      "oos": {
+        "n": 177,
+        "perDay": 0.27,
+        "winPct": 50.8,
+        "avgWin": 1.154,
+        "avgLoss": -0.763,
+        "payoff": 1.511,
+        "exp": 0.211,
+        "pf": 1.56,
+        "totalR": 37.4,
+        "maxDd": 10.7,
+        "streak": 8,
+        "t": 2.39,
+        "exp50": 0.19,
+        "total50": 33.6
+      },
+      "final": {
+        "n": 59,
+        "perDay": 0.16,
+        "winPct": 54.2,
+        "avgWin": 1.301,
+        "avgLoss": -0.797,
+        "payoff": 1.632,
+        "exp": 0.341,
+        "pf": 1.93,
+        "totalR": 20.1,
+        "maxDd": 7.5,
+        "streak": 5,
+        "t": 2.13,
+        "exp50": 0.33,
+        "total50": 19.5
+      },
+      "p": 0.002,
+      "mc": {
+        "runs": 10000,
+        "p5": 22.8,
+        "p50": 52.5,
+        "p95": 83.1,
+        "ddP95": 15.7,
+        "ddP95Shuffled": 12.7,
+        "pLoss100": 0.035,
+        "ruin1": 0,
+        "ruin2": 0.0026
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:19:42.666Z"
+  },
+  {
+    "id": "core-sessions-pml-x-partial",
+    "hypothesis": "The core-sessions trades kept by the pooled meta-labeling filter (as core-sessions-pml), managed by closing a `size` share at +1R and running the rest to the target, earn more per trade than with the method's own exit.",
+    "params": {
+      "size": 0.33
+    },
+    "grid": {
+      "size": [
+        0.33,
+        0.5,
+        0.67
+      ]
+    },
+    "defHash": "a8ff471d899d7017",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 167,
+        "perDay": 0.16,
+        "winPct": 53.3,
+        "avgWin": 1.002,
+        "avgLoss": -0.759,
+        "payoff": 1.321,
+        "exp": 0.18,
+        "pf": 1.51,
+        "totalR": 30,
+        "maxDd": 7,
+        "streak": 5,
+        "t": 2.28,
+        "exp50": 0.155,
+        "total50": 25.9
+      },
+      "oos": {
+        "n": 177,
+        "perDay": 0.27,
+        "winPct": 54.2,
+        "avgWin": 0.988,
+        "avgLoss": -0.793,
+        "payoff": 1.247,
+        "exp": 0.173,
+        "pf": 1.48,
+        "totalR": 30.7,
+        "maxDd": 10,
+        "streak": 6,
+        "t": 2.2,
+        "exp50": 0.152,
+        "total50": 26.9
+      },
+      "final": {
+        "n": 59,
+        "perDay": 0.16,
+        "winPct": 57.6,
+        "avgWin": 1.092,
+        "avgLoss": -0.85,
+        "payoff": 1.284,
+        "exp": 0.269,
+        "pf": 1.75,
+        "totalR": 15.9,
+        "maxDd": 7.3,
+        "streak": 5,
+        "t": 1.87,
+        "exp50": 0.259,
+        "total50": 15.3
+      },
+      "p": 0.003,
+      "mc": {
+        "runs": 10000,
+        "p5": 16.6,
+        "p50": 43,
+        "p95": 70.3,
+        "ddP95": 15.3,
+        "ddP95Shuffled": 12.2,
+        "pLoss100": 0.047,
+        "ruin1": 0,
+        "ruin2": 0.0032
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:19:45.198Z"
+  },
+  {
+    "id": "core-sessions-pml-x-trail",
+    "hypothesis": "The core-sessions trades kept by the pooled meta-labeling filter (as core-sessions-pml), managed by trailing the stop by `k` 15-minute ATRs from +1R (target kept or dropped), earn more per trade than with the method's own exit.",
+    "params": {
+      "k": 3,
+      "target": "keep"
+    },
+    "grid": {
+      "k": [
+        1,
+        2,
+        3
+      ],
+      "target": [
+        "keep",
+        "none"
+      ]
+    },
+    "defHash": "317ed49c9a50aa83",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 167,
+        "perDay": 0.16,
+        "winPct": 53.3,
+        "avgWin": 0.96,
+        "avgLoss": -0.755,
+        "payoff": 1.27,
+        "exp": 0.159,
+        "pf": 1.45,
+        "totalR": 26.5,
+        "maxDd": 8.5,
+        "streak": 5,
+        "t": 1.96,
+        "exp50": 0.134,
+        "total50": 22.3
+      },
+      "oos": {
+        "n": 177,
+        "perDay": 0.27,
+        "winPct": 53.7,
+        "avgWin": 1.029,
+        "avgLoss": -0.776,
+        "payoff": 1.325,
+        "exp": 0.193,
+        "pf": 1.54,
+        "totalR": 34.1,
+        "maxDd": 9.1,
+        "streak": 6,
+        "t": 2.25,
+        "exp50": 0.171,
+        "total50": 30.3
+      },
+      "final": {
+        "n": 59,
+        "perDay": 0.16,
+        "winPct": 57.6,
+        "avgWin": 1.094,
+        "avgLoss": -0.85,
+        "payoff": 1.286,
+        "exp": 0.27,
+        "pf": 1.75,
+        "totalR": 15.9,
+        "maxDd": 7.4,
+        "streak": 5,
+        "t": 1.81,
+        "exp50": 0.26,
+        "total50": 15.3
+      },
+      "p": 0.002,
+      "mc": {
+        "runs": 10000,
+        "p5": 19.4,
+        "p50": 47.7,
+        "p95": 77.2,
+        "ddP95": 15.8,
+        "ddP95Shuffled": 12.6,
+        "pLoss100": 0.043,
+        "ruin1": 0,
+        "ruin2": 0.0027
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:19:48.717Z"
+  },
+  {
+    "id": "core-sessions-pml-x-time",
+    "hypothesis": "The core-sessions trades kept by the pooled meta-labeling filter (as core-sessions-pml), managed by closing every trade after `hours` hours, earn more per trade than with the method's own exit.",
+    "params": {
+      "hours": 8
+    },
+    "grid": {
+      "hours": [
+        2,
+        4,
+        8
+      ]
+    },
+    "defHash": "d8e8c2dd079bec5f",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 167,
+        "perDay": 0.16,
+        "winPct": 50.9,
+        "avgWin": 1.028,
+        "avgLoss": -0.718,
+        "payoff": 1.431,
+        "exp": 0.171,
+        "pf": 1.48,
+        "totalR": 28.5,
+        "maxDd": 6.3,
+        "streak": 6,
+        "t": 2.05,
+        "exp50": 0.146,
+        "total50": 24.4
+      },
+      "oos": {
+        "n": 177,
+        "perDay": 0.27,
+        "winPct": 54.2,
+        "avgWin": 1.033,
+        "avgLoss": -0.809,
+        "payoff": 1.278,
+        "exp": 0.19,
+        "pf": 1.51,
+        "totalR": 33.7,
+        "maxDd": 9.6,
+        "streak": 6,
+        "t": 2.22,
+        "exp50": 0.169,
+        "total50": 29.9
+      },
+      "final": {
+        "n": 59,
+        "perDay": 0.16,
+        "winPct": 55.9,
+        "avgWin": 1.106,
+        "avgLoss": -0.795,
+        "payoff": 1.391,
+        "exp": 0.268,
+        "pf": 1.77,
+        "totalR": 15.8,
+        "maxDd": 8.6,
+        "streak": 5,
+        "t": 1.8,
+        "exp50": 0.258,
+        "total50": 15.2
+      },
+      "p": 0.002,
+      "mc": {
+        "runs": 10000,
+        "p5": 18.4,
+        "p50": 47.3,
+        "p95": 76.8,
+        "ddP95": 15.9,
+        "ddP95Shuffled": 12.8,
+        "pLoss100": 0.046,
+        "ruin1": 0,
+        "ruin2": 0.0034
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades"
+    ],
+    "at": "2026-12-05T09:19:51.415Z"
+  },
+  {
+    "id": "core-sessions-pml-x-target",
+    "hypothesis": "The core-sessions trades kept by the pooled meta-labeling filter (as core-sessions-pml), managed by setting the target to `rr` R, earn more per trade than with the method's own exit.",
+    "params": {
+      "rr": 2
+    },
+    "grid": {
+      "rr": [
+        2,
+        3,
+        4
+      ]
+    },
+    "defHash": "c89a66bdb273e050",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "PASS",
+    "finalOpened": true,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 167,
+        "perDay": 0.16,
+        "winPct": 52.7,
+        "avgWin": 1.084,
+        "avgLoss": -0.777,
+        "payoff": 1.394,
+        "exp": 0.203,
+        "pf": 1.55,
+        "totalR": 34,
+        "maxDd": 6.9,
+        "streak": 5,
+        "t": 2.4,
+        "exp50": 0.178,
+        "total50": 29.8
+      },
+      "oos": {
+        "n": 177,
+        "perDay": 0.27,
+        "winPct": 52.5,
+        "avgWin": 1.1,
+        "avgLoss": -0.812,
+        "payoff": 1.354,
+        "exp": 0.192,
+        "pf": 1.5,
+        "totalR": 34.1,
+        "maxDd": 11.2,
+        "streak": 6,
+        "t": 2.24,
+        "exp50": 0.171,
+        "total50": 30.3
+      },
+      "final": {
+        "n": 59,
+        "perDay": 0.16,
+        "winPct": 54.2,
+        "avgWin": 1.263,
+        "avgLoss": -0.797,
+        "payoff": 1.584,
+        "exp": 0.32,
+        "pf": 1.88,
+        "totalR": 18.9,
+        "maxDd": 7.5,
+        "streak": 5,
+        "t": 2.08,
+        "exp50": 0.31,
+        "total50": 18.3
+      },
+      "p": 0.002,
+      "mc": {
+        "runs": 10000,
+        "p5": 19,
+        "p50": 47.9,
+        "p95": 77.5,
+        "ddP95": 16.3,
+        "ddP95Shuffled": 13,
+        "pLoss100": 0.044,
+        "ruin1": 0,
+        "ruin2": 0.0036
+      }
+    },
+    "flags": [],
+    "at": "2026-12-05T09:19:54.330Z"
+  },
+  {
+    "id": "exp-ny-orb-pml-x-be",
+    "hypothesis": "The exp-ny-orb trades kept by the pooled meta-labeling filter (as exp-ny-orb-pml), managed by moving the stop to the entry once a trade has reached +`at` R, earn more per trade than with the method's own exit.",
+    "params": {
+      "at": 1.5
+    },
+    "grid": {
+      "at": [
+        0.75,
+        1,
+        1.5
+      ]
+    },
+    "defHash": "77e43454825e42ac",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 362,
+        "perDay": 0.35,
+        "winPct": 49.7,
+        "avgWin": 0.699,
+        "avgLoss": -0.643,
+        "payoff": 1.088,
+        "exp": 0.025,
+        "pf": 1.08,
+        "totalR": 8.9,
+        "maxDd": 20.9,
+        "streak": 7,
+        "t": 0.57,
+        "exp50": -0.003,
+        "total50": -1.1
+      },
+      "oos": {
+        "n": 337,
+        "perDay": 0.52,
+        "winPct": 54.6,
+        "avgWin": 0.748,
+        "avgLoss": -0.687,
+        "payoff": 1.09,
+        "exp": 0.097,
+        "pf": 1.31,
+        "totalR": 32.6,
+        "maxDd": 9.8,
+        "streak": 6,
+        "t": 2.06,
+        "exp50": 0.073,
+        "total50": 24.6
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 1.8,
+        "p50": 24.2,
+        "p95": 46.5,
+        "ddP95": 15.9,
+        "ddP95Shuffled": 14.8,
+        "pLoss100": 0.134,
+        "ruin1": 0.0001,
+        "ruin2": 0.0081
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:55.527Z"
+  },
+  {
+    "id": "exp-ny-orb-pml-x-partial",
+    "hypothesis": "The exp-ny-orb trades kept by the pooled meta-labeling filter (as exp-ny-orb-pml), managed by closing a `size` share at +1R and running the rest to the target, earn more per trade than with the method's own exit.",
+    "params": {
+      "size": 0.67
+    },
+    "grid": {
+      "size": [
+        0.33,
+        0.5,
+        0.67
+      ]
+    },
+    "defHash": "4c30d4724c548291",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 361,
+        "perDay": 0.35,
+        "winPct": 52.1,
+        "avgWin": 0.654,
+        "avgLoss": -0.639,
+        "payoff": 1.024,
+        "exp": 0.035,
+        "pf": 1.11,
+        "totalR": 12.5,
+        "maxDd": 17.2,
+        "streak": 7,
+        "t": 0.85,
+        "exp50": 0.007,
+        "total50": 2.6
+      },
+      "oos": {
+        "n": 337,
+        "perDay": 0.52,
+        "winPct": 57,
+        "avgWin": 0.683,
+        "avgLoss": -0.685,
+        "payoff": 0.998,
+        "exp": 0.095,
+        "pf": 1.32,
+        "totalR": 31.8,
+        "maxDd": 9.9,
+        "streak": 6,
+        "t": 2.17,
+        "exp50": 0.071,
+        "total50": 23.9
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 3.1,
+        "p50": 23.7,
+        "p95": 44.5,
+        "ddP95": 14.6,
+        "ddP95Shuffled": 13.6,
+        "pLoss100": 0.122,
+        "ruin1": 0,
+        "ruin2": 0.0052
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:56.815Z"
+  },
+  {
+    "id": "exp-ny-orb-pml-x-trail",
+    "hypothesis": "The exp-ny-orb trades kept by the pooled meta-labeling filter (as exp-ny-orb-pml), managed by trailing the stop by `k` 15-minute ATRs from +1R (target kept or dropped), earn more per trade than with the method's own exit.",
+    "params": {
+      "k": 3,
+      "target": "none"
+    },
+    "grid": {
+      "k": [
+        1,
+        2,
+        3
+      ],
+      "target": [
+        "keep",
+        "none"
+      ]
+    },
+    "defHash": "7ed6c6002cb61b5f",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "KILL",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 360,
+        "perDay": 0.35,
+        "winPct": 48.1,
+        "avgWin": 0.775,
+        "avgLoss": -0.62,
+        "payoff": 1.25,
+        "exp": 0.05,
+        "pf": 1.16,
+        "totalR": 18.1,
+        "maxDd": 19.9,
+        "streak": 7,
+        "t": 0.92,
+        "exp50": 0.023,
+        "total50": 8.3
+      },
+      "oos": {
+        "n": 337,
+        "perDay": 0.52,
+        "winPct": 52.8,
+        "avgWin": 0.844,
+        "avgLoss": -0.661,
+        "payoff": 1.276,
+        "exp": 0.134,
+        "pf": 1.43,
+        "totalR": 45.1,
+        "maxDd": 10.9,
+        "streak": 6,
+        "t": 2.25,
+        "exp50": 0.11,
+        "total50": 37.1
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 5.5,
+        "p50": 33.3,
+        "p95": 62.1,
+        "ddP95": 16.7,
+        "ddP95Shuffled": 15.8,
+        "pLoss100": 0.107,
+        "ruin1": 0,
+        "ruin2": 0.0079
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "dies without the top 5% winners",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:58.342Z"
+  },
+  {
+    "id": "exp-ny-orb-pml-x-time",
+    "hypothesis": "The exp-ny-orb trades kept by the pooled meta-labeling filter (as exp-ny-orb-pml), managed by closing every trade after `hours` hours, earn more per trade than with the method's own exit.",
+    "params": {
+      "hours": 8
+    },
+    "grid": {
+      "hours": [
+        2,
+        4,
+        8
+      ]
+    },
+    "defHash": "975ea4c55f43bd14",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 362,
+        "perDay": 0.35,
+        "winPct": 49.7,
+        "avgWin": 0.699,
+        "avgLoss": -0.643,
+        "payoff": 1.088,
+        "exp": 0.025,
+        "pf": 1.08,
+        "totalR": 8.9,
+        "maxDd": 20.9,
+        "streak": 7,
+        "t": 0.57,
+        "exp50": -0.003,
+        "total50": -1.1
+      },
+      "oos": {
+        "n": 337,
+        "perDay": 0.52,
+        "winPct": 54.6,
+        "avgWin": 0.748,
+        "avgLoss": -0.687,
+        "payoff": 1.09,
+        "exp": 0.097,
+        "pf": 1.31,
+        "totalR": 32.6,
+        "maxDd": 9.8,
+        "streak": 6,
+        "t": 2.06,
+        "exp50": 0.073,
+        "total50": 24.6
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 1.8,
+        "p50": 24.2,
+        "p95": 46.5,
+        "ddP95": 15.9,
+        "ddP95Shuffled": 14.8,
+        "pLoss100": 0.134,
+        "ruin1": 0.0001,
+        "ruin2": 0.0081
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:19:59.488Z"
+  },
+  {
+    "id": "exp-ny-orb-pml-x-target",
+    "hypothesis": "The exp-ny-orb trades kept by the pooled meta-labeling filter (as exp-ny-orb-pml), managed by setting the target to `rr` R, earn more per trade than with the method's own exit.",
+    "params": {
+      "rr": 2
+    },
+    "grid": {
+      "rr": [
+        2,
+        3,
+        4
+      ]
+    },
+    "defHash": "266a503ebc007e2e",
+    "dataHash": "695dfe74d4cb4458",
+    "range": {
+      "from": "2019-01-01",
+      "to": "2026-11-24"
+    },
+    "verdict": "WATCH",
+    "finalOpened": false,
+    "finalSeenBefore": false,
+    "metrics": {
+      "is": {
+        "n": 361,
+        "perDay": 0.35,
+        "winPct": 49.6,
+        "avgWin": 0.761,
+        "avgLoss": -0.643,
+        "payoff": 1.183,
+        "exp": 0.053,
+        "pf": 1.16,
+        "totalR": 19.1,
+        "maxDd": 18.2,
+        "streak": 7,
+        "t": 1.13,
+        "exp50": 0.026,
+        "total50": 9.3
+      },
+      "oos": {
+        "n": 337,
+        "perDay": 0.52,
+        "winPct": 53.4,
+        "avgWin": 0.799,
+        "avgLoss": -0.683,
+        "payoff": 1.17,
+        "exp": 0.109,
+        "pf": 1.34,
+        "totalR": 36.6,
+        "maxDd": 11.2,
+        "streak": 6,
+        "t": 2.15,
+        "exp50": 0.085,
+        "total50": 28.6
+      },
+      "final": null,
+      "p": 0.001,
+      "mc": {
+        "runs": 10000,
+        "p5": 3,
+        "p50": 27.1,
+        "p95": 51.3,
+        "ddP95": 16.4,
+        "ddP95Shuffled": 15.4,
+        "pLoss100": 0.127,
+        "ruin1": 0.0001,
+        "ruin2": 0.0084
+      }
+    },
+    "flags": [
+      "profit from fewer than 10% of trades",
+      "more than one losing year"
+    ],
+    "at": "2026-12-05T09:20:00.813Z"
   }
 ]

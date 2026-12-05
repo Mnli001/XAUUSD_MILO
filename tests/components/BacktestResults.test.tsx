@@ -120,12 +120,12 @@ describe("backtest facts", () => {
     const thin = CURVES.years.find((y) => y.trades < 20)!;
     expect(screen.getByText(new RegExp(thin.trades + " арилжаа · өгөгдөл дутуу"))).toBeInTheDocument();
     const losing = CURVES.years.filter((y) => y.r < 0 && y.trades >= 20);
-    expect(losing.length).toBeGreaterThan(0);
+    // the filtered core (quality filter) has no losing full year; the marking must follow the data either way
     for (const y of losing) {
       expect(screen.getByText(signedR(y.r, 2))).toBeInTheDocument();
       expect(screen.getByText(String(y.year)).closest("li")).toHaveAttribute("data-losing", "true");
     }
-    expect(screen.getAllByText(/алдагдалтай жил/)).toHaveLength(losing.length);
+    expect(screen.queryAllByText(/алдагдалтай жил/)).toHaveLength(losing.length);
   });
   it("the key stats come from the file", () => {
     render(<KeyStats t={mnT} />);

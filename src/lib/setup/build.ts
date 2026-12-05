@@ -4,9 +4,10 @@ import type { Candle } from "../analysis/indicators";
 import { SESSION_IDEAS, RECORD_BALANCE, ideaContext, ideaTrades } from "../bot/ideas";
 import { loadBacktestData } from "../bot/run";
 import { finalCandles, loadCandles, SYMBOL } from "../ingest/prices";
-import { type AsianScores, type SetupHistory, type SetupNow, historyOf, rangeSetup } from "./setups";
+import { type AsianScores, type SetupHistory, type SetupNow, historyOf, off, rangeSetup } from "./setups";
 import { type SessionId, type SessionRule, SESSION_IDS, SESSION_RULES, hourUtc } from "./sessionRules";
 import { type ExpId, EXP_IDS, EXP_RULES, expSetup, expTrades, isExpId } from "./expRules";
+import { QUALITY_BARS, QUALITY_ON, type QualityMethod, qualitySkips, skipKey } from "./quality";
 import { MN_VIEWER, type Viewer } from "../viewer";
 
 export type Setup = SetupNow & {
@@ -43,6 +44,7 @@ export type SetupsView = {
   exp?: ExpSetup[];
 };
 
+const M15 = 15 * 6e4;
 const CHART_BARS = 128; // 32 hours of 15-minute candles
 export const EXP_BARS = 1200; // about 13 trading days of 15-minute candles
 const YEAR = 365 * 864e5;
@@ -71,13 +73,16 @@ async function replayRecords(now: Date): Promise<Records> {
   const data = await loadBacktestData();
   const prepared = ideaContext(data);
   const since = now.getTime() - YEAR;
+  const scores = { daily: prepared.ctx.daily, h4: prepared.ctx.h4, atrD: prepared.ctx.atrD };
+  const skips = skipsOf(data.m15, scores, data.news, now);
   const rows = SESSION_IDEAS.map((idea) => {
-    const trades = data.m15.length ? ideaTrades(prepared, idea, RECORD_BALANCE) : [];
+    // the core's record without the signals the quality filter turns down
+    const kept = { ...idea, build: (c: Parameters<typeof idea.build>[0]) => idea.build(c).map((o, i) => (o && skips["core-sessions"].has(skipKey(idea.name, c.m15[i].time.getTime() + M15)) ? null : o)) };
+    const trades = data.m15.length ? ideaTrades(prepared, kept, RECORD_BALANCE) : [];
     return { all: historyOf(trades), recent: historyOf(trades.filter((t) => t.openedAt.getTime() >= since)) };
   });
-  const scores = { daily: prepared.ctx.daily, h4: prepared.ctx.h4, atrD: prepared.ctx.atrD };
   const exp = EXP_RULES.map((rule) => {
-    const trades = prepared.ready < 0 ? [] : expTrades(rule, data.m15, scores, data.news).filter((x) => x.end && x.i >= prepared.ready).map((x) => ({ r: x.end!.r, at: x.at.getTime() }));
+    const trades = prepared.ready < 0 ? [] : expTrades(rule, data.m15, scores, data.news, Infinity, skips[rule.id as QualityMethod]).filter((x) => x.end && x.i >= prepared.ready).map((x) => ({ r: x.end!.r, at: x.at.getTime() }));
     return { all: historyOf(trades), recent: historyOf(trades.filter((t) => t.at >= since)) };
   });
   return { historyFrom: prepared.ready >= 0 ? data.m15[prepared.ready].time : null, rows, exp };
@@ -168,13 +173,15 @@ type SetupInputs = {
   rec: Records; bars: Candle[]; scores: AsianScores; news: Date[];
   /** The 🧪 methods read further back: last week's range and the last seven days need about two weeks of bars. */
   expBars: Candle[]; expScores: AsianScores;
+  /** The signals the quality filter turns down, per method it is on (setup/quality.ts), read on QUALITY_BARS of history. */
+  skips: Record<QualityMethod, Set<string>>;
   candles: Candle[]; lastCandleAt: Date | null; trend: { daily: number | null; h4: number | null };
 };
 
 async function loadInputs(now: Date): Promise<SetupInputs> {
   const [rec, m15, h4, d1, events] = await Promise.all([
     getRecords(now),
-    loadCandles(SYMBOL, "15min", EXP_BARS + 60),
+    loadCandles(SYMBOL, "15min", QUALITY_BARS),
     // Enough history for the trend scores' EMA200 to settle as it does in the replay (which reads every stored bar).
     loadCandles(SYMBOL, "4h", LIVE_H4_BARS),
     loadCandles(SYMBOL, "1day", LIVE_D1_BARS),
@@ -185,7 +192,7 @@ async function loadInputs(now: Date): Promise<SetupInputs> {
   const closed = finalCandles(m15, "15min", now);
   const { ctx } = ideaContext({ m15: closed, h4: finalCandles(h4, "4h", now), d1: finalCandles(d1, "1day", now), news });
   return {
-    rec, news,
+    rec, news, skips: skipsOf(closed, { daily: ctx.daily, h4: ctx.h4, atrD: ctx.atrD }, news, now),
     scores: { daily: ctx.daily.slice(-200), h4: ctx.h4.slice(-200), atrD: ctx.atrD.slice(-200) },
     bars: closed.slice(-200),
     expScores: { daily: ctx.daily.slice(-EXP_BARS), h4: ctx.h4.slice(-EXP_BARS), atrD: ctx.atrD.slice(-EXP_BARS) },
@@ -196,6 +203,9 @@ async function loadInputs(now: Date): Promise<SetupInputs> {
   };
 }
 
+const skipsOf = (m15: Candle[], s: AsianScores, news: Date[], now: Date) =>
+  Object.fromEntries(QUALITY_ON.map((id) => [id, qualitySkips(id, m15, s, news, now.getTime())])) as Record<QualityMethod, Set<string>>;
+
 /** The setups on the viewer's clock and language, read at `now` from inputs loaded once. Cheap: 200 bars per rule. */
 function present(inp: SetupInputs, now: Date, v: Viewer): SetupsView {
   const { bars, scores, news, rec } = inp;
@@ -203,7 +213,11 @@ function present(inp: SetupInputs, now: Date, v: Viewer): SetupsView {
   const read = (rule: SessionRule) => {
     // A rule that holds overnight may still have yesterday's trade open before today's range: show that one while it is.
     const held = rule.exit === "next07" && now.getUTCHours() < 7 ? rangeSetup(rule, bars, scores, news, now, v, yesterday) : null;
-    return held?.status === "ACTIVE" ? held : rangeSetup(rule, bars, scores, news, now, v);
+    const s = held?.status === "ACTIVE" ? held : rangeSetup(rule, bars, scores, news, now, v);
+    // A breakout the quality filter turned down is no trade: not sent, not handed to the robot.
+    return s.at && inp.skips["core-sessions"].has(skipKey(rule.id, s.at.getTime()))
+      ? off(v.t("Чанарын шүүлтүүр алгассан", "Skipped by the quality filter"), v.t("Энэ breakout-ыг чанарын шүүлтүүр хожих магадлал багатай гэж үнэлсэн тул авсангүй. Дараагийн хүрээг хүлээнэ.", "The quality filter rated this breakout unlikely to win, so it was not taken. Waiting for the next range."), { band: s.band, checks: [...s.checks, { label: v.t("Чанарын шүүлтүүр", "Quality filter"), ok: false }], window: s.window })
+      : s;
   };
   return {
     setups: SESSION_RULES.map((rule, i) => ({ ...read(rule), id: rule.id, ...describe(rule, v), history: rec.rows[i].all, recent: rec.rows[i].recent })),
@@ -211,7 +225,7 @@ function present(inp: SetupInputs, now: Date, v: Viewer): SetupsView {
     lastCandleAt: inp.lastCandleAt,
     historyFrom: rec.historyFrom,
     trend: inp.trend,
-    exp: EXP_RULES.map((rule, i) => ({ ...expSetup(rule, inp.expBars, inp.expScores, news, now, v), id: rule.id, name: rule.name(v), rule: rule.entry(v), history: rec.exp[i].all, recent: rec.exp[i].recent })),
+    exp: EXP_RULES.map((rule, i) => ({ ...expSetup(rule, inp.expBars, inp.expScores, news, now, v, inp.skips[rule.id as QualityMethod]), id: rule.id, name: rule.name(v), rule: rule.entry(v), history: rec.exp[i].all, recent: rec.exp[i].recent })),
   };
 }
 

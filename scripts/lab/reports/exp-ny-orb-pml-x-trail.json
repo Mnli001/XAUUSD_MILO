@@ -1,0 +1,267 @@
+{
+  "id": "exp-ny-orb-pml-x-trail",
+  "hypothesis": "The exp-ny-orb trades kept by the pooled meta-labeling filter (as exp-ny-orb-pml), managed by trailing the stop by `k` 15-minute ATRs from +1R (target kept or dropped), earn more per trade than with the method's own exit.",
+  "grid": {
+    "k": [
+      1,
+      2,
+      3
+    ],
+    "target": [
+      "keep",
+      "none"
+    ]
+  },
+  "selection": {
+    "best": {
+      "k": 3,
+      "target": "none"
+    },
+    "rows": [
+      {
+        "params": {
+          "k": 1,
+          "target": "keep"
+        },
+        "n": 361,
+        "exp": 0.0258
+      },
+      {
+        "params": {
+          "k": 1,
+          "target": "none"
+        },
+        "n": 360,
+        "exp": 0.0422
+      },
+      {
+        "params": {
+          "k": 2,
+          "target": "keep"
+        },
+        "n": 362,
+        "exp": 0.02
+      },
+      {
+        "params": {
+          "k": 2,
+          "target": "none"
+        },
+        "n": 360,
+        "exp": 0.0294
+      },
+      {
+        "params": {
+          "k": 3,
+          "target": "keep"
+        },
+        "n": 362,
+        "exp": 0.0172
+      },
+      {
+        "params": {
+          "k": 3,
+          "target": "none"
+        },
+        "n": 360,
+        "exp": 0.0503
+      }
+    ],
+    "neighbours": [
+      {
+        "params": {
+          "k": 2,
+          "target": "none"
+        },
+        "exp": 0.0294
+      },
+      {
+        "params": {
+          "k": 3,
+          "target": "keep"
+        },
+        "exp": 0.0172
+      }
+    ],
+    "fragile": false
+  },
+  "defHash": "7ed6c6002cb61b5f",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:19:58.342Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 360,
+      "perDay": 0.35,
+      "winPct": 48.1,
+      "avgWin": 0.775,
+      "avgLoss": -0.62,
+      "payoff": 1.25,
+      "exp": 0.05,
+      "pf": 1.16,
+      "totalR": 18.1,
+      "maxDd": 19.9,
+      "streak": 7,
+      "t": 0.92,
+      "exp50": 0.023,
+      "total50": 8.3
+    },
+    "oos": {
+      "n": 337,
+      "perDay": 0.52,
+      "winPct": 52.8,
+      "avgWin": 0.844,
+      "avgLoss": -0.661,
+      "payoff": 1.276,
+      "exp": 0.134,
+      "pf": 1.43,
+      "totalR": 45.1,
+      "maxDd": 10.9,
+      "streak": 6,
+      "t": 2.25,
+      "exp50": 0.11,
+      "total50": 37.1
+    },
+    "final": null,
+    "p": 0.001,
+    "mc": {
+      "runs": 10000,
+      "p5": 5.5,
+      "p50": 33.3,
+      "p95": 62.1,
+      "ddP95": 16.7,
+      "ddP95Shuffled": 15.8,
+      "pLoss100": 0.107,
+      "ruin1": 0,
+      "ruin2": 0.0079
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.086"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.138 (337 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 17: -0.036"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": true,
+        "detail": "p = 0.001 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2019, 2020, 2021"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 399 trades 0.143R avg, short 298 trades 0.02R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.091 → 0.043 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "profit from fewer than 10% of trades",
+        "level": "minor",
+        "detail": "the best 3.6% of OOS trades hold all the net profit"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 17: -0.036"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2019, 2020, 2021"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.11R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.43"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": true,
+        "detail": "p = 0.001"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "3 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "10.7%"
+      }
+    ],
+    "years": {
+      "2019": -5.2,
+      "2020": -3.5,
+      "2021": -2.8,
+      "2022": 29.1,
+      "2023": 21.8,
+      "2024": 14.5,
+      "2025": 9.4
+    },
+    "sides": {
+      "long": {
+        "n": 399,
+        "perDay": 0.24,
+        "winPct": 51.6,
+        "avgWin": 0.873,
+        "avgLoss": -0.635,
+        "payoff": 1.374,
+        "exp": 0.143,
+        "pf": 1.47,
+        "totalR": 57.2,
+        "maxDd": 12.8,
+        "streak": 6,
+        "t": 2.52,
+        "exp50": 0.119,
+        "total50": 47.4
+      },
+      "short": {
+        "n": 298,
+        "perDay": 0.18,
+        "winPct": 48.7,
+        "avgWin": 0.72,
+        "avgLoss": -0.644,
+        "payoff": 1.119,
+        "exp": 0.02,
+        "pf": 1.06,
+        "totalR": 5.9,
+        "maxDd": 22.3,
+        "streak": 7,
+        "t": 0.36,
+        "exp50": -0.007,
+        "total50": -2.1
+      }
+    },
+    "autopsy": "KILL: out of sample it made 0.134R a trade, not enough to trust. Why: the net profit rests on a handful of trades (the best 3.6% of OOS trades hold all the net profit); without its few best winners it loses (OOS avg R without the best 17: -0.036); it lost money in more than one year (losing years (IS + OOS): 2019, 2020, 2021). What would have to be true: the profit would have to be spread over more of the trades; the typical trade would have to be profitable, not just the outliers; no more than one year in 2019 → mid-2025 could be a loser."
+  }
+}

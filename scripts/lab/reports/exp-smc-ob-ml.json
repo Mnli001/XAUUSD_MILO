@@ -1,0 +1,196 @@
+{
+  "id": "exp-smc-ob-ml",
+  "hypothesis": "The exp-smc-ob trades that an L2 logistic model of its own 2019–2022 trades (trend, volatility, range, stop, time, distance to yesterday's and the week's levels, 5-day return, its last 10 closed trades, spread to stop) rates likely to win, kept above the in-sample threshold, earn more per trade than all of them.",
+  "grid": {},
+  "selection": {
+    "best": {},
+    "rows": [
+      {
+        "params": {},
+        "n": 110,
+        "exp": 0.1863
+      }
+    ],
+    "neighbours": [],
+    "fragile": false
+  },
+  "defHash": "f80aa840cf8762b3",
+  "dataHash": "695dfe74d4cb4458",
+  "from": "2019-01-01",
+  "to": "2026-11-24",
+  "at": "2026-12-05T09:14:44.601Z",
+  "finalSeenBefore": false,
+  "result": {
+    "verdict": "KILL",
+    "is": {
+      "n": 110,
+      "perDay": 0.11,
+      "winPct": 50,
+      "avgWin": 1.101,
+      "avgLoss": -0.728,
+      "payoff": 1.512,
+      "exp": 0.186,
+      "pf": 1.51,
+      "totalR": 20.5,
+      "maxDd": 8.1,
+      "streak": 4,
+      "t": 1.62,
+      "exp50": 0.16,
+      "total50": 17.6
+    },
+    "oos": {
+      "n": 87,
+      "perDay": 0.13,
+      "winPct": 49.4,
+      "avgWin": 1.045,
+      "avgLoss": -0.699,
+      "payoff": 1.495,
+      "exp": 0.163,
+      "pf": 1.46,
+      "totalR": 14.2,
+      "maxDd": 4.8,
+      "streak": 4,
+      "t": 1.34,
+      "exp50": 0.141,
+      "total50": 12.3
+    },
+    "final": null,
+    "p": 0.036,
+    "mc": {
+      "runs": 10000,
+      "p5": 11.7,
+      "p50": 40.5,
+      "p95": 69.8,
+      "ddP95": 17,
+      "ddP95Shuffled": 10.2,
+      "pLoss100": 0.072,
+      "ruin1": 0,
+      "ruin2": 0.0073
+    },
+    "checks": [
+      {
+        "name": "costs x2",
+        "pass": true,
+        "detail": "OOS avg R at $0.80 a trade: 0.119"
+      },
+      {
+        "name": "entry one bar later",
+        "pass": true,
+        "detail": "OOS avg R: 0.163 (87 trades)"
+      },
+      {
+        "name": "without the top 5% winners",
+        "pass": false,
+        "detail": "OOS avg R without the best 5: -0.006"
+      },
+      {
+        "name": "random-entry baseline",
+        "pass": true,
+        "detail": "p = 0.036 over 1000 replications (same count, same hours, random day and side)"
+      },
+      {
+        "name": "per-year",
+        "pass": false,
+        "detail": "losing years (IS + OOS): 2019, 2020"
+      },
+      {
+        "name": "long vs short",
+        "pass": true,
+        "detail": "long 119 trades 0.235R avg, short 78 trades 0.087R avg"
+      },
+      {
+        "name": "look-ahead probe",
+        "pass": true,
+        "detail": "IS + OOS avg R 0.176 → 0.178 with the inputs one more bar old"
+      }
+    ],
+    "flags": [
+      {
+        "name": "profit from fewer than 10% of trades",
+        "level": "minor",
+        "detail": "the best 5.7% of OOS trades hold all the net profit"
+      },
+      {
+        "name": "dies without the top 5% winners",
+        "level": "minor",
+        "detail": "OOS avg R without the best 5: -0.006"
+      },
+      {
+        "name": "more than one losing year",
+        "level": "minor",
+        "detail": "losing years (IS + OOS): 2019, 2020"
+      }
+    ],
+    "criteria": [
+      {
+        "name": "OOS expectancy > 0.05R at $0.50 spread",
+        "pass": true,
+        "detail": "0.141R"
+      },
+      {
+        "name": "OOS PF >= 1.2",
+        "pass": true,
+        "detail": "PF 1.46"
+      },
+      {
+        "name": "p <= 0.05",
+        "pass": true,
+        "detail": "p = 0.036"
+      },
+      {
+        "name": "0-1 minor red flags",
+        "pass": false,
+        "detail": "3 minor"
+      },
+      {
+        "name": "Monte Carlo P(loss after 100 trades) < 25%",
+        "pass": true,
+        "detail": "7.2%"
+      }
+    ],
+    "years": {
+      "2019": -0.4,
+      "2020": -6.2,
+      "2021": 15.7,
+      "2022": 10.7,
+      "2023": 5.2,
+      "2024": 9.1,
+      "2025": 0
+    },
+    "sides": {
+      "long": {
+        "n": 119,
+        "perDay": 0.07,
+        "winPct": 52.1,
+        "avgWin": 1.118,
+        "avgLoss": -0.726,
+        "payoff": 1.54,
+        "exp": 0.235,
+        "pf": 1.67,
+        "totalR": 27.9,
+        "maxDd": 4.8,
+        "streak": 4,
+        "t": 2.13,
+        "exp50": 0.21,
+        "total50": 25
+      },
+      "short": {
+        "n": 78,
+        "perDay": 0.05,
+        "winPct": 46.2,
+        "avgWin": 1.005,
+        "avgLoss": -0.7,
+        "payoff": 1.434,
+        "exp": 0.087,
+        "pf": 1.23,
+        "totalR": 6.8,
+        "maxDd": 6.7,
+        "streak": 7,
+        "t": 0.68,
+        "exp50": 0.061,
+        "total50": 4.8
+      }
+    },
+    "autopsy": "KILL: out of sample it made 0.163R a trade, not enough to trust. Why: the net profit rests on a handful of trades (the best 5.7% of OOS trades hold all the net profit); without its few best winners it loses (OOS avg R without the best 5: -0.006); it lost money in more than one year (losing years (IS + OOS): 2019, 2020). What would have to be true: the profit would have to be spread over more of the trades; the typical trade would have to be profitable, not just the outliers; no more than one year in 2019 → mid-2025 could be a loser."
+  }
+}

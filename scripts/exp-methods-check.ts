@@ -3,11 +3,13 @@
  * (MT5 Common\Files xau_*.csv, 2019 →), next to the core 3 session breakouts (lib/bot/ideas SESSION_IDEAS, the site's
  * engine). Exp trades enter at the signal bar's close and pay the spread as spread / risk in R; no news filter (the
  * export has no release times). Halves split at 2023-01-01, as the research scripts. Prints the rows behind EXP_BACKTEST.
+ * The core and the methods with the quality filter (src/lib/setup/quality.ts) skip what it turns down, as live.
  *   npx tsx scripts/exp-methods-check.ts
  */
 import { load } from "./broker-data";
 import { ideaContext, ideaTrades, RECORD_BALANCE, SESSION_IDEAS } from "../src/lib/bot/ideas";
 import { EXP_RULES, expTrades } from "../src/lib/setup/expRules";
+import { type QualityMethod, qualitySkips, skipKey } from "../src/lib/setup/quality";
 
 const CUT = Date.UTC(2023, 0, 1), WK = 7 * 864e5;
 const m15 = load("m15", "EU"), h4 = load("h4", "EU"), d1 = load("d1", "EU");
@@ -32,13 +34,15 @@ const row = (name: string, all0: T[]) => {
 
 console.log(`broker M15 ${new Date(t0).toISOString().slice(0, 10)} → ${m15.at(-1)!.time.toISOString().slice(0, 10)}, ${m15.length} bars`);
 let perDay = 0;
-const core = SESSION_IDEAS.flatMap((idea) => ideaTrades({ ctx, ready }, idea, RECORD_BALANCE)).map((x) => ({ at: x.openedAt.getTime(), r: x.r })).sort((a, b) => a.at - b.at);
-perDay += row("core (3 sessions)", core).perDay;
 const scores = { daily: ctx.daily, h4: ctx.h4, atrD: ctx.atrD };
+const skips = { "core-sessions": qualitySkips("core-sessions", m15, scores, []), "exp-ny-orb": qualitySkips("exp-ny-orb", m15, scores, []) } as Record<string, Set<string>>;
+const core = SESSION_IDEAS.flatMap((idea) => ideaTrades({ ctx, ready }, { ...idea, build: (c) => idea.build(c).map((o, i) => (o && skips["core-sessions"].has(skipKey(idea.name, c.m15[i].time.getTime() + 9e5)) ? null : o)) }, RECORD_BALANCE))
+  .map((x) => ({ at: x.openedAt.getTime(), r: x.r })).sort((a, b) => a.at - b.at);
+perDay += row("core (3 sessions, quality filter)", core).perDay;
 for (const spread of [0.3, 0.5]) {
   console.log(`\n— experimental, spread $${spread}`);
   for (const rule of EXP_RULES) {
-    const ts = expTrades(rule, m15, scores, []).filter((x) => x.i >= ready && x.end).map((x) => ({ at: x.at.getTime(), r: x.end!.r - spread / Math.abs(x.entry - x.stop) }));
+    const ts = expTrades(rule, m15, scores, [], Infinity, skips[rule.id as QualityMethod]).filter((x) => x.i >= ready && x.end).map((x) => ({ at: x.at.getTime(), r: x.end!.r - spread / Math.abs(x.entry - x.stop) }));
     const all = row(rule.id, ts);
     if (spread === 0.3) perDay += all.perDay;
   }

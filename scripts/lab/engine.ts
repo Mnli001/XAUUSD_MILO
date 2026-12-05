@@ -13,8 +13,11 @@ import { alignClosed } from "../../src/lib/bot/backtest";
 import { scoreSeries } from "../../src/lib/bot/strategy";
 import type { AsianScores } from "../../src/lib/setup/setups";
 import { EXIT_UTC, MIN_RISK, MIN_RISK_ATR } from "../../src/lib/setup/expRules";
+import { walk } from "../../src/lib/setup/quality";
 import { BASE_COST, IS_FROM, rng, type Side, type Trade } from "./lib";
 export type { Side };
+/** Walks a filled trade from bar `start`: the stop first inside a bar (a gap past it fills at the open), then the target, else flat at the last close before `exitAt`. Null while still open at the data's end. Shared with the live quality filter. */
+export { walk };
 
 export const M15 = 15 * 6e4, H = 36e5;
 type Score = number | null;
@@ -36,8 +39,10 @@ export type Ctx = {
   /** First bar from 2019-01-01 with both trend scores. */
   ready: number;
   /** "close": filled at the signal bar's close (how the experimental methods trade live); "open": the next bar's open. */
-  fill: (sigs: Sig[], mode: "close" | "open") => LabTrade[];
+  fill: (sigs: Sig[], mode: "close" | "open", walker?: Walker) => LabTrade[];
 };
+/** How a filled trade is walked to its end (walk by default; scripts/lab/exits.ts has the managed exits). */
+export type Walker = (m: Candle[], start: number, side: Side, price: number, risk: number, rr: number, exitAt: number) => { gross: number; end: number } | null;
 
 /**
  * The context at a given entry delay (bars) and higher-timeframe shift (how many more closed daily / 4-hour bars old
@@ -51,24 +56,12 @@ export function makeCtx(data: Data, { delay = 0, shift = 0, cost = BASE_COST } =
   const h4s = alignClosed(decisions, h4, old(scoreSeries(h4)), "4h");
   const atrD = alignClosed(decisions, d1, old(atrSeries(d1)), "1day").map((x) => x ?? NaN);
   const ready = m15.findIndex((c, i) => c.time.getTime() >= IS_FROM && daily[i] !== null && h4s[i] !== null);
-  const ctx: Ctx = { m15, daily, h4: h4s, atrD, scores: { daily, h4: h4s, atrD }, ready, fill: (sigs, mode) => fill(ctx, sigs, mode, delay, cost) };
+  const ctx: Ctx = { m15, daily, h4: h4s, atrD, scores: { daily, h4: h4s, atrD }, ready, fill: (sigs, mode, walker = walk) => fill(ctx, sigs, mode, delay, cost, walker) };
   return ctx;
 }
 
-/** Walks a filled trade from bar `start`: the stop first inside a bar (a gap past it fills at the open), then the target, else flat at the last close before `exitAt`. Null while still open at the data's end. */
-function walk(m: Candle[], start: number, side: Side, price: number, risk: number, rr: number, exitAt: number): { gross: number; end: number } | null {
-  const stop = price - side * risk, target = price + side * rr * risk;
-  for (let j = start; j < m.length; j++) {
-    const b = m[j];
-    if (b.time.getTime() >= exitAt) return { gross: (side * (m[j - 1].close - price)) / risk, end: j - 1 };
-    if (side > 0 ? b.low <= stop : b.high >= stop) return { gross: (side * ((side > 0 ? Math.min(stop, b.open) : Math.max(stop, b.open)) - price)) / risk, end: j };
-    if (side > 0 ? b.high >= target : b.low <= target) return { gross: rr, end: j };
-  }
-  return null;
-}
-
 /** One position at a time; a fill more than 2 hours after the signal (market closed between) is dropped. */
-function fill(ctx: Ctx, sigs: Sig[], mode: "close" | "open", delay: number, cost: number): LabTrade[] {
+function fill(ctx: Ctx, sigs: Sig[], mode: "close" | "open", delay: number, cost: number, walker: Walker): LabTrade[] {
   const m = ctx.m15, out: LabTrade[] = [];
   let busy = -1;
   for (const s of [...sigs].sort((a, b) => a.i - b.i)) {
@@ -79,7 +72,7 @@ function fill(ctx: Ctx, sigs: Sig[], mode: "close" | "open", delay: number, cost
     const price = atClose ? m[k].close : m[k].open, at = atClose ? m[k].time.getTime() + M15 : m[k].time.getTime();
     const risk = s.dist ?? s.side * (price - s.stop!);
     if (at >= s.exitAt || !(risk > 0)) continue;
-    const w = walk(m, atClose ? k + 1 : k, s.side, price, risk, s.rr, s.exitAt);
+    const w = walker(m, atClose ? k + 1 : k, s.side, price, risk, s.rr, s.exitAt);
     if (!w) continue;
     busy = w.end;
     const t0 = m[s.i].time.getTime();

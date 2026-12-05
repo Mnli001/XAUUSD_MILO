@@ -15,6 +15,7 @@
  *    position is open (SAME_DIR_MUL; a product under 0.01 keeps the unmultiplied lots, as ApplyMul does).
  *    SMALL_ACCOUNT: if 0.01 lot ($1 per $1 move) risks more than 1.2 × the intended (multiplied) risk, the trade is skipped.
  *  - swap $0.25/oz per night held past the broker's rollover (server midnight = 21:00 / 22:00 UTC), Wednesday × 3.
+ *  - the quality filter (src/lib/setup/quality.ts, the lab's core-sessions-pml): a breakout it turns down is not taken.
  * The previous model (fractional sizing, no cap, no news filter, no swap) is rerun alongside for the docs' table.
  *   npx tsx --env-file=.env scripts/export-equity-curves.ts
  */
@@ -26,6 +27,7 @@ import { alignClosed } from "../src/lib/bot/backtest";
 import { atrSeries, type Candle } from "../src/lib/analysis/indicators";
 import { scoreSeries, DEFAULT_PARAMS } from "../src/lib/bot/strategy";
 import { SESSION_RULES, sizeFactor, type SessionRule } from "../src/lib/setup/sessionRules";
+import { qualitySkips, skipKey } from "../src/lib/setup/quality";
 import { db, schema, closeDb } from "../src/lib/db";
 
 const M15 = 15 * 6e4, H = 36e5, DAY = 864e5, WK = 7 * DAY, YR = 365.25 * DAY, HOLE = 4 * DAY;
@@ -36,7 +38,7 @@ const OUT = path.join(__dirname, "..", "src", "data", "backtest-curves.json");
 
 // ───────────────────────────── data ─────────────────────────────
 type Ctx = { m15: Candle[]; t: number[]; daily: (number | null)[]; four: (number | null)[]; atrD: number[]; news: number[]; newsFrom: number };
-let CTX: Ctx;
+let CTX: Ctx, SKIPS = new Set<string>();
 const sgn = (x: number | null) => (x === null ? 0 : Math.sign(x));
 const hourOf = (d: Date) => d.getUTCHours() + d.getUTCMinutes() / 60;
 const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -92,6 +94,7 @@ function ruleTrades(rule: SessionRule, spread: number): Trade[] {
     const mid = (hi + lo) / 2, R0 = Math.abs(b.close - mid);
     if (!(R0 >= rule.minStopAtr * CTX.atrD[i])) continue;
     if (rule.minDailyScore && Math.abs(d!) < rule.minDailyScore) continue;
+    if (SKIPS.has(skipKey(rule.id, decided))) continue; // turned down by the quality filter
     const nx = m15[i + 1];
     if (side * (nx.open - mid) <= 0) continue;
     const d0 = Date.parse(`${k}T00:00:00Z`), fri = new Date(d0).getUTCDay() === 5;
@@ -168,6 +171,7 @@ async function main() {
   const m15 = load("m15", "EU").filter((b) => b.time.getUTCFullYear() >= 2019), h4 = load("h4", "EU"), d1 = load("d1", "EU");
   const dec = m15.map((c) => c.time.getTime() + M15);
   CTX = { m15, t: m15.map((c) => c.time.getTime()), daily: alignClosed(dec, d1, scoreSeries(d1), "1day"), four: alignClosed(dec, h4, scoreSeries(h4), "4h"), atrD: alignClosed(dec, d1, atrSeries(d1), "1day").map((x) => x ?? NaN), news, newsFrom };
+  SKIPS = qualitySkips("core-sessions", m15, { daily: CTX.daily, h4: CTX.four, atrD: CTX.atrD }, news.map((n) => new Date(n)));
   const T0 = CTX.t[0], T1 = CTX.t.at(-1)!;
   // covered time = weeks with ≥ 300 M15 bars (a full week has ~460)
   const A0 = Date.UTC(2018, 11, 31), wk = new Map<number, number>();
@@ -262,7 +266,7 @@ async function main() {
       excluded: ["commission", "slippage beyond the next-bar open", "spread widening at news"],
     },
     outOfSample: {
-      note: `Rules and settings were chosen on 2019–2022 broker history and checked on 2023 onward. 2023 itself lost ${Math.abs(year2023R).toFixed(2)}R; ${Math.round((100 * r2426) / totalR)}% of all R comes from 2024–2026.`,
+      note: `Rules, settings and the quality filter were chosen on 2019–2022 broker history and checked on 2023 onward. 2023 itself ${year2023R < 0 ? "lost" : "made"} ${Math.abs(year2023R).toFixed(2)}R; ${Math.round((100 * r2426) / totalR)}% of all R comes from 2024–2026.`,
       year2023R,
     },
   };
